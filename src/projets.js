@@ -546,8 +546,8 @@ h:`<p>La <b>récompense quotidienne</b> donne envie de revenir chaque jour : un 
 <p>On mesure le temps avec <code>os.time()</code> : le nombre de secondes écoulées depuis le 1<sup>er</sup> janvier 1970, identique sur tous les serveurs. Un jour dure 86 400 secondes. On garde dans le DataStore la date du dernier passage (<code>derniere</code>) et la série en cours (<code>serie</code>).</p>
 <pre>écart = maintenant - derniere
 écart &lt; 24 h          → trop tôt : on indique le temps restant
-24 h ≤ écart &lt; 48 h   → série + 1
-écart ≥ 48 h          → la série repart à 1</pre>
+24 h &lt;= écart &lt; 48 h  → série + 1
+écart &gt;= 48 h         → la série repart à 1</pre>
 <p>Pour pouvoir <b>tester</b> cette logique sans attendre de vrais jours, on écrit une fonction qui reçoit l'heure en paramètre (<code>maintenant</code>) au lieu d'appeler <code>os.time()</code> à l'intérieur. Le script appelle ensuite <code>Recompense.reclamer(donnees, os.time())</code>. Cette technique, appelée injection de dépendance, rend le code testable.</p>
 <p>Pour afficher un temps restant lisible : <code>string.format("%02d:%02d:%02d", h, m, s)</code>, avec <code>h = reste // 3600</code>.</p>`,
 ex:`local Players = game:GetService("Players")

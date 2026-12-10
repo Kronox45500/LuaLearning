@@ -19,6 +19,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
 code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+/* pas de ligatures : != <= >= -> doivent rester tels qu'on les tape */
+code,pre,textarea,.gut,.out,.tree,.bar b{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0,"dlig" 0!important}
 code{font-size:.88em;background:var(--soft);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
