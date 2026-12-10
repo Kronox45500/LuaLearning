@@ -25,6 +25,7 @@ for key, value in [
     ("{{EXPL}}", read("expl.js")),
     ("{{BIBLIO}}", read("bibliotheque.js").replace("if(typeof module!=='undefined')module.exports={BIBLIO,assemblerProjet};", "")),
     ("{{VOC}}", read("voc.js")),
+    ("{{MODEL}}", read("modelisation.js")),
     ("{{UI}}", read("ui.js")),
 ]:
     page = page.replace(key, value)

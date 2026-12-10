@@ -6,9 +6,9 @@ Application web pour apprendre le **Lua (Luau)** afin de créer des jeux **Roblo
 
 | Niveau | Contenu |
 |---|---|
-| Débutant − / = / + | Toutes les bases en détail, Roblox, Lua intermédiaire, Lua avancé, projets (+ « C'est quoi, programmer ? » pour Débutant −) |
-| Intermédiaire − / = / + | Rappel express des bases, Roblox, Lua intermédiaire, Lua avancé, projets |
-| Avancé / Expert | Rappels express (bases, Roblox et Lua intermédiaire), Lua avancé, projets |
+| Débutant − / = / + | Toutes les bases en détail, Roblox, Lua intermédiaire, Lua avancé, modélisation 3D, projets (+ « C'est quoi, programmer ? » pour Débutant −) |
+| Intermédiaire − / = / + | Rappel express des bases, Roblox, Lua intermédiaire, Lua avancé, modélisation 3D, projets |
+| Avancé / Expert | Rappels express (bases, Roblox et Lua intermédiaire), Lua avancé, modélisation 3D, projets |
 
 Tous les parcours mènent aux mêmes notions et aux mêmes projets ; seule la manière d'expliquer change. Chaque leçon s'ouvre sur une explication adaptée au niveau (« En clair », « L'essentiel », « En bref ») et se termine par son vocabulaire.
 
@@ -16,7 +16,7 @@ Projets guidés (leçons avec exercice) : gacha, obby avec checkpoints, niveaux 
 
 ## Bibliothèque de projets
 
-13 projets complets à reprendre dans un jeu ou à utiliser comme base d'entraînement, chacun avec ses scripts (emplacement exact dans Roblox Studio, bouton Copier), une version exécutable dans l'atelier et trois défis :
+21 projets complets à reprendre dans un jeu ou à utiliser comme base d'entraînement, chacun avec ses scripts (emplacement exact dans Roblox Studio, bouton Copier), une version exécutable dans l'atelier et trois défis :
 
 | Difficulté | Projets |
 |---|---|
@@ -24,6 +24,13 @@ Projets guidés (leçons avec exercice) : gacha, obby avec checkpoints, niveaux 
 | Moyen | Porte payante, téléporteurs reliés, sauvegarde automatique des stats (DataStore), boutique avec RemoteEvent |
 | Difficile | Œufs à familiers (gacha complet), manches avec arène et lobby, vagues d'ennemis |
 | Expert | Inventaire orienté objet et sauvegardé, système de quêtes |
+| Modélisation 3D | Pyramide, forêt low-poly, maison avec toit, escalier en colimaçon, château avec herse animée, ville procédurale, labyrinthe généré, grande roue animée |
+
+Les projets de construction peuvent être collés dans la barre de commande de Studio pour garder les pièces dans la place.
+
+## Vue 3D
+
+La scène reproduit l'essentiel de Roblox Studio : rendu 3D en perspective avec rotations (CFrame) et formes (Block, Ball, Cylinder, WedgePart), caméra orbitale (glisser, molette, Maj + glisser), sélection d'une pièce avec fenêtre Propriétés, explorateur cliquable, mode Temps réel pour voir les animations (boucles, TweenService) et vue agrandie.
 
 Le signe (−, =, +) règle le vocabulaire de programmation affiché dans chaque leçon : bases et rappels, vocabulaire plus poussé, ou vocabulaire avancé pour les développeurs. Avancé utilise le niveau « = », Expert le niveau « + ». Un lexique regroupe tous les termes du parcours.
 
@@ -48,11 +55,12 @@ src/
   expl.js           explication d'introduction par leçon et par niveau (−, =, +)
   voc.js            vocabulaire par leçon et par niveau (−, =, +)
   bibliotheque.js   bibliothèque de projets (scripts Studio, mise en place, simulation, défis)
+  modelisation.js   leçons de modélisation 3D (CFrame, modèles) et projets de construction
   ui.js             interface : niveaux, sommaire, exercices, scène, lexique
 tests/
   solutions.test.js vérifie que chaque solution passe et que chaque code de départ échoue
   bibliotheque.test.js exécute chaque projet de la bibliothèque avec des actions simulées
-  ui_check.py       parcourt l'interface dans Chromium (Playwright) : 8 niveaux, encadrés, 31 exercices, 13 projets
+  ui_check.py       parcourt l'interface dans Chromium (Playwright) : 8 niveaux, encadrés, 33 exercices, 21 projets
 ```
 
 ## Développement
@@ -66,4 +74,4 @@ python3 tests/ui_check.py   # test de l'interface (nécessite Playwright + Chrom
 
 ## Limites du simulateur
 
-Pas de physique (rien ne tombe), pas de rotations (les CFrame ne gèrent que la position), d'interface graphique ni de son. Les annotations de type Luau sont acceptées mais pas vérifiées, et `continue` n'est pas pris en charge.
+Pas de physique (rien ne tombe), d'interface graphique ni de son. Les pièces sont rendues en 3D avec leurs rotations (CFrame) et leurs formes (Block, Ball, Cylinder, WedgePart). Les annotations de type Luau sont acceptées mais pas vérifiées, et `continue` n'est pas pris en charge.

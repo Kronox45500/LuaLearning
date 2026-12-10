@@ -149,20 +149,36 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
 .out i{flex:none;font-style:normal;color:#5b6070;width:46px;text-align:right}
 .out .w{color:#ffb547}.out .e{color:#ff7a70}.out .i{color:#7fb6ff}.out .h{color:#ffd27a;padding-left:56px}
 .out .empty{color:var(--cmut)}
-.world{flex:none;height:min(34vh,300px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
-.fig{position:relative;min-height:0;background:radial-gradient(120% 90% at 50% 0%,#3a5a8a 0%,#1f2c44 70%)}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.world{flex:none;height:min(40vh,360px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.fig{position:relative;min-height:0;background:linear-gradient(#9cc8f0,#dbeefc 70%);touch-action:none;cursor:grab}
+.fig:active{cursor:grabbing}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vtools{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap}
+.vtools button{min-height:30px;min-width:30px;padding:3px 8px;border-radius:7px;border:1px solid rgba(0,0,0,.25);background:rgba(20,22,28,.72);color:#fff;font:600 12px Nunito,sans-serif}
+.vtools button:hover{background:rgba(20,22,28,.9)}
+.vtools .vgo{background:#2fa65a;border-color:#2fa65a}.vtools .vgo:hover{background:#278c4b}
+#vPlay[aria-pressed=true]{background:#e0352b;border-color:#e0352b;color:#fff}
+.side{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);border-left:1px solid #2c2f38;min-height:0}
+.props{overflow:auto;padding:8px 10px;font-size:12.5px;border-top:1px solid #2c2f38}
+.props table{width:100%;border-collapse:collapse}.props td{padding:2px 4px;border-bottom:1px solid #2a2d36;vertical-align:top}
+.props td:first-child{color:var(--cmut);white-space:nowrap}.props td:last-child{font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.props h4{margin:0 0 6px;font:700 13px Nunito,sans-serif;color:#fff}
+.props em,.tree em{color:var(--cmut);font-style:normal}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid rgba(255,255,255,.3)}
+.tree div[data-uid]{cursor:pointer;border-radius:4px}.tree div[data-uid]:hover{background:#2a2d36}.tree div.sel{background:#1b4f8f}
+.app.bigview{grid-template-columns:minmax(0,1fr)!important}.app.bigview>nav,.app.bigview>main{display:none}.app.bigview .bench{padding:14px max(2vw,16px);height:calc(100vh - 0px)}
+.bench.big .panel:not(.wpanel){display:none}.bench.big .wpanel{flex:1 1 auto}.bench.big .world{height:auto;flex:1 1 auto;min-height:420px;grid-template-columns:minmax(0,3fr) minmax(240px,1fr)}.bench.big .wpanel{display:flex;flex-direction:column}
 .lb{position:absolute;top:8px;right:8px;background:rgba(10,12,18,.72);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.45;display:none}
 .lb table{border-collapse:collapse}.lb td,.lb th{padding:1px 6px;text-align:right}.lb th{color:var(--cmut);font-weight:600}.lb td:first-child,.lb th:first-child{text-align:left}
-.cap{position:absolute;left:10px;bottom:8px;font-size:12px;color:#b9c3d6}
-.tree{overflow:auto;padding:8px 6px;font:12.5px/1.7 "JetBrains Mono",monospace;border-left:1px solid #2c2f38}
+.cap{position:absolute;left:10px;bottom:6px;right:10px;font-size:11.5px;color:#1d2a3a;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.tree{overflow:auto;padding:8px 6px;font:12.5px/1.7 "JetBrains Mono",monospace}
 .tree div{white-space:nowrap;display:flex;align-items:center;gap:6px}
 .tree s{flex:none;width:10px;height:10px;border-radius:2px;background:#8a90a0;text-decoration:none}
 .tree s.Part,.tree s.SpawnLocation,.tree s.WedgePart{background:#a3a2a5}.tree s.Folder{background:#e8b93a}.tree s.Model{background:#6fa0ff;border-radius:50%}.tree s.Player{background:#4fd08a;border-radius:50%}.tree s.Humanoid{background:#ff8f6b}.tree s.v{background:#c58cff}.tree s.RemoteEvent{background:#ff5f9e}
 .tree em{color:var(--cmut);font-style:normal}
 .tree .svc{color:#fff;font-weight:600}
 @media(max-width:1180px){.bench{padding:14px max(2vw,16px) 14px 0}}
-@media(max-width:860px){.bench{position:static;height:auto;padding:0 16px 40px}.ed{height:340px;flex:none}.world{height:auto;grid-template-columns:minmax(0,1fr)}.fig{height:260px}.tree{max-height:220px;border-left:0;border-top:1px solid #2c2f38}}
+@media(max-width:860px){.bench{position:static;height:auto;padding:0 16px 40px}.ed{height:340px;flex:none}.world{height:auto;grid-template-columns:minmax(0,1fr)}.fig{height:300px}.side{border-left:0;border-top:1px solid #2c2f38;grid-template-rows:auto auto}.tree,.props{max-height:220px}.bench.big .fig{height:70vh}}
 </style>
 <section class="bench" aria-label="Établi">
   <div class="panel" style="flex:1 1 auto;min-height:260px">
@@ -175,15 +191,21 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
     <div class="bar"><b>Sortie</b><span id="clock"></span><span class="sp"></span><button class="btn sm" id="clear">Effacer</button></div>
     <div class="out" id="out" aria-live="polite"><div class="empty">Clique sur Exécuter pour lancer ton script.</div></div>
   </div>
-  <div class="panel">
+  <div class="panel wpanel">
     <div class="bar"><b>Partie</b><span class="sp"></span>
       <button class="btn sm sim" data-sim="__toucherTout()" disabled>Toucher les pièces</button>
       <button class="btn sm sim" data-sim="__ajouterJoueur('Joueur'..(#game.Players:GetPlayers()+1)) __runAll(__clock()+3)" disabled>Nouveau joueur</button>
       <button class="btn sm sim" data-sim="local p=game.Players:GetPlayers()[1] if p then __quitter(p) else warn('Aucun joueur') end" disabled>Joueur1 quitte</button>
-      <button class="btn sm sim" data-sim="__runAll(__clock()+10)" disabled>+10 s</button></div>
+      <button class="btn sm sim" data-sim="__runAll(__clock()+10)" disabled>+10 s</button>
+      <button class="btn sm" id="vPlay" aria-pressed="false" title="Faire avancer la partie en temps réel pour voir les animations">▶ Temps réel</button></div>
     <div class="world">
-      <div class="fig" id="fig"><svg id="scene" role="img" aria-label="Vue isométrique des pièces de Workspace"></svg><div class="lb" id="lb"></div><div class="cap" id="cap">Scène · vue isométrique</div></div>
-      <div class="tree" id="tree" aria-label="Explorateur"><em>L'explorateur s'affiche après l'exécution.</em></div>
+      <div class="fig" id="fig"><canvas id="scene" role="img" aria-label="Vue 3D des pièces de Workspace"></canvas><div class="lb" id="lb"></div>
+        <div class="vtools"><button id="vRun" title="Exécuter le script (Ctrl + Entrée)" class="vgo">▶ Exécuter</button><button id="vFit" title="Recentrer la caméra">Recentrer</button><button id="vTop" title="Vue de dessus">Dessus</button><button id="vIn" title="Zoomer">+</button><button id="vOut" title="Dézoomer">−</button><button id="vBig" title="Agrandir la vue 3D">Agrandir</button></div>
+        <div class="cap" id="cap">Glisser : tourner · Molette : zoom · Maj + glisser : déplacer · Clic : sélectionner</div></div>
+      <div class="side">
+        <div class="tree" id="tree" aria-label="Explorateur"><em>L'explorateur s'affiche après l'exécution.</em></div>
+        <div class="props" id="props" aria-label="Propriétés"><em>Clique sur une pièce de la scène ou de l'explorateur pour voir ses propriétés.</em></div>
+      </div>
     </div>
   </div>
 </section>
@@ -199,6 +221,7 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
 {{EXPL}}
 {{BIBLIO}}
 {{VOC}}
+{{MODEL}}
 {{UI}}
 </script>
 </body>

@@ -88,7 +88,7 @@ function Engine(F,prelude){
     lua.lua_sethook(L,L2=>{if(++budget>3000){budget=0;lauxlib.luaL_error(L2,S("Script arrêté : trop d'instructions sans pause (boucle infinie sans task.wait ?)"))}},lua.LUA_MASKCOUNT,1000);
     const e=exec(prelude,'=simulateur');if(e)throw new Error(e);
   };
-  api.start=code=>{
+  api.start=(code,limit)=>{
     const sp=splitModules(code);
     for(const [n,src,where] of sp.mods){
       lua.lua_settop(L,0);lua.lua_getglobal(L,S('__defModule'));lua.lua_pushstring(L,S(n));lua.lua_pushstring(L,S(luau(src)));lua.lua_pushstring(L,S(where));
@@ -97,8 +97,9 @@ function Engine(F,prelude){
     lua.lua_settop(L,0);lua.lua_getglobal(L,S('__start'));
     const b=S(luau(sp.main));
     if(lauxlib.luaL_loadbuffer(L,b,b.length,S('=Script'))!==lua.LUA_OK){const m=str(-1);lua.lua_settop(L,0);push('e',0,m);return false}
+    lua.lua_pushnumber(L,limit==null?30:limit);
     budget=0;
-    if(lua.lua_pcall(L,1,0,0)!==lua.LUA_OK){push('e',0,str(-1));lua.lua_settop(L,0);return false}
+    if(lua.lua_pcall(L,2,0,0)!==lua.LUA_OK){push('e',0,str(-1));lua.lua_settop(L,0);return false}
     return true;
   };
   api.get=n=>{lua.lua_getglobal(L,S(n));const t=lua.lua_type(L,-1);const v=t===lua.LUA_TSTRING?lua.lua_tojsstring(L,-1):t===lua.LUA_TBOOLEAN?lua.lua_toboolean(L,-1):t===lua.LUA_TNUMBER?lua.lua_tonumber(L,-1):null;lua.lua_pop(L,1);return v};
@@ -106,7 +107,7 @@ function Engine(F,prelude){
     lua.lua_getglobal(L,S('__dump'));
     if(lua.lua_pcall(L,0,1,0)!==lua.LUA_OK){lua.lua_settop(L,0);return[]}
     const s=str(-1);lua.lua_settop(L,0);
-    return s.split('\n').filter(Boolean).map(r=>{const [d,c,n,v,g]=r.split('\t');return{d:+d,c,n,v,g:g?g.split(','):null}});
+    return s.split('\n').filter(Boolean).map(r=>{const [d,c,n,v,g,id]=r.split('\t');return{d:+d,c,n,v,g:g?g.split(','):null,id:+id}});
   };
   api.ready=()=>!!L;
   return api;

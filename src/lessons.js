@@ -658,7 +658,7 @@ acheter:FireServer()`}},
 {id:'bac-a-sable',mod:'Libre',t:'Bac à sable',
 h:`<p>Ici, pas d'exercice : expérimente librement. Tout ce que tu as appris fonctionne : pièces, couleurs, événements, joueurs, <code>task.wait</code>, RemoteEvents.</p>
 <p>Idées : une tour qui pousse bloc par bloc, un parcours d'obstacles avec de la lave, un bouton qui fait apparaître un pont, un compte à rebours avant le début de la manche.</p>
-<p>Ce qui est simulé : l'arbre des instances, les pièces (taille, position, couleur, matériau, transparence), les valeurs, Humanoid, les événements, le temps et les joueurs. Ce qui ne l'est pas : la physique (rien ne tombe), les rotations, l'interface graphique et les sons. Pour ça, direction Roblox Studio !</p>`,
+<p>Ce qui est simulé : l'arbre des instances, les pièces en 3D (taille, position, rotation avec CFrame, formes Block, Ball, Cylinder et WedgePart, couleur, matériau, transparence), les modèles, TweenService, les valeurs, Humanoid, les événements, le temps et les joueurs. Ce qui ne l'est pas : la physique (rien ne tombe), l'interface graphique et les sons. Pour ça, direction Roblox Studio ! Astuce : active <b>Temps réel</b> pour voir les animations, et clique sur une pièce de la scène pour voir ses propriétés.</p>`,
 ex:`-- Une tour arc-en-ciel qui pousse
 for i = 1, 12 do
   local bloc = Instance.new("Part")

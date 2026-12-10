@@ -149,20 +149,36 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
 .out i{flex:none;font-style:normal;color:#5b6070;width:46px;text-align:right}
 .out .w{color:#ffb547}.out .e{color:#ff7a70}.out .i{color:#7fb6ff}.out .h{color:#ffd27a;padding-left:56px}
 .out .empty{color:var(--cmut)}
-.world{flex:none;height:min(34vh,300px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
-.fig{position:relative;min-height:0;background:radial-gradient(120% 90% at 50% 0%,#3a5a8a 0%,#1f2c44 70%)}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.world{flex:none;height:min(40vh,360px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.fig{position:relative;min-height:0;background:linear-gradient(#9cc8f0,#dbeefc 70%);touch-action:none;cursor:grab}
+.fig:active{cursor:grabbing}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vtools{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap}
+.vtools button{min-height:30px;min-width:30px;padding:3px 8px;border-radius:7px;border:1px solid rgba(0,0,0,.25);background:rgba(20,22,28,.72);color:#fff;font:600 12px Nunito,sans-serif}
+.vtools button:hover{background:rgba(20,22,28,.9)}
+.vtools .vgo{background:#2fa65a;border-color:#2fa65a}.vtools .vgo:hover{background:#278c4b}
+#vPlay[aria-pressed=true]{background:#e0352b;border-color:#e0352b;color:#fff}
+.side{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);border-left:1px solid #2c2f38;min-height:0}
+.props{overflow:auto;padding:8px 10px;font-size:12.5px;border-top:1px solid #2c2f38}
+.props table{width:100%;border-collapse:collapse}.props td{padding:2px 4px;border-bottom:1px solid #2a2d36;vertical-align:top}
+.props td:first-child{color:var(--cmut);white-space:nowrap}.props td:last-child{font-family:"JetBrains Mono",monospace;overflow-wrap:anywhere}
+.props h4{margin:0 0 6px;font:700 13px Nunito,sans-serif;color:#fff}
+.props em,.tree em{color:var(--cmut);font-style:normal}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid rgba(255,255,255,.3)}
+.tree div[data-uid]{cursor:pointer;border-radius:4px}.tree div[data-uid]:hover{background:#2a2d36}.tree div.sel{background:#1b4f8f}
+.app.bigview{grid-template-columns:minmax(0,1fr)!important}.app.bigview>nav,.app.bigview>main{display:none}.app.bigview .bench{padding:14px max(2vw,16px);height:calc(100vh - 0px)}
+.bench.big .panel:not(.wpanel){display:none}.bench.big .wpanel{flex:1 1 auto}.bench.big .world{height:auto;flex:1 1 auto;min-height:420px;grid-template-columns:minmax(0,3fr) minmax(240px,1fr)}.bench.big .wpanel{display:flex;flex-direction:column}
 .lb{position:absolute;top:8px;right:8px;background:rgba(10,12,18,.72);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.45;display:none}
 .lb table{border-collapse:collapse}.lb td,.lb th{padding:1px 6px;text-align:right}.lb th{color:var(--cmut);font-weight:600}.lb td:first-child,.lb th:first-child{text-align:left}
-.cap{position:absolute;left:10px;bottom:8px;font-size:12px;color:#b9c3d6}
-.tree{overflow:auto;padding:8px 6px;font:12.5px/1.7 "JetBrains Mono",monospace;border-left:1px solid #2c2f38}
+.cap{position:absolute;left:10px;bottom:6px;right:10px;font-size:11.5px;color:#1d2a3a;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.tree{overflow:auto;padding:8px 6px;font:12.5px/1.7 "JetBrains Mono",monospace}
 .tree div{white-space:nowrap;display:flex;align-items:center;gap:6px}
 .tree s{flex:none;width:10px;height:10px;border-radius:2px;background:#8a90a0;text-decoration:none}
 .tree s.Part,.tree s.SpawnLocation,.tree s.WedgePart{background:#a3a2a5}.tree s.Folder{background:#e8b93a}.tree s.Model{background:#6fa0ff;border-radius:50%}.tree s.Player{background:#4fd08a;border-radius:50%}.tree s.Humanoid{background:#ff8f6b}.tree s.v{background:#c58cff}.tree s.RemoteEvent{background:#ff5f9e}
 .tree em{color:var(--cmut);font-style:normal}
 .tree .svc{color:#fff;font-weight:600}
 @media(max-width:1180px){.bench{padding:14px max(2vw,16px) 14px 0}}
-@media(max-width:860px){.bench{position:static;height:auto;padding:0 16px 40px}.ed{height:340px;flex:none}.world{height:auto;grid-template-columns:minmax(0,1fr)}.fig{height:260px}.tree{max-height:220px;border-left:0;border-top:1px solid #2c2f38}}
+@media(max-width:860px){.bench{position:static;height:auto;padding:0 16px 40px}.ed{height:340px;flex:none}.world{height:auto;grid-template-columns:minmax(0,1fr)}.fig{height:300px}.side{border-left:0;border-top:1px solid #2c2f38;grid-template-rows:auto auto}.tree,.props{max-height:220px}.bench.big .fig{height:70vh}}
 </style>
 <section class="bench" aria-label="Établi">
   <div class="panel" style="flex:1 1 auto;min-height:260px">
@@ -175,15 +191,21 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
     <div class="bar"><b>Sortie</b><span id="clock"></span><span class="sp"></span><button class="btn sm" id="clear">Effacer</button></div>
     <div class="out" id="out" aria-live="polite"><div class="empty">Clique sur Exécuter pour lancer ton script.</div></div>
   </div>
-  <div class="panel">
+  <div class="panel wpanel">
     <div class="bar"><b>Partie</b><span class="sp"></span>
       <button class="btn sm sim" data-sim="__toucherTout()" disabled>Toucher les pièces</button>
       <button class="btn sm sim" data-sim="__ajouterJoueur('Joueur'..(#game.Players:GetPlayers()+1)) __runAll(__clock()+3)" disabled>Nouveau joueur</button>
       <button class="btn sm sim" data-sim="local p=game.Players:GetPlayers()[1] if p then __quitter(p) else warn('Aucun joueur') end" disabled>Joueur1 quitte</button>
-      <button class="btn sm sim" data-sim="__runAll(__clock()+10)" disabled>+10 s</button></div>
+      <button class="btn sm sim" data-sim="__runAll(__clock()+10)" disabled>+10 s</button>
+      <button class="btn sm" id="vPlay" aria-pressed="false" title="Faire avancer la partie en temps réel pour voir les animations">▶ Temps réel</button></div>
     <div class="world">
-      <div class="fig" id="fig"><svg id="scene" role="img" aria-label="Vue isométrique des pièces de Workspace"></svg><div class="lb" id="lb"></div><div class="cap" id="cap">Scène · vue isométrique</div></div>
-      <div class="tree" id="tree" aria-label="Explorateur"><em>L'explorateur s'affiche après l'exécution.</em></div>
+      <div class="fig" id="fig"><canvas id="scene" role="img" aria-label="Vue 3D des pièces de Workspace"></canvas><div class="lb" id="lb"></div>
+        <div class="vtools"><button id="vRun" title="Exécuter le script (Ctrl + Entrée)" class="vgo">▶ Exécuter</button><button id="vFit" title="Recentrer la caméra">Recentrer</button><button id="vTop" title="Vue de dessus">Dessus</button><button id="vIn" title="Zoomer">+</button><button id="vOut" title="Dézoomer">−</button><button id="vBig" title="Agrandir la vue 3D">Agrandir</button></div>
+        <div class="cap" id="cap">Glisser : tourner · Molette : zoom · Maj + glisser : déplacer · Clic : sélectionner</div></div>
+      <div class="side">
+        <div class="tree" id="tree" aria-label="Explorateur"><em>L'explorateur s'affiche après l'exécution.</em></div>
+        <div class="props" id="props" aria-label="Propriétés"><em>Clique sur une pièce de la scène ou de l'explorateur pour voir ses propriétés.</em></div>
+      </div>
     </div>
   </div>
 </section>
@@ -315,7 +337,8 @@ V3.__div = function(a, b)
   return V3.new(a.X / b.X, a.Y / b.Y, a.Z / b.Z)
 end
 V3.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
-V3.__tostring = function(v) return tostring(v.X) .. ", " .. tostring(v.Y) .. ", " .. tostring(v.Z) end
+local function propre(n) if math.abs(n) < 1e-9 then return 0 end return n end
+V3.__tostring = function(v) return tostring(propre(v.X)) .. ", " .. tostring(propre(v.Y)) .. ", " .. tostring(propre(v.Z)) end
 function V3.Lerp(a, b, t) return a + (b - a) * t end
 function V3.Dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 Vector3 = { new = V3.new, zero = V3.new(0, 0, 0), one = V3.new(1, 1, 1),
@@ -372,43 +395,196 @@ end })
 local RMT = {}
 RMT.__index = RMT
 local function rnext(r)
-  local x = r._s
-  x = x ~ ((x << 13) & 0xffffffff)
-  x = x ~ (x >> 17)
-  x = x ~ ((x << 5) & 0xffffffff)
-  r._s = x
-  return x / 4294967296
+  -- Park–Miller en flottants (exact en double précision, indépendant de la taille des entiers)
+  r._s = (r._s * 48271.0) % 2147483647.0
+  return (r._s - 1) / 2147483646.0
 end
 function RMT:NextNumber(a, b) a, b = a or 0, b or 1 return a + (b - a) * rnext(self) end
 function RMT:NextInteger(a, b) return a + math.floor(rnext(self) * (b - a + 1)) end
 Random = { new = function(seed)
-  local s = math.floor(tonumber(seed) or (os.time() * 7919)) % 4294967291 + 1
+  local s = (math.floor(tonumber(seed) or (os.time() * 7919)) * 1.0) % 2147483646.0 + 1.0
   local r = setmetatable({ _s = s }, RMT)
   for _ = 1, 4 do rnext(r) end
   return r
 end }
 
--- CFrame (translations seulement : les rotations ne sont pas simulées)
+-- CFrame : position + matrice de rotation 3×3
 local CF = {}
+local function cfm(x, y, z, a, b, c, d, e, f, g, h, i)
+  return setmetatable({ X = x, Y = y, Z = z, a, b, c, d, e, f, g, h, i }, CF)
+end
+local function cfp(x, y, z) return cfm(x or 0, y or 0, z or 0, 1, 0, 0, 0, 1, 0, 0, 0, 1) end
+local function unit(v) local m = math.sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z) if m < 1e-9 then return V3.new(0, 0, 0) end return V3.new(v.X / m, v.Y / m, v.Z / m) end
+local function cross(a, b) return V3.new(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end
+function V3.Cross(a, b) return cross(a, b) end
+function V3.Abs(a) return V3.new(math.abs(a.X), math.abs(a.Y), math.abs(a.Z)) end
+function V3.Max(a, b) return V3.new(math.max(a.X, b.X), math.max(a.Y, b.Y), math.max(a.Z, b.Z)) end
+function V3.Min(a, b) return V3.new(math.min(a.X, b.X), math.min(a.Y, b.Y), math.min(a.Z, b.Z)) end
+function V3.FuzzyEq(a, b, eps) eps = eps or 1e-5 return (a - b).Magnitude <= eps end
+local function rotMul(A, B)
+  return A[1]*B[1]+A[2]*B[4]+A[3]*B[7], A[1]*B[2]+A[2]*B[5]+A[3]*B[8], A[1]*B[3]+A[2]*B[6]+A[3]*B[9],
+         A[4]*B[1]+A[5]*B[4]+A[6]*B[7], A[4]*B[2]+A[5]*B[5]+A[6]*B[8], A[4]*B[3]+A[5]*B[6]+A[6]*B[9],
+         A[7]*B[1]+A[8]*B[4]+A[9]*B[7], A[7]*B[2]+A[8]*B[5]+A[9]*B[8], A[7]*B[3]+A[8]*B[6]+A[9]*B[9]
+end
+local function rotVec(R, x, y, z)
+  return R[1]*x + R[2]*y + R[3]*z, R[4]*x + R[5]*y + R[6]*z, R[7]*x + R[8]*y + R[9]*z
+end
+local function rx(t) local c, s = math.cos(t), math.sin(t) return { 1, 0, 0, 0, c, -s, 0, s, c } end
+local function ry(t) local c, s = math.cos(t), math.sin(t) return { c, 0, s, 0, 1, 0, -s, 0, c } end
+local function rz(t) local c, s = math.cos(t), math.sin(t) return { c, -s, 0, s, c, 0, 0, 0, 1 } end
+local function fromR(x, y, z, R) return cfm(x, y, z, R[1], R[2], R[3], R[4], R[5], R[6], R[7], R[8], R[9]) end
+local function mul3(A, B) return { rotMul(A, B) } end
+
 CF.__index = function(c, k)
   if k == "Position" or k == "p" then return V3.new(c.X, c.Y, c.Z) end
+  if k == "LookVector" then return V3.new(-c[3], -c[6], -c[9]) end
+  if k == "RightVector" or k == "XVector" then return V3.new(c[1], c[4], c[7]) end
+  if k == "UpVector" or k == "YVector" then return V3.new(c[2], c[5], c[8]) end
+  if k == "ZVector" then return V3.new(c[3], c[6], c[9]) end
+  if k == "Rotation" then return cfm(0, 0, 0, c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9]) end
+  if k == "x" then return c.X elseif k == "y" then return c.Y elseif k == "z" then return c.Z end
   return rawget(CF, k)
 end
-local function cf(x, y, z) return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, CF) end
-CF.__add = function(a, b) return cf(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
-CF.__sub = function(a, b) return cf(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end
 CF.__mul = function(a, b)
-  if getmetatable(b) == V3 then return V3.new(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
-  return cf(a.X + b.X, a.Y + b.Y, a.Z + b.Z)
+  if getmetatable(b) == V3 then
+    local x, y, z = rotVec(a, b.X, b.Y, b.Z)
+    return V3.new(x + a.X, y + a.Y, z + a.Z)
+  end
+  if getmetatable(b) ~= CF then error("CFrame * " .. typeof(b) .. " : il faut un CFrame ou un Vector3", 2) end
+  local x, y, z = rotVec(a, b.X, b.Y, b.Z)
+  return cfm(x + a.X, y + a.Y, z + a.Z, rotMul(a, b))
 end
-CF.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
-CF.__tostring = function(c) return tostring(c.X) .. ", " .. tostring(c.Y) .. ", " .. tostring(c.Z) .. " (rotation non simulée)" end
+CF.__add = function(a, b)
+  if getmetatable(b) ~= V3 then error("On ne peut ajouter qu'un Vector3 à un CFrame", 2) end
+  return cfm(a.X + b.X, a.Y + b.Y, a.Z + b.Z, a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+end
+CF.__sub = function(a, b)
+  if getmetatable(b) ~= V3 then error("On ne peut soustraire qu'un Vector3 à un CFrame", 2) end
+  return cfm(a.X - b.X, a.Y - b.Y, a.Z - b.Z, a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+end
+CF.__eq = function(a, b)
+  for i = 1, 9 do if math.abs(a[i] - b[i]) > 1e-9 then return false end end
+  return a.X == b.X and a.Y == b.Y and a.Z == b.Z
+end
+CF.__tostring = function(c)
+  local t = { c.X, c.Y, c.Z }
+  for i = 1, 9 do t[#t + 1] = c[i] end
+  for i, v in ipairs(t) do t[i] = tostring(math.abs(v) < 1e-12 and 0 or v) end
+  return table.concat(t, ", ")
+end
+function CF.Inverse(c)
+  local R = { c[1], c[4], c[7], c[2], c[5], c[8], c[3], c[6], c[9] }
+  local x, y, z = rotVec(R, -c.X, -c.Y, -c.Z)
+  return fromR(x, y, z, R)
+end
+function CF.ToWorldSpace(a, b) return a * b end
+function CF.ToObjectSpace(a, b) return CF.Inverse(a) * b end
+function CF.PointToWorldSpace(a, v) return a * v end
+function CF.PointToObjectSpace(a, v) return CF.Inverse(a) * v end
+function CF.VectorToWorldSpace(a, v) return V3.new(rotVec(a, v.X, v.Y, v.Z)) end
+function CF.VectorToObjectSpace(a, v) return V3.new(rotVec(CF.Inverse(a), v.X, v.Y, v.Z)) end
+function CF.GetComponents(c) return c.X, c.Y, c.Z, c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9] end
+CF.components = CF.GetComponents
+function CF.ToEulerAnglesXYZ(c)
+  local y = math.asin(math.max(-1, math.min(1, c[3])))
+  return math.atan(-c[6], c[9]), y, math.atan(-c[2], c[1])
+end
+function CF.ToOrientation(c)
+  local x = math.asin(math.max(-1, math.min(1, -c[6])))
+  return x, math.atan(c[3], c[9]), math.atan(c[4], c[5])
+end
+CF.ToEulerAnglesYXZ = CF.ToOrientation
+local function toQuat(c)
+  local tr = c[1] + c[5] + c[9]
+  local w, x, y, z
+  if tr > 0 then
+    local s = math.sqrt(tr + 1) * 2
+    w, x, y, z = s / 4, (c[8] - c[6]) / s, (c[3] - c[7]) / s, (c[4] - c[2]) / s
+  elseif c[1] > c[5] and c[1] > c[9] then
+    local s = math.sqrt(1 + c[1] - c[5] - c[9]) * 2
+    w, x, y, z = (c[8] - c[6]) / s, s / 4, (c[2] + c[4]) / s, (c[3] + c[7]) / s
+  elseif c[5] > c[9] then
+    local s = math.sqrt(1 + c[5] - c[1] - c[9]) * 2
+    w, x, y, z = (c[3] - c[7]) / s, (c[2] + c[4]) / s, s / 4, (c[6] + c[8]) / s
+  else
+    local s = math.sqrt(1 + c[9] - c[1] - c[5]) * 2
+    w, x, y, z = (c[4] - c[2]) / s, (c[3] + c[7]) / s, (c[6] + c[8]) / s, s / 4
+  end
+  return w, x, y, z
+end
+local function fromQuat(px, py, pz, w, x, y, z)
+  return cfm(px, py, pz,
+    1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+    2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+    2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y))
+end
+function CF.Lerp(a, b, t)
+  local aw, ax, ay, az = toQuat(a)
+  local bw, bx, by, bz = toQuat(b)
+  local d = aw * bw + ax * bx + ay * by + az * bz
+  if d < 0 then bw, bx, by, bz, d = -bw, -bx, -by, -bz, -d end
+  local k0, k1
+  if d > 0.9995 then k0, k1 = 1 - t, t
+  else
+    local th = math.acos(d)
+    k0, k1 = math.sin((1 - t) * th) / math.sin(th), math.sin(t * th) / math.sin(th)
+  end
+  local w, x, y, z = aw * k0 + bw * k1, ax * k0 + bx * k1, ay * k0 + by * k1, az * k0 + bz * k1
+  local m = math.sqrt(w * w + x * x + y * y + z * z)
+  return fromQuat(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t, a.Z + (b.Z - a.Z) * t, w / m, x / m, y / m, z / m)
+end
+function CF.Orthonormalize(c) return c end
+
+local function lookAt(at, target, up)
+  up = up or V3.new(0, 1, 0)
+  local look = unit(target - at)
+  if look.Magnitude == 0 then return cfp(at.X, at.Y, at.Z) end
+  local right = unit(cross(look, up))
+  if right.Magnitude == 0 then right = unit(cross(look, V3.new(0, 0, 1))) end
+  local up2 = cross(right, look)
+  return cfm(at.X, at.Y, at.Z, right.X, up2.X, -look.X, right.Y, up2.Y, -look.Y, right.Z, up2.Z, -look.Z)
+end
+local function angles(x, y, z) return fromR(0, 0, 0, mul3(mul3(rx(x or 0), ry(y or 0)), rz(z or 0))) end
+local function orient(x, y, z) return fromR(0, 0, 0, mul3(mul3(ry(y or 0), rx(x or 0)), rz(z or 0))) end
 CFrame = {
-  new = function(x, y, z) if getmetatable(x) == V3 then return cf(x.X, x.Y, x.Z) end return cf(x, y, z) end,
-  Angles = function() return cf(0, 0, 0) end,
-  fromEulerAnglesXYZ = function() return cf(0, 0, 0) end,
-  identity = cf(0, 0, 0),
+  new = function(x, y, z, ...)
+    if getmetatable(x) == V3 then
+      if getmetatable(y) == V3 then return lookAt(x, y) end
+      return cfp(x.X, x.Y, x.Z)
+    end
+    local r = { ... }
+    if #r == 9 then return cfm(x, y, z, table.unpack(r)) end
+    if #r == 4 then local qx, qy, qz, qw = r[1], r[2], r[3], r[4] return fromQuat(x, y, z, qw, qx, qy, qz) end
+    return cfp(x, y, z)
+  end,
+  lookAt = lookAt,
+  Angles = angles,
+  fromEulerAnglesXYZ = angles,
+  fromOrientation = orient,
+  fromEulerAnglesYXZ = orient,
+  fromAxisAngle = function(v, t)
+    local a = unit(v)
+    local c, s = math.cos(t), math.sin(t)
+    local k = 1 - c
+    return cfm(0, 0, 0,
+      c + a.X * a.X * k, a.X * a.Y * k - a.Z * s, a.X * a.Z * k + a.Y * s,
+      a.Y * a.X * k + a.Z * s, c + a.Y * a.Y * k, a.Y * a.Z * k - a.X * s,
+      a.Z * a.X * k - a.Y * s, a.Z * a.Y * k + a.X * s, c + a.Z * a.Z * k)
+  end,
+  fromMatrix = function(p, vx, vy, vz)
+    vz = vz or cross(vx, vy)
+    return cfm(p.X, p.Y, p.Z, vx.X, vy.X, vz.X, vx.Y, vy.Y, vz.Y, vx.Z, vy.Z, vz.Z)
+  end,
+  identity = cfp(0, 0, 0),
 }
+local function partCF(d)
+  local R = d._R or { 1, 0, 0, 0, 1, 0, 0, 0, 1 }
+  return fromR(d.Position.X, d.Position.Y, d.Position.Z, R)
+end
+local function setPartCF(d, c)
+  d.Position = V3.new(c.X, c.Y, c.Z)
+  d._R = { c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9] }
+end
 
 -- Signaux (événements)
 local SG = {}
@@ -438,6 +614,7 @@ function SG:Wait()
 end
 
 -- typeof
+local TIMT, TWMT
 local D = setmetatable({}, { __mode = "k" })
 function typeof(v)
   if type(v) == "table" then
@@ -446,10 +623,93 @@ function typeof(v)
     if mt == V3 then return "Vector3" elseif mt == C3 then return "Color3"
     elseif mt == EIMT then return "EnumItem" elseif mt == BCMT then return "BrickColor"
     elseif mt == SG then return "RBXScriptSignal" elseif mt == CF then return "CFrame"
-    elseif mt == RMT then return "Random" end
+    elseif mt == RMT then return "Random" elseif mt == TIMT then return "TweenInfo" elseif mt == TWMT then return "Tween" end
   end
   return type(v)
 end
+
+-- TweenService
+TIMT = { __tostring = function(t) return "TweenInfo" end }
+TweenInfo = { new = function(t, style, dir, rep, rev, delay)
+  return setmetatable({ Time = t or 1, EasingStyle = style or Enum.EasingStyle.Quad,
+    EasingDirection = dir or Enum.EasingDirection.Out, RepeatCount = rep or 0,
+    Reverses = rev or false, DelayTime = delay or 0 }, TIMT)
+end }
+local EASE_IN = {
+  Linear = function(a) return a end,
+  Quad = function(a) return a * a end,
+  Cubic = function(a) return a * a * a end,
+  Quart = function(a) return a ^ 4 end,
+  Quint = function(a) return a ^ 5 end,
+  Sine = function(a) return 1 - math.cos(a * math.pi / 2) end,
+  Exponential = function(a) return a == 0 and 0 or 2 ^ (10 * a - 10) end,
+  Circular = function(a) return 1 - math.sqrt(1 - a * a) end,
+  Back = function(a) local c = 1.70158 return a * a * ((c + 1) * a - c) end,
+  Elastic = function(a) if a == 0 or a == 1 then return a end return -(2 ^ (10 * a - 10)) * math.sin((a * 10 - 10.75) * (2 * math.pi / 3)) end,
+  Bounce = function(a)
+    a = 1 - a
+    local n, d = 7.5625, 2.75
+    local r
+    if a < 1 / d then r = n * a * a
+    elseif a < 2 / d then a = a - 1.5 / d r = n * a * a + 0.75
+    elseif a < 2.5 / d then a = a - 2.25 / d r = n * a * a + 0.9375
+    else a = a - 2.625 / d r = n * a * a + 0.984375 end
+    return 1 - r
+  end,
+}
+local function ease(style, dir, a)
+  local f = EASE_IN[style.Name] or EASE_IN.Quad
+  if dir.Name == "In" then return f(a) end
+  if dir.Name == "Out" then return 1 - f(1 - a) end
+  if a < 0.5 then return f(2 * a) / 2 end
+  return 1 - f(2 - 2 * a) / 2
+end
+local function lerpVal(a, b, t)
+  local ta = typeof(a)
+  if ta == "number" then return a + (b - a) * t end
+  if ta == "Vector3" then return a + (b - a) * t end
+  if ta == "Color3" then return C3.Lerp(a, b, t) end
+  if ta == "CFrame" then return CF.Lerp(a, b, t) end
+  return t >= 1 and b or a
+end
+TWMT = {}
+TWMT.__index = TWMT
+TWMT.__tostring = function() return "Tween" end
+function TWMT:Play()
+  if self._co then return end
+  self.PlaybackState = Enum.PlaybackState.Playing
+  self._co = task.spawn(function()
+    local info, cible = self.TweenInfo, self.Instance
+    if info.DelayTime > 0 then task.wait(info.DelayTime) end
+    local depart = {}
+    for k in pairs(self._buts) do depart[k] = cible[k] end
+    local tours = info.RepeatCount
+    while true do
+      for _, sens in ipairs(info.Reverses and { 1, -1 } or { 1 }) do
+        local t0 = clock
+        while true do
+          if self._stop then return end
+          local a = info.Time > 0 and math.min((clock - t0) / info.Time, 1) or 1
+          local e = ease(info.EasingStyle, info.EasingDirection, sens == 1 and a or 1 - a)
+          for k, but in pairs(self._buts) do cible[k] = lerpVal(depart[k], but, e) end
+          if a >= 1 then break end
+          task.wait(1 / 30)
+        end
+      end
+      if tours == 0 then break end
+      if tours > 0 then tours = tours - 1 end
+    end
+    self.PlaybackState = Enum.PlaybackState.Completed
+    self._co = nil
+    self.Completed:Fire(Enum.PlaybackState.Completed)
+  end)
+end
+function TWMT:Cancel()
+  self._stop = true
+  self.PlaybackState = Enum.PlaybackState.Cancelled
+end
+TWMT.Pause = TWMT.Cancel
+function TWMT:Destroy() self:Cancel() end
 
 -- Instances
 local PARTS = { Part = true, SpawnLocation = true, WedgePart = true }
@@ -457,7 +717,7 @@ local VALUES = { IntValue = true, NumberValue = true, StringValue = true, BoolVa
 local function partDef()
   return { Size = V3.new(4, 1, 2), Position = V3.new(0, 0.5, 0), Color = Color3.fromRGB(163, 162, 165),
     Anchored = false, CanCollide = true, CanTouch = true, Transparency = 0, Reflectance = 0,
-    Material = Enum.Material.Plastic }
+    Material = Enum.Material.Plastic, Shape = Enum.PartType.Block }
 end
 local DEF = {
   Part = partDef, SpawnLocation = partDef, WedgePart = partDef,
@@ -487,7 +747,8 @@ local M = {}
 local IMT = {}
 
 local function newInstance(class)
-  local d = { ClassName = class, Name = class, _children = {}, _ev = {}, _ps = {} }
+  __nextId = (__nextId or 0) + 1
+  local d = { ClassName = class, Name = class, _children = {}, _ev = {}, _ps = {}, _id = __nextId }
   if DEF[class] then for k, v in pairs(DEF[class]()) do d[k] = v end end
   for _, e in ipairs({ "Changed", "ChildAdded", "ChildRemoved" }) do d._ev[e] = signal() end
   for _, e in ipairs(EVENTS[class] or {}) do d._ev[e] = signal() end
@@ -586,6 +847,7 @@ function M.Clone(self)
   local n = newInstance(d.ClassName)
   local nd = D[n]
   for k, v in pairs(d) do if k:sub(1, 1) ~= "_" then nd[k] = v end end
+  if d._R then nd._R = { table.unpack(d._R) } end
   if d._attr then nd._attr = {} for k, v in pairs(d._attr) do nd._attr[k] = v end end
   for _, c in ipairs(d._children) do setParent(M.Clone(c), n) end
   return n
@@ -624,26 +886,61 @@ function M.GetAttributeChangedSignal(self, k)
   d._as[k] = d._as[k] or signal()
   return d._as[k]
 end
-local function pivotPart(o)
-  local d = D[o]
-  if PARTS[d.ClassName] then return o end
-  return d.PrimaryPart or M.FindFirstChild(o, "HumanoidRootPart") or M.FindFirstChildWhichIsA(o, "BasePart")
+local function partsOf(o)
+  local list = {}
+  if PARTS[D[o].ClassName] then list[1] = o end
+  for _, x in ipairs(M.GetDescendants(o)) do if PARTS[D[x].ClassName] then list[#list + 1] = x end end
+  return list
+end
+local function bbox(o)
+  local mn, mx
+  for _, x in ipairs(partsOf(o)) do
+    local d = D[x]
+    local c, s = partCF(d), d.Size
+    for _, sx in ipairs({ -1, 1 }) do for _, sy in ipairs({ -1, 1 }) do for _, sz in ipairs({ -1, 1 }) do
+      local w = c * V3.new(sx * s.X / 2, sy * s.Y / 2, sz * s.Z / 2)
+      mn = mn and V3.Min(mn, w) or w
+      mx = mx and V3.Max(mx, w) or w
+    end end end
+  end
+  return mn, mx
 end
 function M.GetPivot(self)
-  local p = pivotPart(self)
-  if not p then return CFrame.new(0, 0, 0) end
-  return CFrame.new(D[p].Position)
+  local d = D[self]
+  if PARTS[d.ClassName] then return partCF(d) end
+  if d.PrimaryPart and D[d.PrimaryPart] then return partCF(D[d.PrimaryPart]) end
+  if d._pivot then return d._pivot end
+  local mn, mx = bbox(self)
+  if not mn then return CFrame.new(0, 0, 0) end
+  return CFrame.new((mn + mx) / 2)
 end
 function M.PivotTo(self, c)
-  local ref = pivotPart(self)
-  if not ref then return end
-  local off = c.Position - D[ref].Position
-  local list = PARTS[D[self].ClassName] and { self } or M.GetDescendants(self)
-  if PARTS[D[self].ClassName] then for _, x in ipairs(M.GetDescendants(self)) do list[#list + 1] = x end end
-  for _, o in ipairs(list) do
-    local d = D[o]
-    if PARTS[d.ClassName] then d.Position = d.Position + off d._ev.Changed:Fire("Position") end
+  if typeof(c) ~= "CFrame" then error("PivotTo attend un CFrame (reçu " .. typeof(c) .. ")", 2) end
+  local delta = c * CF.Inverse(M.GetPivot(self))
+  for _, x in ipairs(partsOf(self)) do
+    local d = D[x]
+    setPartCF(d, delta * partCF(d))
+    d._ev.Changed:Fire("CFrame")
   end
+  if not PARTS[D[self].ClassName] and not D[self].PrimaryPart then D[self]._pivot = c end
+end
+function M.GetBoundingBox(self)
+  local mn, mx = bbox(self)
+  if not mn then return CFrame.new(0, 0, 0), V3.new(0, 0, 0) end
+  return CFrame.new((mn + mx) / 2), mx - mn
+end
+function M.GetExtentsSize(self) local _, s = M.GetBoundingBox(self) return s end
+function M.MoveTo(self, pos)
+  local c = M.GetPivot(self)
+  M.PivotTo(self, c + (pos - c.Position))
+end
+function M.Create(self, inst, info, buts)
+  if D[self].ClassName ~= "TweenService" then error("Create n'existe que sur TweenService", 2) end
+  if not D[inst] then error("TweenService:Create : le 1er argument doit être une Instance", 2) end
+  if typeof(info) ~= "TweenInfo" then error("TweenService:Create : le 2e argument doit être un TweenInfo", 2) end
+  for k in pairs(buts) do local _ = inst[k] end
+  return setmetatable({ Instance = inst, TweenInfo = info, _buts = buts,
+    PlaybackState = Enum.PlaybackState.Begin, Completed = signal() }, TWMT)
 end
 function M.LoadCharacter(self)
   if D[self].ClassName ~= "Player" then error("LoadCharacter n'existe que sur un Player", 2) end
@@ -749,7 +1046,13 @@ end
 IMT.__index = function(o, k)
   local d = D[o]
   if k == "Parent" then return d._parent end
-  if k == "CFrame" and PARTS[d.ClassName] then return CFrame.new(d.Position) end
+  if PARTS[d.ClassName] then
+    if k == "CFrame" then return partCF(d) end
+    if k == "Orientation" or k == "Rotation" then
+      local x, y, z = CF.ToOrientation(partCF(d))
+      return V3.new(math.deg(x), math.deg(y), math.deg(z))
+    end
+  end
   local e = d._ev[k]
   if e then return e end
   if M[k] then return M[k] end
@@ -771,10 +1074,20 @@ IMT.__newindex = function(o, k, v)
     d.BrickColor = v
     k, v = "Color", v.Color
   end
-  if k == "CFrame" and PARTS[d.ClassName] then
-    if typeof(v) ~= "CFrame" then error("Valeur invalide pour CFrame : CFrame attendu, reçu " .. typeof(v), 2) end
-    k, v = "Position", v.Position
+  if PARTS[d.ClassName] and (k == "CFrame" or k == "Orientation" or k == "Rotation") then
+    if k == "CFrame" then
+      if typeof(v) ~= "CFrame" then error("Valeur invalide pour CFrame : CFrame attendu, reçu " .. typeof(v), 2) end
+      setPartCF(d, v)
+    else
+      if typeof(v) ~= "Vector3" then error("Valeur invalide pour " .. k .. " : Vector3 attendu (en degrés), reçu " .. typeof(v), 2) end
+      local r = CFrame.fromOrientation(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
+      d._R = { r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9] }
+    end
+    d._ev.Changed:Fire(k)
+    if d._ps[k] then d._ps[k]:Fire() end
+    return
   end
+  if k == "Shape" and type(v) == "string" then v = Enum.PartType[v] end
   if k == "Material" and type(v) == "string" then v = Enum.Material[v] end
   if k == "Name" then v = tostring(v) end
   if STRICT[d.ClassName] and k ~= "Name" then
@@ -810,7 +1123,7 @@ end }
 game = newInstance("DataModel")
 D[game].Name = "Game"
 for _, n in ipairs({ "Workspace", "Players", "Lighting", "ReplicatedStorage", "ServerScriptService", "ServerStorage",
-  "StarterGui", "RunService", "SoundService", "DataStoreService" }) do
+  "StarterGui", "RunService", "SoundService", "DataStoreService", "TweenService" }) do
   setParent(newInstance(n), game)
 end
 workspace = M.FindFirstChild(game, "Workspace")
@@ -918,10 +1231,10 @@ function __quitter(p)
 end
 function verifier(c, msg) if not c then error(msg, 0) end end
 
-function __start(f)
+function __start(f, limit)
   resume(coroutine.create(f))
   schedule(coroutine.create(function() __ajouterJoueur("Joueur1") end), 1)
-  __runAll(30)
+  __runAll(limit or 30)
 end
 
 function __dump()
@@ -933,9 +1246,12 @@ function __dump()
     if d.ClassName == "Humanoid" then val = tostring(d.Health) .. " PV" end
     if PARTS[d.ClassName] and inWs then
       local p, s, c = d.Position, d.Size, d.Color
-      geo = table.concat({ p.X, p.Y, p.Z, s.X, s.Y, s.Z, c.R, c.G, c.B, d.Transparency, d.Material.Name }, ",")
+      local R = d._R or { 1, 0, 0, 0, 1, 0, 0, 0, 1 }
+      local shape = d.ClassName == "WedgePart" and "Wedge" or (d.Shape and d.Shape.Name or "Block")
+      geo = table.concat({ p.X, p.Y, p.Z, s.X, s.Y, s.Z, c.R, c.G, c.B, d.Transparency, d.Material.Name, shape,
+        d.Anchored and 1 or 0, d.CanCollide and 1 or 0, R[1], R[2], R[3], R[4], R[5], R[6], R[7], R[8], R[9] }, ",")
     end
-    out[#out + 1] = table.concat({ depth, d.ClassName, (d.Name:gsub("[\t\n]", " ")), val, geo }, "\t")
+    out[#out + 1] = table.concat({ depth, d.ClassName, (d.Name:gsub("[\t\n]", " ")), val, geo, d._id }, "\t")
     for _, c in ipairs(d._children) do walk(c, depth + 1, inWs or o == workspace) end
   end
   for _, s in ipairs(D[game]._children) do
@@ -1035,7 +1351,7 @@ function Engine(F,prelude){
     lua.lua_sethook(L,L2=>{if(++budget>3000){budget=0;lauxlib.luaL_error(L2,S("Script arrêté : trop d'instructions sans pause (boucle infinie sans task.wait ?)"))}},lua.LUA_MASKCOUNT,1000);
     const e=exec(prelude,'=simulateur');if(e)throw new Error(e);
   };
-  api.start=code=>{
+  api.start=(code,limit)=>{
     const sp=splitModules(code);
     for(const [n,src,where] of sp.mods){
       lua.lua_settop(L,0);lua.lua_getglobal(L,S('__defModule'));lua.lua_pushstring(L,S(n));lua.lua_pushstring(L,S(luau(src)));lua.lua_pushstring(L,S(where));
@@ -1044,8 +1360,9 @@ function Engine(F,prelude){
     lua.lua_settop(L,0);lua.lua_getglobal(L,S('__start'));
     const b=S(luau(sp.main));
     if(lauxlib.luaL_loadbuffer(L,b,b.length,S('=Script'))!==lua.LUA_OK){const m=str(-1);lua.lua_settop(L,0);push('e',0,m);return false}
+    lua.lua_pushnumber(L,limit==null?30:limit);
     budget=0;
-    if(lua.lua_pcall(L,1,0,0)!==lua.LUA_OK){push('e',0,str(-1));lua.lua_settop(L,0);return false}
+    if(lua.lua_pcall(L,2,0,0)!==lua.LUA_OK){push('e',0,str(-1));lua.lua_settop(L,0);return false}
     return true;
   };
   api.get=n=>{lua.lua_getglobal(L,S(n));const t=lua.lua_type(L,-1);const v=t===lua.LUA_TSTRING?lua.lua_tojsstring(L,-1):t===lua.LUA_TBOOLEAN?lua.lua_toboolean(L,-1):t===lua.LUA_TNUMBER?lua.lua_tonumber(L,-1):null;lua.lua_pop(L,1);return v};
@@ -1053,7 +1370,7 @@ function Engine(F,prelude){
     lua.lua_getglobal(L,S('__dump'));
     if(lua.lua_pcall(L,0,1,0)!==lua.LUA_OK){lua.lua_settop(L,0);return[]}
     const s=str(-1);lua.lua_settop(L,0);
-    return s.split('\n').filter(Boolean).map(r=>{const [d,c,n,v,g]=r.split('\t');return{d:+d,c,n,v,g:g?g.split(','):null}});
+    return s.split('\n').filter(Boolean).map(r=>{const [d,c,n,v,g,id]=r.split('\t');return{d:+d,c,n,v,g:g?g.split(','):null,id:+id}});
   };
   api.ready=()=>!!L;
   return api;
@@ -1720,7 +2037,7 @@ acheter:FireServer()`}},
 {id:'bac-a-sable',mod:'Libre',t:'Bac à sable',
 h:`<p>Ici, pas d'exercice : expérimente librement. Tout ce que tu as appris fonctionne : pièces, couleurs, événements, joueurs, <code>task.wait</code>, RemoteEvents.</p>
 <p>Idées : une tour qui pousse bloc par bloc, un parcours d'obstacles avec de la lave, un bouton qui fait apparaître un pont, un compte à rebours avant le début de la manche.</p>
-<p>Ce qui est simulé : l'arbre des instances, les pièces (taille, position, couleur, matériau, transparence), les valeurs, Humanoid, les événements, le temps et les joueurs. Ce qui ne l'est pas : la physique (rien ne tombe), les rotations, l'interface graphique et les sons. Pour ça, direction Roblox Studio !</p>`,
+<p>Ce qui est simulé : l'arbre des instances, les pièces en 3D (taille, position, rotation avec CFrame, formes Block, Ball, Cylinder et WedgePart, couleur, matériau, transparence), les modèles, TweenService, les valeurs, Humanoid, les événements, le temps et les joueurs. Ce qui ne l'est pas : la physique (rien ne tombe), l'interface graphique et les sons. Pour ça, direction Roblox Studio ! Astuce : active <b>Temps réel</b> pour voir les animations, et clique sur une pièce de la scène pour voir ses propriétés.</p>`,
 ex:`-- Une tour arc-en-ciel qui pousse
 for i = 1, 12 do
   local bloc = Instance.new("Part")
@@ -2825,7 +3142,7 @@ return Gacha`}},
 h:`<p>Un <b>obby</b> (parcours d'obstacles) est l'un des genres les plus joués sur Roblox. Trois mécaniques suffisent pour en faire un : des <b>checkpoints</b> qui enregistrent la progression, un compteur d'<b>étape</b> dans le classement, et une <b>réapparition</b> au dernier checkpoint après une chute dans la lave.</p>
 <p>Les checkpoints sont rangés dans un dossier et numérotés par leur nom (<code>"1"</code>, <code>"2"</code>…) ; <code>tonumber(part.Name)</code> retrouve le numéro. On peut aussi le stocker dans un <b>attribut</b> : <code>part:SetAttribute("Etape", 2)</code> et <code>part:GetAttribute("Etape")</code>.</p>
 <p>Pour éviter la triche, un checkpoint ne compte que s'il est le <b>suivant</b> : on ne saute pas de l'étape 1 à l'étape 5.</p>
-<p>À chaque apparition du personnage, l'événement <code>player.CharacterAdded</code> se déclenche. On y déplace le personnage entier avec <code>character:PivotTo(checkpoint.CFrame + Vector3.new(0, 3, 0))</code>. Déplacer une seule pièce casserait le personnage. Dans l'atelier, les CFrame ne gèrent que la position, pas la rotation.</p>
+<p>À chaque apparition du personnage, l'événement <code>player.CharacterAdded</code> se déclenche. On y déplace le personnage entier avec <code>character:PivotTo(checkpoint.CFrame + Vector3.new(0, 3, 0))</code>. Déplacer une seule pièce casserait le personnage.</p>
 <p>Le bouton <b>Toucher les pièces</b> fait toucher tous les checkpoints d'un coup : pour tester l'ordre, utilise plutôt le bouton <b>Vérifier</b>. Après la mort d'un joueur, il réapparaît au bout de 5 secondes, comme dans Roblox.</p>`,
 ex:`local Players = game:GetService("Players")
 
@@ -3462,7 +3779,7 @@ const EXPL={
 'creer-pieces':{
 '-':`Créer une pièce, c'est comme sortir une brique neuve de la boîte : d'abord tu choisis sa taille, sa couleur et sa place, puis tu la poses dans le monde (<code>Parent = workspace</code>). Les trois nombres de Vector3 disent : droite-gauche, haut-bas, avant-arrière.`,
 '=':`<code>Instance.new</code> construit l'objet ; on configure ses propriétés avant de l'insérer dans l'arbre avec Parent. <code>Vector3</code> et <code>Color3</code> sont des types valeur qu'on remplace plutôt que modifier.`,
-'+':`Les datatypes (<code>Vector3</code>, <code>Color3</code>, <code>CFrame</code>) sont immuables, avec opérateurs surchargés. Définir Parent en dernier évite les réplications et les déclenchements de signaux intermédiaires. <code>CFrame</code> combine position et rotation (rotation non simulée ici).`},
+'+':`Les datatypes (<code>Vector3</code>, <code>Color3</code>, <code>CFrame</code>) sont immuables, avec opérateurs surchargés. Définir Parent en dernier évite les réplications et les déclenchements de signaux intermédiaires. <code>CFrame</code> combine position et rotation.`},
 'touched':{
 '-':`Un événement, c'est une sonnette : quand quelqu'un appuie (touche la pièce), la sonnette sonne et la fonction que tu as branchée avec <code>:Connect</code> se lance. <code>hit</code> est la partie du corps qui a appuyé.`,
 '=':`Modèle événementiel : on enregistre un callback sur un signal (<code>Touched</code>), et le moteur l'appelle avec la pièce en contact. Le debounce évite les déclenchements multiples d'un même contact.`,
@@ -4881,12 +5198,780 @@ const VOC={
 '+':[['Horloge monotone',"time() ou os.clock() pour mesurer des délais, jamais os.time() (résolution d'une seconde)."],['Anti-triche',"Contrôles de distance, rate limiting, état vivant de la cible."],['Hitbox',"En production, détection par raycast ou GetPartBoundsInBox plutôt que Touched."]]}
 };
 
+/* Modélisation 3D : 2 leçons guidées + 8 projets de construction pour la bibliothèque */
+{
+const _i=LESSONS.findIndex(l=>l.mod==='Projets guidés');
+LESSONS.splice(_i,0,
+{id:'cframe',mod:'Modélisation 3D',t:'Positionner et orienter : CFrame',
+h:`<p>Dans Roblox Studio, l'outil <b>Déplacer</b> change la position d'une pièce et l'outil <b>Rotation</b> la fait tourner. En code, ces deux informations sont réunies dans un <b>CFrame</b> (Coordinate Frame) : une position et une orientation.</p>
+<pre>part.CFrame = CFrame.new(0, 5, 0)                                  -- position seule
+part.CFrame = CFrame.new(0, 5, 0) * CFrame.Angles(0, math.rad(45), 0) -- + 45° autour de Y
+part.Orientation = Vector3.new(0, 45, 0)                           -- même rotation, en degrés</pre>
+<p><code>CFrame.Angles</code> prend des angles en <b>radians</b> : <code>math.rad(90)</code> convertit 90 degrés. Autour de l'axe Y, la pièce tourne comme une toupie (le cas le plus courant) ; autour de X, elle bascule vers l'avant ; autour de Z, elle penche sur le côté.</p>
+<p>Une <b>multiplication</b> de CFrame se lit de gauche à droite, chaque étape partant de la précédente : <code>centre * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -10)</code> veut dire « place-toi au centre, tourne de a, puis avance de 10 studs devant toi ». C'est la recette pour disposer des objets en cercle.</p>
+<p><code>CFrame.lookAt(position, cible)</code> crée un CFrame placé à <code>position</code> et tourné vers <code>cible</code>. <code>part.CFrame.LookVector</code> donne la direction « devant » de la pièce ; <code>RightVector</code> et <code>UpVector</code> donnent sa droite et son haut.</p>
+<p>Dans la scène 3D de l'atelier, fais glisser pour tourner la caméra, et clique sur une pièce pour lire sa Position et son Orientation, comme dans la fenêtre Propriétés de Studio.</p>`,
+ex:`local centre = CFrame.new(0, 3, 0)
+
+for i = 0, 7 do
+  local bloc = Instance.new("Part")
+  bloc.Size = Vector3.new(2, 6, 1)
+  bloc.Anchored = true
+  bloc.Color = Color3.fromHSV(i / 8, 0.7, 1)
+  bloc.CFrame = centre * CFrame.Angles(0, math.rad(i * 45), 0) * CFrame.new(0, 0, -10)
+  bloc.Parent = workspace
+end
+
+local fleche = Instance.new("Part")
+fleche.Size = Vector3.new(1, 1, 6)
+fleche.Anchored = true
+fleche.Color = Color3.fromRGB(255, 60, 60)
+fleche.CFrame = CFrame.lookAt(Vector3.new(0, 3, 0), Vector3.new(10, 3, 10))
+fleche.Parent = workspace
+print("La flèche regarde vers", fleche.CFrame.LookVector)`,
+x:{c:`Place 8 piliers nommés <code>Pilier</code> en cercle, à 12 studs du centre <code>(0, 4, 0)</code>, à intervalles réguliers. Chaque pilier doit être <b>tourné face au centre</b>.`,
+code:`local centre = CFrame.new(0, 4, 0)
+
+for i = 0, 7 do
+  local pilier = Instance.new("Part")
+  pilier.Name = "Pilier"
+  pilier.Size = Vector3.new(2, 8, 2)
+  pilier.Anchored = true
+  pilier.Color = Color3.fromRGB(220, 210, 190)
+  pilier.Material = Enum.Material.Marble
+
+  -- 1. calcule la position sur le cercle
+  -- 2. tourne le pilier vers le centre
+
+  pilier.Parent = workspace
+end
+`,lua:`local c = Vector3.new(0, 4, 0)
+local pil = {}
+for _, p in ipairs(workspace:GetChildren()) do if p.Name == "Pilier" then table.insert(pil, p) end end
+verifier(#pil >= 8, "Il faut 8 piliers nommés « Pilier » (trouvés : " .. #pil .. ")")
+for i, p in ipairs(pil) do
+  local d = Vector3.new(p.Position.X - c.X, 0, p.Position.Z - c.Z)
+  verifier(math.abs(d.Magnitude - 12) < 0.6, "Chaque pilier doit être à 12 studs du centre (un pilier est à " .. math.floor(d.Magnitude * 10) / 10 .. ")")
+  verifier(math.abs(p.Position.Y - 4) < 0.6, "Les piliers doivent rester à la hauteur Y = 4")
+  local vers = (c - p.Position).Unit
+  verifier(p.CFrame.LookVector:Dot(vers) > 0.95, "Un pilier ne regarde pas le centre : utilise CFrame.lookAt(position, centre.Position)")
+  for j = i + 1, #pil do
+    verifier((p.Position - pil[j].Position).Magnitude > 3, "Deux piliers sont au même endroit : utilise i pour faire varier l'angle")
+  end
+end`,
+ind:`Position : <code>local pos = (centre * CFrame.Angles(0, math.rad(i * 45), 0) * CFrame.new(0, 0, -12)).Position</code>. Orientation : <code>pilier.CFrame = CFrame.lookAt(pos, centre.Position)</code>.`,
+sol:`local centre = CFrame.new(0, 4, 0)
+
+for i = 0, 7 do
+  local pilier = Instance.new("Part")
+  pilier.Name = "Pilier"
+  pilier.Size = Vector3.new(2, 8, 2)
+  pilier.Anchored = true
+  pilier.Color = Color3.fromRGB(220, 210, 190)
+  pilier.Material = Enum.Material.Marble
+
+  local pos = (centre * CFrame.Angles(0, math.rad(i * 45), 0) * CFrame.new(0, 0, -12)).Position
+  pilier.CFrame = CFrame.lookAt(pos, centre.Position)
+
+  pilier.Parent = workspace
+end`}},
+
+{id:'modeles',mod:'Modélisation 3D',t:'Construire des modèles 3D',
+h:`<p>Dans Studio, on construit en assemblant des pièces, puis on les <b>groupe</b> (Ctrl+G) en un <b>Model</b>. En code, c'est la même chose, et chaque outil de Studio a son équivalent :</p>
+<table class="stack"><thead><tr><th>Dans Studio</th><th>En code</th></tr></thead><tbody>
+<tr><td>Outil Déplacer</td><td><code>part.Position</code> ou <code>part.CFrame</code></td></tr>
+<tr><td>Outil Redimensionner</td><td><code>part.Size</code></td></tr>
+<tr><td>Outil Rotation</td><td><code>part.Orientation</code> ou <code>CFrame.Angles</code></td></tr>
+<tr><td>Grouper (Ctrl+G)</td><td><code>Instance.new("Model")</code> et <code>part.Parent = modele</code></td></tr>
+<tr><td>Ancrer</td><td><code>part.Anchored = true</code></td></tr>
+<tr><td>Dupliquer (Ctrl+D)</td><td><code>modele:Clone()</code></td></tr>
+<tr><td>Déplacer un groupe</td><td><code>modele:PivotTo(cframe)</code></td></tr></tbody></table>
+<p><b>Formes</b> : <code>part.Shape = Enum.PartType.Ball</code> (sphère) ou <code>Cylinder</code>. Un cylindre s'étire le long de son axe <b>X</b> : pour le mettre debout, tourne-le de 90° autour de Z. <code>Instance.new("WedgePart")</code> crée un coin, parfait pour les toits et les rampes.</p>
+<p><b>Construire par rapport à une origine</b> : au lieu d'écrire des positions absolues, on place chaque pièce avec <code>origine * CFrame.new(x, y, z)</code>. Ainsi, en changeant l'origine (sa position <b>et</b> sa rotation), tout l'objet se déplace et tourne d'un bloc. Le <code>PrimaryPart</code> d'un modèle sert de point de référence à <code>PivotTo</code>.</p>
+<p><b>Matériaux</b> : <code>Enum.Material.Wood</code>, <code>Brick</code>, <code>Slate</code>, <code>Grass</code>, <code>Glass</code>, <code>Metal</code>, <code>Neon</code>… Dans l'atelier, le verre est semi-transparent et le néon brille.</p>`,
+ex:`local function creerTable(origine)
+  local modele = Instance.new("Model")
+  modele.Name = "Table"
+
+  local plateau = Instance.new("Part")
+  plateau.Name = "Plateau"
+  plateau.Size = Vector3.new(6, 0.5, 4)
+  plateau.CFrame = origine * CFrame.new(0, 3, 0)
+  plateau.Material = Enum.Material.Wood
+  plateau.Color = Color3.fromRGB(160, 110, 60)
+  plateau.Anchored = true
+  plateau.Parent = modele
+
+  for _, coin in ipairs({{-2.6, -1.6}, {2.6, -1.6}, {-2.6, 1.6}, {2.6, 1.6}}) do
+    local pied = Instance.new("Part")
+    pied.Name = "Pied"
+    pied.Size = Vector3.new(0.5, 3, 0.5)
+    pied.CFrame = origine * CFrame.new(coin[1], 1.5, coin[2])
+    pied.Material = Enum.Material.Wood
+    pied.Color = Color3.fromRGB(120, 80, 40)
+    pied.Anchored = true
+    pied.Parent = modele
+  end
+
+  modele.PrimaryPart = plateau
+  modele.Parent = workspace
+  return modele
+end
+
+creerTable(CFrame.new(-8, 0, 0))
+creerTable(CFrame.new(0, 0, 0) * CFrame.Angles(0, math.rad(30), 0))
+local copie = creerTable(CFrame.new(8, 0, 0)):Clone()
+copie.Parent = workspace
+copie:PivotTo(CFrame.new(8, 3, -8) * CFrame.Angles(0, math.rad(90), 0))`,
+x:{c:`Écris <code>creerLampadaire(origine)</code> : un Model <code>Lampadaire</code> avec un <code>Poteau</code> cylindrique debout de 10 studs de haut, et une <code>Lampe</code> sphérique en néon au sommet. Le Poteau est le PrimaryPart. Place 4 lampadaires espacés de 10 studs.`,
+code:`local function creerLampadaire(origine)
+  local modele = Instance.new("Model")
+  modele.Name = "Lampadaire"
+
+  -- 1. Poteau : cylindre (Size 10, 1, 1) tourné de 90° autour de Z pour être debout
+  -- 2. Lampe : boule en néon au-dessus du poteau
+  -- 3. PrimaryPart, puis Parent = workspace
+
+  return modele
+end
+
+for i = 0, 3 do
+  creerLampadaire(CFrame.new(i * 10 - 15, 0, -8))
+end
+`,lua:`local lamps = {}
+for _, m in ipairs(workspace:GetChildren()) do if m.Name == "Lampadaire" and m:IsA("Model") then table.insert(lamps, m) end end
+verifier(#lamps >= 4, "Il faut 4 modèles « Lampadaire » dans Workspace (trouvés : " .. #lamps .. ")")
+for i, m in ipairs(lamps) do
+  local poteau, lampe = m:FindFirstChild("Poteau"), m:FindFirstChild("Lampe")
+  verifier(poteau and lampe, "Chaque lampadaire doit contenir un « Poteau » et une « Lampe »")
+  verifier(m.PrimaryPart == poteau, "Le PrimaryPart du modèle doit être le Poteau")
+  verifier(poteau.Shape == Enum.PartType.Cylinder, "Le Poteau doit être un cylindre (Shape = Enum.PartType.Cylinder)")
+  verifier(math.abs(poteau.CFrame.RightVector.Y) > 0.99, "Le Poteau doit être debout : un cylindre s'étire sur X, tourne-le de 90° autour de Z")
+  verifier(lampe.Shape == Enum.PartType.Ball and lampe.Material == Enum.Material.Neon, "La Lampe doit être une boule (Ball) en néon")
+  verifier(lampe.Position.Y > poteau.Position.Y + 4, "La Lampe doit être au sommet du poteau")
+  for j = i + 1, #lamps do
+    verifier((m:GetPivot().Position - lamps[j]:GetPivot().Position).Magnitude > 5, "Deux lampadaires sont au même endroit")
+  end
+end`,
+ind:`Poteau : <code>poteau.Shape = Enum.PartType.Cylinder</code>, <code>poteau.Size = Vector3.new(10, 1, 1)</code>, <code>poteau.CFrame = origine * CFrame.new(0, 5, 0) * CFrame.Angles(0, 0, math.rad(90))</code>. Lampe : <code>origine * CFrame.new(0, 11, 0)</code>.`,
+sol:`local function creerLampadaire(origine)
+  local modele = Instance.new("Model")
+  modele.Name = "Lampadaire"
+
+  local poteau = Instance.new("Part")
+  poteau.Name = "Poteau"
+  poteau.Shape = Enum.PartType.Cylinder
+  poteau.Size = Vector3.new(10, 1, 1)
+  poteau.CFrame = origine * CFrame.new(0, 5, 0) * CFrame.Angles(0, 0, math.rad(90))
+  poteau.Material = Enum.Material.Metal
+  poteau.Color = Color3.fromRGB(60, 60, 70)
+  poteau.Anchored = true
+  poteau.Parent = modele
+
+  local lampe = Instance.new("Part")
+  lampe.Name = "Lampe"
+  lampe.Shape = Enum.PartType.Ball
+  lampe.Size = Vector3.new(2.5, 2.5, 2.5)
+  lampe.CFrame = origine * CFrame.new(0, 11, 0)
+  lampe.Material = Enum.Material.Neon
+  lampe.Color = Color3.fromRGB(255, 230, 150)
+  lampe.Anchored = true
+  lampe.Parent = modele
+
+  modele.PrimaryPart = poteau
+  modele.Parent = workspace
+  return modele
+end
+
+for i = 0, 3 do
+  creerLampadaire(CFrame.new(i * 10 - 15, 0, -8))
+end`}});
+}
+
+Object.assign(EXPL,{
+'cframe':{
+'-':`Un CFrame, c'est l'adresse d'une pièce plus la direction dans laquelle elle regarde. Imagine un robot : « va à cet endroit » (la position), puis « tourne-toi de 45° » (la rotation). Multiplier des CFrame, c'est enchaîner les ordres donnés au robot, dans l'ordre.`,
+'=':`Un CFrame combine une position et une orientation. La multiplication compose des transformations dans le repère local : chaque facteur s'applique à partir du résultat du précédent. Les angles sont en radians ; <code>CFrame.lookAt</code> oriente vers une cible.`,
+'+':`CFrame est une transformation affine rigide (matrice de rotation 3×3 et translation). <code>a * b</code> compose dans l'espace local de a ; <code>Angles</code> correspond à Rx·Ry·Rz et <code>fromOrientation</code> à l'ordre YXZ (celui de la propriété Orientation). <code>Inverse</code> et <code>ToObjectSpace</code> changent de repère.`},
+'modeles':{
+'-':`Un modèle, c'est comme un jouet de construction déjà assemblé : plusieurs briques collées ensemble qu'on peut déplacer d'un seul coup. On construit chaque brique « par rapport au jouet » (son origine), et quand on déplace ou tourne l'origine, toutes les briques suivent.`,
+'=':`Un Model regroupe des pièces ; son PrimaryPart sert de pivot à <code>PivotTo</code> et <code>GetPivot</code>. En construisant chaque pièce avec <code>origine * CFrame.new(offset)</code>, on obtient une fonction de construction paramétrable qu'on peut placer et tourner librement.`,
+'+':`Modélisation procédurale : une fonction pure (origine → Model) avec des offsets en espace local. Le pivot est le PrimaryPart (ou WorldPivot), et <code>PivotTo</code> applique la transformation delta à tout l'assemblage. Formes : Block, Ball, Cylinder (axe X) et WedgePart.`}
+});
+Object.assign(VOC,{
+'cframe':{
+'-':[['CFrame',"La position d'une pièce plus la direction dans laquelle elle est tournée."],['Rotation',"Faire tourner une pièce autour d'un axe."],['Degré / radian',"Deux façons de mesurer un angle : 180 degrés = π radians ; math.rad convertit."],['Axe',"La direction autour de laquelle on tourne : X, Y (vertical) ou Z."],['Rappel',"Y est l'axe vertical : tourner autour de Y, c'est tourner comme une toupie."]],
+'=':[['Repère local',"Les directions propres à une pièce : sa droite, son haut, son avant."],['Composition',"Multiplier des CFrame enchaîne des déplacements et des rotations, dans l'ordre."],['LookVector',"Vecteur unitaire qui indique où « regarde » une pièce."],['Orientation',"Rotation exprimée en degrés (X, Y, Z), comme dans la fenêtre Propriétés."]],
+'+':[['Transformation rigide',"Rotation orthonormée et translation, sans déformation."],['Ordre des rotations',"Angles = Rx·Ry·Rz ; Orientation = YXZ. L'ordre change le résultat."],['Changement de repère',"a:ToObjectSpace(b) exprime b dans le repère de a ; a:Inverse() inverse la transformation."],['Interpolation',"cf:Lerp(cible, t) interpole la position et la rotation (slerp)."]]},
+'modeles':{
+'-':[['Modèle',"Un groupe de pièces qu'on manipule comme un seul objet."],['Grouper',"Rassembler des pièces dans un modèle (Ctrl+G dans Studio)."],['Origine',"Le point de départ à partir duquel on place toutes les pièces d'un objet."],['Forme',"Bloc, boule, cylindre ou coin."]],
+'=':[['PrimaryPart',"La pièce de référence d'un modèle pour le déplacer ou le tourner."],['PivotTo',"Déplace et tourne tout un modèle vers un CFrame."],['Fonction de construction',"Une fonction qui fabrique un objet 3D à partir de paramètres."],['Matériau',"L'aspect d'une surface : bois, brique, verre, néon…"]],
+'+':[['Pivot',"PrimaryPart.CFrame ou WorldPivot ; PivotTo applique delta = cible × pivot⁻¹ à chaque pièce."],['Génération procédurale',"Construire à partir de règles et de paramètres plutôt qu'à la main."],['Instanciation',"Cloner un modèle « gabarit » rangé dans ServerStorage, plutôt que tout recréer."],['Coût',"Chaque pièce coûte en mémoire et en réplication : fusionne ou simplifie les gros décors."]]}
+});
+
+const CMDBAR=`<p><b>Pour garder la construction dans ta place</b> : dans Studio, ouvre la <b>barre de commande</b> (onglet Affichage, puis Barre de commande), colle le code et appuie sur Entrée en mode édition. Les pièces sont créées et restent dans ton jeu, comme si tu les avais posées à la main. Tu peux ensuite les retoucher avec les outils Déplacer, Redimensionner et Rotation.</p>`;
+
+BIBLIO.push(
+{id:'pyramide',t:'Pyramide en blocs',niv:'Facile',cat:'Modélisation 3D',cmdbar:true,
+d:"Une pyramide à étages construite avec deux boucles imbriquées, avec un bloc doré au sommet.",
+apprend:['boucles','creer-pieces'],
+h:`<p>Chaque <b>étage</b> est un carré de blocs, un peu plus petit que celui du dessous. Une boucle parcourt les étages ; à l'intérieur, deux boucles parcourent les lignes et les colonnes du carré.</p>
+<p>Pour centrer chaque étage, on décale ses blocs de <code>(cote - 1) / 2</code> : un étage de 5 blocs va de -2 à +2. Tous les blocs sont rangés dans un Model pour pouvoir déplacer la pyramide d'un coup.</p>`,
+files:[{nom:'Pyramide',type:'Script',ou:'ServerScriptService',code:`local ETAGES = 6
+local TAILLE = 3   -- taille d'un bloc, en studs
+
+local pyramide = Instance.new("Model")
+pyramide.Name = "Pyramide"
+
+for etage = 0, ETAGES - 1 do
+  local cote = ETAGES - etage
+  for ligne = 0, cote - 1 do
+    for colonne = 0, cote - 1 do
+      local bloc = Instance.new("Part")
+      bloc.Size = Vector3.new(TAILLE, TAILLE, TAILLE)
+      bloc.Position = Vector3.new(
+        (ligne - (cote - 1) / 2) * TAILLE,
+        etage * TAILLE + TAILLE / 2,
+        (colonne - (cote - 1) / 2) * TAILLE
+      )
+      bloc.Anchored = true
+      bloc.Material = Enum.Material.Sandstone
+      bloc.Color = Color3.fromRGB(225, 195, 130):Lerp(Color3.fromRGB(190, 150, 90), etage / ETAGES)
+      bloc.Parent = pyramide
+    end
+  end
+end
+
+local sommet = Instance.new("Part")
+sommet.Name = "Sommet"
+sommet.Size = Vector3.new(TAILLE, TAILLE, TAILLE)
+sommet.Position = Vector3.new(0, ETAGES * TAILLE + TAILLE / 2, 0)
+sommet.Anchored = true
+sommet.Material = Enum.Material.Neon
+sommet.Color = Color3.fromRGB(255, 200, 40)
+sommet.Parent = pyramide
+
+pyramide.Parent = workspace
+print("Pyramide : " .. #pyramide:GetChildren() .. " blocs")`}],
+essai:`Fais tourner la caméra autour de la pyramide (glisser) et clique sur un bloc pour voir sa position.`,
+defis:["Fais une pyramide creuse : ne crée que les blocs du bord de chaque étage.","Ajoute un escalier sur une face : un bloc de moins en hauteur à chaque marche.","Transforme-la en pyramide à degrés maya : un temple carré en haut, avec des colonnes."]},
+
+{id:'foret-lowpoly',t:'Forêt low-poly',niv:'Facile',cat:'Modélisation 3D',cmdbar:true,
+d:"Une fonction qui fabrique un arbre (tronc et feuillage) et une forêt générée au hasard, mais reproductible.",
+apprend:['modeles','fonctions'],
+h:`<p>Le style <b>low-poly</b> (peu de faces) donne un look moderne avec très peu de pièces : un tronc cylindrique, et un feuillage fait de deux blocs tournés de 45° l'un par rapport à l'autre.</p>
+<p>La forêt utilise <code>Random.new(GRAINE)</code> : avec la même graine, on obtient toujours la même forêt. Change la graine pour en générer une autre. On évite le centre pour laisser une clairière.</p>`,
+files:[{nom:'Foret',type:'Script',ou:'ServerScriptService',code:`local GRAINE = 7
+local NOMBRE = 14
+local rng = Random.new(GRAINE)
+
+local function creerArbre(origine, taille)
+  local arbre = Instance.new("Model")
+  arbre.Name = "Arbre"
+
+  local tronc = Instance.new("Part")
+  tronc.Name = "Tronc"
+  tronc.Shape = Enum.PartType.Cylinder
+  tronc.Size = Vector3.new(4 * taille, 1.2 * taille, 1.2 * taille)
+  tronc.CFrame = origine * CFrame.new(0, 2 * taille, 0) * CFrame.Angles(0, 0, math.rad(90))
+  tronc.Material = Enum.Material.Wood
+  tronc.Color = Color3.fromRGB(110, 75, 45)
+  tronc.Anchored = true
+  tronc.Parent = arbre
+
+  for i = 0, 1 do
+    local feuilles = Instance.new("Part")
+    feuilles.Name = "Feuillage"
+    feuilles.Size = Vector3.new(4, 3.5, 4) * taille
+    feuilles.CFrame = origine * CFrame.new(0, (5 + i * 1.6) * taille, 0) * CFrame.Angles(0, math.rad(45 * i), 0)
+    feuilles.Material = Enum.Material.Grass
+    feuilles.Color = Color3.fromRGB(70 + i * 30, 150 + i * 20, 70)
+    feuilles.Anchored = true
+    feuilles.Parent = arbre
+  end
+
+  arbre.PrimaryPart = tronc
+  arbre.Parent = workspace
+  return arbre
+end
+
+local plantes = 0
+while plantes < NOMBRE do
+  local x, z = rng:NextNumber(-22, 22), rng:NextNumber(-22, 22)
+  if math.abs(x) > 6 or math.abs(z) > 6 then
+    local origine = CFrame.new(x, 0, z) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+    creerArbre(origine, rng:NextNumber(0.7, 1.3))
+    plantes += 1
+  end
+end
+print(plantes .. " arbres plantés")`}],
+essai:`Change <code>GRAINE</code> et relance pour obtenir une autre forêt. Clique sur un feuillage pour voir son orientation (45°).`,
+defis:["Ajoute un sapin : trois cubes de feuillage de plus en plus petits empilés.","Empêche deux arbres d'être à moins de 5 studs l'un de l'autre (garde la liste des positions).","Ajoute quelques rochers : des blocs gris tournés au hasard sur les trois axes."]},
+
+{id:'maison',t:'Maison avec toit en pente',niv:'Moyen',cat:'Modélisation 3D',cmdbar:true,
+d:"Une maison complète : sol, murs avec porte et fenêtres en verre, toit à deux pentes en WedgeParts et cheminée. Construite par rapport à une origine pour la placer et la tourner où tu veux.",
+apprend:['modeles','cframe','fonctions'],
+h:`<p>Toute la maison est construite avec une petite fonction <code>bloc(nom, taille, decalage)</code> qui place chaque pièce à <code>origine * CFrame.new(decalage)</code>. Résultat : <code>construireMaison(origine)</code> peut poser la maison n'importe où, avec n'importe quelle rotation.</p>
+<p>Le mur de façade est découpé en trois morceaux pour laisser le trou de la porte : à gauche, à droite et au-dessus. Les fenêtres sont des pièces en <code>Glass</code> posées dans les murs latéraux.</p>
+<p>Le <b>toit</b> utilise deux <code>WedgePart</code>. Le côté haut d'un coin est à l'arrière (+Z) : la moitié avant du toit garde sa rotation, et la moitié arrière est tournée de 180° pour que les deux côtés hauts se rejoignent au faîte.</p>`,
+files:[{nom:'Maison',type:'Script',ou:'ServerScriptService',code:`local L, P, H = 16, 12, 8      -- largeur, profondeur, hauteur des murs
+local E = 1                    -- épaisseur des murs
+
+local function construireMaison(origine)
+  local maison = Instance.new("Model")
+  maison.Name = "Maison"
+
+  local function bloc(nom, taille, decalage, couleur, matiere, classe)
+    local p = Instance.new(classe or "Part")
+    p.Name = nom
+    p.Size = taille
+    p.CFrame = origine * decalage
+    p.Color = couleur
+    p.Material = matiere
+    p.Anchored = true
+    p.Parent = maison
+    return p
+  end
+
+  local MUR, BOIS = Color3.fromRGB(235, 225, 205), Color3.fromRGB(150, 100, 60)
+  local sol = bloc("Sol", Vector3.new(L, 1, P), CFrame.new(0, 0.5, 0), Color3.fromRGB(120, 90, 60), Enum.Material.WoodPlanks)
+
+  -- Façade (-Z) : trois morceaux autour de la porte (largeur 4, hauteur 6)
+  local cote = (L - 4) / 2
+  bloc("FacadeG", Vector3.new(cote, H, E), CFrame.new(-(2 + cote / 2), 1 + H / 2, -P / 2), MUR, Enum.Material.Brick)
+  bloc("FacadeD", Vector3.new(cote, H, E), CFrame.new(2 + cote / 2, 1 + H / 2, -P / 2), MUR, Enum.Material.Brick)
+  bloc("Linteau", Vector3.new(4, H - 6, E), CFrame.new(0, 1 + 6 + (H - 6) / 2, -P / 2), MUR, Enum.Material.Brick)
+  bloc("Porte", Vector3.new(4, 6, 0.4), CFrame.new(0, 4, -P / 2 - 0.3), BOIS, Enum.Material.Wood)
+
+  bloc("MurArriere", Vector3.new(L, H, E), CFrame.new(0, 1 + H / 2, P / 2), MUR, Enum.Material.Brick)
+  for _, s in ipairs({-1, 1}) do
+    bloc("MurCote", Vector3.new(E, H, P), CFrame.new(s * L / 2, 1 + H / 2, 0), MUR, Enum.Material.Brick)
+    local f = bloc("Fenetre", Vector3.new(E + 0.2, 3, 4), CFrame.new(s * L / 2, 1 + H / 2 + 0.5, 0), Color3.fromRGB(170, 220, 255), Enum.Material.Glass)
+    f.Transparency = 0.3
+  end
+
+  -- Toit : deux WedgeParts dos à dos
+  local HT = 5
+  local TUILE = Color3.fromRGB(170, 60, 45)
+  bloc("ToitAvant", Vector3.new(L + 2, HT, P / 2 + 1), CFrame.new(0, 1 + H + HT / 2, -(P / 4 + 0.5)), TUILE, Enum.Material.Slate, "WedgePart")
+  bloc("ToitArriere", Vector3.new(L + 2, HT, P / 2 + 1), CFrame.new(0, 1 + H + HT / 2, P / 4 + 0.5) * CFrame.Angles(0, math.rad(180), 0), TUILE, Enum.Material.Slate, "WedgePart")
+
+  bloc("Cheminee", Vector3.new(2, 5, 2), CFrame.new(L / 4, 1 + H + 3.5, P / 5), Color3.fromRGB(120, 60, 50), Enum.Material.Brick)
+
+  maison.PrimaryPart = sol
+  maison.Parent = workspace
+  return maison
+end
+
+construireMaison(CFrame.new(-12, 0, 0))
+construireMaison(CFrame.new(12, 0, 2) * CFrame.Angles(0, math.rad(-35), 0))
+print("Deux maisons construites")`}],
+essai:`Tourne autour des maisons : la deuxième est pivotée de 35°, et toutes ses pièces ont suivi. Clique sur une moitié du toit pour voir sa forme (Wedge) et son orientation.`,
+defis:["Ajoute une porte qui s'ouvre au contact avec <code>TweenService</code> (elle pivote de 90° autour de son bord).","Ajoute un étage : une fonction <code>etage(hauteur)</code> qui réutilise le code des murs.","Fais un quartier : 6 maisons le long d'une rue, avec des couleurs de murs au hasard."]},
+
+{id:'escalier-colimacon',t:'Escalier en colimaçon',niv:'Moyen',cat:'Modélisation 3D',cmdbar:true,
+d:"Un escalier qui tourne autour d'une colonne centrale, avec une rampe de boules. Le meilleur exercice pour maîtriser la composition de CFrame.",
+apprend:['cframe','boucles'],
+h:`<p>Chaque marche se place en trois étapes, de gauche à droite : on part du <b>centre</b> à la bonne hauteur, on <b>tourne</b> autour de Y d'un angle qui augmente à chaque marche, puis on <b>avance</b> vers l'extérieur de la moitié du rayon.</p>
+<pre>marche.CFrame = CFrame.new(centre + Vector3.new(0, i * HAUTEUR, 0))
+              * CFrame.Angles(0, math.rad(i * ANGLE), 0)
+              * CFrame.new(RAYON / 2, 0, 0)</pre>
+<p>Comme la rotation vient avant le décalage, la marche est automatiquement orientée vers l'extérieur. Change <code>ANGLE</code> pour un escalier plus serré ou plus large.</p>`,
+files:[{nom:'Escalier',type:'Script',ou:'ServerScriptService',code:`local MARCHES = 24
+local ANGLE = 20       -- degrés entre deux marches
+local HAUTEUR = 1      -- montée par marche
+local RAYON = 10
+local centre = Vector3.new(0, 0, 0)
+
+local escalier = Instance.new("Model")
+escalier.Name = "EscalierColimacon"
+
+local colonne = Instance.new("Part")
+colonne.Name = "Colonne"
+colonne.Shape = Enum.PartType.Cylinder
+colonne.Size = Vector3.new(MARCHES * HAUTEUR + 4, 3, 3)
+colonne.CFrame = CFrame.new(centre + Vector3.new(0, colonne.Size.X / 2, 0)) * CFrame.Angles(0, 0, math.rad(90))
+colonne.Material = Enum.Material.Concrete
+colonne.Color = Color3.fromRGB(200, 200, 205)
+colonne.Anchored = true
+colonne.Parent = escalier
+
+for i = 0, MARCHES - 1 do
+  local base = CFrame.new(centre + Vector3.new(0, i * HAUTEUR + 0.5, 0))
+    * CFrame.Angles(0, math.rad(i * ANGLE), 0)
+
+  local marche = Instance.new("Part")
+  marche.Name = "Marche" .. (i + 1)
+  marche.Size = Vector3.new(RAYON, 0.6, 3)
+  marche.CFrame = base * CFrame.new(RAYON / 2, 0, 0)
+  marche.Material = Enum.Material.Wood
+  marche.Color = Color3.fromHSV(0.08, 0.5, 0.55 + (i % 2) * 0.15)
+  marche.Anchored = true
+  marche.Parent = escalier
+
+  local boule = Instance.new("Part")
+  boule.Name = "Rampe"
+  boule.Shape = Enum.PartType.Ball
+  boule.Size = Vector3.new(0.8, 0.8, 0.8)
+  boule.CFrame = base * CFrame.new(RAYON - 0.4, 3, 0)
+  boule.Material = Enum.Material.Metal
+  boule.Color = Color3.fromRGB(60, 60, 70)
+  boule.Anchored = true
+  boule.Parent = escalier
+end
+
+escalier.PrimaryPart = colonne
+escalier.Parent = workspace
+print("Escalier de " .. MARCHES .. " marches, hauteur " .. MARCHES * HAUTEUR .. " studs")`}],
+essai:`Utilise <b>Dessus</b> pour voir la spirale vue d'en haut, puis tourne la caméra pour la voir de côté.`,
+defis:["Relie les boules de la rampe par des barres : une pièce fine entre chaque paire, placée avec <code>CFrame.lookAt</code> au milieu des deux boules.","Fais un escalier double hélice : deux escaliers décalés de 180°.","Ajoute un palier rond (cylindre plat) tous les 12 marches."]},
+
+{id:'chateau',t:'Château fort avec herse animée',niv:'Difficile',cat:'Modélisation 3D',
+d:"Quatre tours rondes à créneaux, des remparts, une porte et une herse qui se lève avec TweenService quand un joueur approche.",
+apprend:['modeles','cframe','temps'],
+h:`<p>Les <b>tours</b> sont des cylindres debout, coiffées d'une couronne de créneaux placés en cercle (la même technique que les piliers de la leçon CFrame). Les <b>remparts</b> relient les tours ; une boucle pose un créneau un bloc sur deux sur le chemin de ronde.</p>
+<p>La façade avant laisse un passage pour la <b>porte</b>. La <b>herse</b> (grille) est un Model de barreaux : <code>TweenService</code> anime chacun d'eux vers le haut quand un joueur touche le pavé devant la porte, puis la referme 4 secondes plus tard.</p>
+<p>Active <b>Temps réel</b> puis clique sur <b>Toucher les pièces</b> pour voir la herse se lever.</p>`,
+files:[{nom:'Chateau',type:'Script',ou:'ServerScriptService',code:`local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+
+local C = 30          -- côté du château
+local HM = 10         -- hauteur des remparts
+local PIERRE = Color3.fromRGB(150, 150, 140)
+
+local chateau = Instance.new("Model")
+chateau.Name = "Chateau"
+
+local function bloc(taille, cf, couleur, forme)
+  local p = Instance.new("Part")
+  p.Size = taille
+  p.CFrame = cf
+  p.Color = couleur or PIERRE
+  p.Material = Enum.Material.Slate
+  p.Anchored = true
+  if forme then p.Shape = forme end
+  p.Parent = chateau
+  return p
+end
+
+-- Tours aux quatre coins
+for _, coin in ipairs({{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) do
+  local pos = Vector3.new(coin[1] * C / 2, 0, coin[2] * C / 2)
+  bloc(Vector3.new(HM + 6, 8, 8), CFrame.new(pos + Vector3.new(0, (HM + 6) / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), nil, Enum.PartType.Cylinder)
+  for i = 0, 7 do
+    bloc(Vector3.new(1.6, 2, 1.6), CFrame.new(pos + Vector3.new(0, HM + 7, 0)) * CFrame.Angles(0, math.rad(i * 45), 0) * CFrame.new(0, 0, -3.4))
+  end
+  bloc(Vector3.new(3, 9, 3), CFrame.new(pos + Vector3.new(0, HM + 10.5, 0)) * CFrame.Angles(0, math.rad(45), 0), Color3.fromRGB(70, 60, 120), nil)
+end
+
+-- Remparts : 4 côtés, l'avant (z = -C/2) a une ouverture de 8 studs
+local function rempart(debut, fin)
+  local milieu = (debut + fin) / 2
+  local long = (fin - debut).Magnitude
+  local cf = CFrame.lookAt(milieu, fin) * CFrame.new(0, HM / 2, 0)
+  bloc(Vector3.new(3, HM, long), cf)
+  for d = -long / 2 + 1, long / 2 - 1, 2.5 do
+    bloc(Vector3.new(3, 1.6, 1.2), cf * CFrame.new(0, HM / 2 + 0.8, d))
+  end
+end
+local h = C / 2
+rempart(Vector3.new(-h, 0, h), Vector3.new(h, 0, h))
+rempart(Vector3.new(-h, 0, -h), Vector3.new(-h, 0, h))
+rempart(Vector3.new(h, 0, -h), Vector3.new(h, 0, h))
+rempart(Vector3.new(-h, 0, -h), Vector3.new(-4, 0, -h))
+rempart(Vector3.new(4, 0, -h), Vector3.new(h, 0, -h))
+bloc(Vector3.new(8, 3, 3), CFrame.new(0, HM - 1.5, -h))   -- linteau au-dessus de la porte
+
+-- Herse : 5 barreaux, animés ensemble
+local barreaux = {}
+for i = -2, 2 do
+  table.insert(barreaux, bloc(Vector3.new(0.5, HM - 3, 0.5), CFrame.new(i * 1.6, (HM - 3) / 2, -h), Color3.fromRGB(50, 50, 55)))
+end
+local pave = bloc(Vector3.new(8, 0.4, 6), CFrame.new(0, 0.2, -h - 5), Color3.fromRGB(110, 100, 90))
+pave.Name = "PaveEntree"
+
+chateau.Parent = workspace
+
+local ouverte = false
+local info = TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+local function bouger(dy)
+  local dernier
+  for _, b in ipairs(barreaux) do
+    dernier = TweenService:Create(b, info, {CFrame = b.CFrame + Vector3.new(0, dy, 0)})
+    dernier:Play()
+  end
+  dernier.Completed:Wait()
+end
+
+pave.Touched:Connect(function(hit)
+  if ouverte or not Players:GetPlayerFromCharacter(hit.Parent) then return end
+  ouverte = true
+  print("La herse se lève")
+  bouger(HM - 3.5)
+  task.wait(4)
+  bouger(-(HM - 3.5))
+  print("La herse se referme")
+  ouverte = false
+end)`}],
+essai:`Active <b>Temps réel</b>, puis clique sur <b>Toucher les pièces</b> : la herse monte doucement et redescend 4 secondes plus tard.`,
+defis:["Ajoute un pont-levis : une planche qui pivote de 90° autour de son bord avec TweenService.","Ajoute un donjon au centre : une grande tour carrée avec un toit pointu fait de 4 WedgeParts.","Fais flotter un drapeau sur chaque tour (pièce fine colorée) qui change de couleur selon l'équipe qui contrôle le château."]},
+
+{id:'ville',t:'Ville procédurale',niv:'Difficile',cat:'Modélisation 3D',cmdbar:true,
+d:"Une ville générée sur une grille : routes, immeubles de hauteurs variées avec rangées de fenêtres, toits et petits parcs.",
+apprend:['modeles','tables-avancees','fonctions-avancees'],
+h:`<p>La ville est une <b>grille</b> de parcelles séparées par des routes. Pour chaque parcelle, un tirage aléatoire décide : immeuble (le plus souvent) ou parc. Avec <code>Random.new(GRAINE)</code>, la même graine redonne toujours la même ville.</p>
+<p>Un immeuble a une hauteur au hasard. Ses fenêtres sont des <b>bandes de verre</b> (une par étage et par façade) plutôt qu'une pièce par fenêtre : on garde ainsi le nombre de pièces raisonnable, ce qui compte pour les performances d'un vrai jeu.</p>
+<p>Les palettes de couleurs sont dans des tables, et une fonction choisit un élément au hasard dans une liste.</p>`,
+files:[{nom:'Ville',type:'Script',ou:'ServerScriptService',code:`local GRAINE = 2024
+local N = 5              -- parcelles par côté
+local PARCELLE = 12
+local ROUTE = 4
+local rng = Random.new(GRAINE)
+
+local FACADES = {
+  Color3.fromRGB(210, 205, 195), Color3.fromRGB(170, 180, 195),
+  Color3.fromRGB(200, 160, 130), Color3.fromRGB(120, 130, 150),
+}
+local function auHasard(liste) return liste[rng:NextInteger(1, #liste)] end
+
+local ville = Instance.new("Model")
+ville.Name = "Ville"
+local function bloc(nom, taille, cf, couleur, matiere)
+  local p = Instance.new("Part")
+  p.Name = nom
+  p.Size = taille
+  p.CFrame = cf
+  p.Color = couleur
+  p.Material = matiere or Enum.Material.SmoothPlastic
+  p.Anchored = true
+  p.Parent = ville
+  return p
+end
+
+local pas = PARCELLE + ROUTE
+local total = N * pas + ROUTE
+bloc("Route", Vector3.new(total, 0.2, total), CFrame.new(0, 0.1, 0), Color3.fromRGB(55, 55, 60), Enum.Material.Asphalt)
+
+local function immeuble(c)
+  local etages = rng:NextInteger(2, 9)
+  local hauteur = etages * 3
+  local l = PARCELLE - rng:NextInteger(2, 4)
+  bloc("Immeuble", Vector3.new(l, hauteur, l), c * CFrame.new(0, hauteur / 2, 0), auHasard(FACADES), Enum.Material.Concrete)
+  for e = 1, etages do
+    local y = (e - 1) * 3 + 1.8
+    bloc("Fenetres", Vector3.new(l + 0.2, 1.2, l - 2), c * CFrame.new(0, y, 0), Color3.fromRGB(150, 200, 240), Enum.Material.Glass)
+    bloc("Fenetres", Vector3.new(l - 2, 1.2, l + 0.2), c * CFrame.new(0, y, 0), Color3.fromRGB(150, 200, 240), Enum.Material.Glass)
+  end
+  bloc("Toit", Vector3.new(l - 3, 1.5, l - 3), c * CFrame.new(0, hauteur + 0.75, 0), Color3.fromRGB(90, 90, 95))
+end
+
+local function parc(c)
+  bloc("Pelouse", Vector3.new(PARCELLE, 0.4, PARCELLE), c * CFrame.new(0, 0.4, 0), Color3.fromRGB(90, 170, 80), Enum.Material.Grass)
+  for i = 1, 3 do
+    local pos = c * CFrame.new(rng:NextNumber(-4, 4), 0, rng:NextNumber(-4, 4))
+    bloc("Arbre", Vector3.new(3, 3, 3), pos * CFrame.new(0, 3.5, 0) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), Color3.fromRGB(60, 140, 70), Enum.Material.Grass)
+    bloc("Tronc", Vector3.new(0.6, 2, 0.6), pos * CFrame.new(0, 1.4, 0), Color3.fromRGB(110, 75, 45), Enum.Material.Wood)
+  end
+end
+
+local nbImmeubles = 0
+for gx = 0, N - 1 do
+  for gz = 0, N - 1 do
+    local c = CFrame.new(-total / 2 + ROUTE + PARCELLE / 2 + gx * pas, 0.2, -total / 2 + ROUTE + PARCELLE / 2 + gz * pas)
+    bloc("Trottoir", Vector3.new(PARCELLE, 0.3, PARCELLE), c * CFrame.new(0, 0.15, 0), Color3.fromRGB(170, 170, 165))
+    if rng:NextNumber() < 0.8 then
+      immeuble(c)
+      nbImmeubles += 1
+    else
+      parc(c)
+    end
+  end
+end
+
+ville.Parent = workspace
+print("Ville : " .. nbImmeubles .. " immeubles, " .. #ville:GetChildren() .. " pièces")`}],
+essai:`Utilise <b>Agrandir</b> et tourne autour de la ville. Change <code>GRAINE</code> pour générer un autre quartier.`,
+defis:["Fais des immeubles plus hauts au centre de la ville (plus la parcelle est proche du centre, plus le maximum d'étages est grand).","Ajoute des lampadaires (voir la leçon « Construire des modèles 3D ») le long des routes.","Ajoute des passages piétons : des bandes blanches au milieu de chaque route."]},
+
+{id:'labyrinthe',t:'Labyrinthe généré',niv:'Expert',cat:'Modélisation 3D',
+d:"Un labyrinthe parfait généré par un algorithme (exploration en profondeur avec retour arrière), construit en 3D, avec une arrivée qui félicite le joueur.",
+apprend:['tables-avancees','fonctions-avancees','modeles'],
+h:`<p>Le labyrinthe est une grille de <b>cellules</b> ; au départ, toutes les cellules sont fermées par quatre murs. L'algorithme d'<b>exploration en profondeur</b> part d'une cellule, choisit au hasard un voisin pas encore visité, abat le mur entre les deux et recommence depuis ce voisin. Quand il est coincé, il revient en arrière grâce à une <b>pile</b>.</p>
+<p>Résultat : un labyrinthe <b>parfait</b>, où il existe exactement un chemin entre deux cellules. On ne construit ensuite que les murs restants : un mur horizontal et un mur vertical par cellule au maximum, plus les bords.</p>
+<p>La table <code>murs</code> est indexée par <code>"x,z,direction"</code> : un moyen simple de retrouver un mur à partir de ses coordonnées.</p>`,
+files:[{nom:'Labyrinthe',type:'Script',ou:'ServerScriptService',code:`local Players = game:GetService("Players")
+local GRAINE = 11
+local N = 9            -- cellules par côté
+local T = 5            -- taille d'une cellule
+local HM = 5           -- hauteur des murs
+local rng = Random.new(GRAINE)
+
+-- 1. Génération : tous les murs existent au départ
+local murs, visite = {}, {}
+for x = 1, N do
+  for z = 1, N do
+    murs[x .. "," .. z .. ",E"] = true   -- mur à l'est de la cellule
+    murs[x .. "," .. z .. ",S"] = true   -- mur au sud de la cellule
+  end
+end
+
+local DIRS = {{1, 0, "E"}, {-1, 0, "O"}, {0, 1, "S"}, {0, -1, "N"}}
+local function abattre(x, z, dx, dz)
+  if dx == 1 then murs[x .. "," .. z .. ",E"] = nil
+  elseif dx == -1 then murs[(x - 1) .. "," .. z .. ",E"] = nil
+  elseif dz == 1 then murs[x .. "," .. z .. ",S"] = nil
+  else murs[x .. "," .. (z - 1) .. ",S"] = nil end
+end
+
+local pile = {{1, 1}}
+visite["1,1"] = true
+while #pile > 0 do
+  local x, z = pile[#pile][1], pile[#pile][2]
+  local voisins = {}
+  for _, d in ipairs(DIRS) do
+    local nx, nz = x + d[1], z + d[2]
+    if nx >= 1 and nx <= N and nz >= 1 and nz <= N and not visite[nx .. "," .. nz] then
+      table.insert(voisins, d)
+    end
+  end
+  if #voisins == 0 then
+    table.remove(pile)
+  else
+    local d = voisins[rng:NextInteger(1, #voisins)]
+    abattre(x, z, d[1], d[2])
+    visite[(x + d[1]) .. "," .. (z + d[2])] = true
+    table.insert(pile, {x + d[1], z + d[2]})
+  end
+end
+
+-- 2. Construction 3D
+local laby = Instance.new("Model")
+laby.Name = "Labyrinthe"
+local origine = Vector3.new(-N * T / 2, 0, -N * T / 2)
+local function mur(cx, cz, sx, sz)
+  local p = Instance.new("Part")
+  p.Size = Vector3.new(sx, HM, sz)
+  p.Position = origine + Vector3.new(cx, HM / 2, cz)
+  p.Material = Enum.Material.Brick
+  p.Color = Color3.fromRGB(140, 70, 55)
+  p.Anchored = true
+  p.Parent = laby
+end
+
+mur(N * T / 2, 0, N * T + 1, 1)            -- bord nord
+mur(0, N * T / 2, 1, N * T + 1)            -- bord ouest
+for x = 1, N do
+  for z = 1, N do
+    if murs[x .. "," .. z .. ",E"] and not (x == N and z == N) then
+      mur(x * T, (z - 0.5) * T, 1, T + 1)
+    end
+    if murs[x .. "," .. z .. ",S"] then
+      mur((x - 0.5) * T, z * T, T + 1, 1)
+    end
+  end
+end
+
+local arrivee = Instance.new("Part")
+arrivee.Name = "Arrivee"
+arrivee.Size = Vector3.new(T - 1, 0.4, T - 1)
+arrivee.Position = origine + Vector3.new((N - 0.5) * T, 0.2, (N - 0.5) * T)
+arrivee.Material = Enum.Material.Neon
+arrivee.Color = Color3.fromRGB(60, 255, 120)
+arrivee.Anchored = true
+arrivee.Parent = laby
+laby.Parent = workspace
+print("Labyrinthe " .. N .. "×" .. N .. " : " .. #laby:GetChildren() .. " pièces")
+
+-- 3. Arrivée
+local gagnants = {}
+arrivee.Touched:Connect(function(hit)
+  local player = Players:GetPlayerFromCharacter(hit.Parent)
+  if player and not gagnants[player] then
+    gagnants[player] = true
+    print(player.Name .. " sort du labyrinthe en " .. math.floor(time()) .. " s !")
+  end
+end)`}],
+essai:`Clique sur <b>Dessus</b> pour voir le plan du labyrinthe. Change <code>GRAINE</code> ou <code>N</code> pour en générer un autre.`,
+defis:["Place le joueur à l'entrée au début de la partie avec <code>character:PivotTo(...)</code>.","Trouve le chemin de la sortie avec un parcours en largeur (BFS) et pose une petite boule sur chaque cellule du chemin.","Ajoute des pièces à ramasser dans les culs-de-sac (les cellules qui ont trois murs)."]},
+
+{id:'grande-roue',t:'Grande roue animée',niv:'Expert',cat:'Modélisation 3D',
+d:"Une grande roue qui tourne en continu, avec des rayons, une jante et des cabines qui restent toujours à l'horizontale.",
+apprend:['cframe','temps','modeles'],
+h:`<p>La roue est construite autour d'un <b>moyeu</b> : chaque rayon et chaque segment de jante est placé avec <code>moyeu * CFrame.Angles(0, 0, angle) * CFrame.new(...)</code>, une rotation autour de l'axe Z puisque la roue est verticale.</p>
+<p>Pour l'animer, on garde pour chaque pièce son <b>décalage par rapport au moyeu</b> (<code>moyeu:ToObjectSpace(part.CFrame)</code>). À chaque image, on tourne le moyeu un peu plus et on replace chaque pièce avec <code>moyeuTourne * decalage</code>.</p>
+<p>Les <b>cabines</b> ne doivent pas tourner avec la roue, sinon les passagers seraient la tête en bas : on ne prend que la <b>position</b> de leur point d'accroche, sans la rotation.</p>
+<p>Dans un vrai jeu, une animation fluide se fait plutôt côté client, ou avec une contrainte physique (<code>HingeConstraint</code> motorisée). Active <b>Temps réel</b> dans l'atelier pour la voir tourner.</p>`,
+files:[{nom:'GrandeRoue',type:'Script',ou:'ServerScriptService',code:`local RAYON = 14
+local NB = 8                       -- nombre de cabines
+local VITESSE = math.rad(20)       -- degrés par seconde, en radians
+local moyeu = CFrame.new(0, RAYON + 4, 0)
+
+local roue = Instance.new("Model")
+roue.Name = "GrandeRoue"
+local function piece(nom, taille, cf, couleur, forme)
+  local p = Instance.new("Part")
+  p.Name = nom
+  p.Size = taille
+  p.CFrame = cf
+  p.Color = couleur
+  p.Material = Enum.Material.Metal
+  p.Anchored = true
+  if forme then p.Shape = forme end
+  p.Parent = roue
+  return p
+end
+
+-- Pieds (fixes)
+for _, s in ipairs({-1, 1}) do
+  local pied = CFrame.lookAt(Vector3.new(s * 8, 0, 2), moyeu.Position + Vector3.new(0, 0, 2))
+  piece("Pied", Vector3.new(1, 1, (moyeu.Position - pied.Position).Magnitude), pied * CFrame.new(0, 0, -(moyeu.Position - pied.Position).Magnitude / 2), Color3.fromRGB(90, 90, 100))
+end
+
+-- Parties qui tournent : on retient leur décalage par rapport au moyeu
+local tournantes = {}
+local function tournante(p) table.insert(tournantes, {part = p, decalage = moyeu:ToObjectSpace(p.CFrame)}) end
+tournante(piece("Moyeu", Vector3.new(4, 3, 3), moyeu * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(220, 60, 60), Enum.PartType.Cylinder))
+for i = 0, NB * 2 - 1 do
+  local a = math.rad(i * 360 / (NB * 2))
+  tournante(piece("Rayon", Vector3.new(0.5, RAYON, 0.5), moyeu * CFrame.Angles(0, 0, a) * CFrame.new(0, RAYON / 2, 0), Color3.fromRGB(240, 240, 245)))
+  tournante(piece("Jante", Vector3.new(2 * math.pi * RAYON / (NB * 2) + 0.3, 0.8, 0.8), moyeu * CFrame.Angles(0, 0, a) * CFrame.new(0, RAYON, 0), Color3.fromHSV(i / (NB * 2), 0.7, 1)))
+end
+
+-- Cabines : seule leur position suit la roue
+local cabines = {}
+for i = 0, NB - 1 do
+  local a = math.rad(i * 360 / NB)
+  local accroche = CFrame.Angles(0, 0, a) * CFrame.new(0, RAYON, 0)
+  local cabine = piece("Cabine", Vector3.new(3, 2.6, 2.6), moyeu * accroche - Vector3.new(0, 1.8, 0), Color3.fromHSV(i / NB, 0.6, 0.95))
+  table.insert(cabines, {part = cabine, accroche = accroche})
+end
+roue.Parent = workspace
+
+-- Animation
+local angle = 0
+while true do
+  local dt = task.wait(1 / 30)
+  angle += VITESSE * dt
+  local m = moyeu * CFrame.Angles(0, 0, angle)
+  for _, t in ipairs(tournantes) do
+    t.part.CFrame = m * t.decalage
+  end
+  for _, c in ipairs(cabines) do
+    local pos = (m * c.accroche).Position
+    c.part.CFrame = CFrame.new(pos - Vector3.new(0, 1.8, 0))
+  end
+end`}],
+essai:`Active <b>Temps réel</b> : la roue tourne et les cabines restent droites. Clique sur une cabine puis sur un rayon pour comparer leur Orientation.`,
+defis:["Fais accélérer puis ralentir la roue (la vitesse suit une sinusoïde dans le temps).","Ajoute des sièges dans les cabines et un bouton qui arrête la roue quand une cabine est en bas.","Construis un manège « chaises volantes » : des sièges accrochés à des câbles qui s'écartent quand la vitesse augmente."]}
+);
+BIBLIO.sort((a,b)=>NIVEAUX_PROJET.indexOf(a.niv)-NIVEAUX_PROJET.indexOf(b.niv));
+
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L_=id=>LESSONS.find(l=>l.id===id);
 const ids=m=>LESSONS.filter(l=>l.mod===m).map(l=>l.id);
-const BASES=ids('Les bases du Lua'),ROBLOX=ids('Scripter dans Roblox'),INTER=ids('Lua intermédiaire'),AVANCE=ids('Lua avancé'),PROJETS=ids('Projets guidés');
+const BASES=ids('Les bases du Lua'),ROBLOX=ids('Scripter dans Roblox'),INTER=ids('Lua intermédiaire'),AVANCE=ids('Lua avancé'),PROJETS=ids('Projets guidés'),MODEL=ids('Modélisation 3D');
 const LEVELS=[
  {id:'deb-',g:'deb',s:'−',v:'-',t:'Débutant −',d:"Je n'ai jamais programmé de ma vie."},
  {id:'deb=',g:'deb',s:'=',v:'=',t:'Débutant =',d:"Je connais quelques notions de programmation ou j'ai déjà un peu codé, mais je ne connais rien au Lua."},
@@ -4896,15 +5981,15 @@ const LEVELS=[
  {id:'int+',g:'int',s:'+',v:'+',t:'Intermédiaire +',d:"Je connais un peu le Lua et au moins un autre langage de programmation."},
  {id:'avance',g:'adv',s:'A',v:'=',t:'Avancé',d:"Je connais déjà bien le Lua."},
  {id:'expert',g:'adv',s:'E',v:'+',t:'Expert',d:"Je connais bien le Lua et au moins un autre langage de programmation."}];
-const GROUPS={deb:['Débutant',"Toutes les bases du Lua pas à pas, puis Roblox, le Lua intermédiaire et avancé, et les projets guidés."],int:['Intermédiaire',"Un rappel rapide des bases, puis Roblox, le Lua intermédiaire et avancé, et les projets guidés."],adv:['Avancé et expert',"Un rappel rapide de tout le reste, puis les concepts avancés du Lua et les projets guidés."]};
+const GROUPS={deb:['Débutant',"Toutes les bases du Lua pas à pas, puis Roblox, le Lua intermédiaire et avancé, la modélisation 3D et les projets guidés."],int:['Intermédiaire',"Un rappel rapide des bases, puis Roblox, le Lua intermédiaire et avancé, la modélisation 3D et les projets guidés."],adv:['Avancé et expert',"Un rappel rapide de tout le reste, puis les concepts avancés du Lua, la modélisation 3D et les projets guidés."]};
 const ETITLE={'-':'En clair','=':"L'essentiel",'+':'En bref'};
 const VTITLE={'-':'Vocabulaire et rappels','=':'Vocabulaire du programmeur','+':'Pour les développeurs'};
 const VDESC={'-':'Vocabulaire de base de la programmation, avec des rappels à chaque leçon.','=':'Vocabulaire de programmation plus poussé, et quelques rappels.','+':'Vocabulaire avancé et comparaisons avec les autres langages.'};
 function pathOf(lv){
   if(!lv)return[];
-  if(lv.g==='deb')return(lv.v==='-'?['programmer']:[]).concat(BASES,ROBLOX,INTER,AVANCE,PROJETS);
-  if(lv.g==='int')return['rappel-bases'].concat(ROBLOX,INTER,AVANCE,PROJETS);
-  return['rappel-bases','rappel-roblox'].concat(AVANCE,PROJETS);
+  if(lv.g==='deb')return(lv.v==='-'?['programmer']:[]).concat(BASES,ROBLOX,INTER,AVANCE,MODEL,PROJETS);
+  if(lv.g==='int')return['rappel-bases'].concat(ROBLOX,INTER,AVANCE,MODEL,PROJETS);
+  return['rappel-bases','rappel-roblox'].concat(AVANCE,MODEL,PROJETS);
 }
 const KEY='atelierLuau.v1';
 let st={done:{},drafts:{},level:null,last:null};
@@ -4970,7 +6055,7 @@ function renderTop(){
 }
 const item=(l,n,cls)=>`<button data-id="${l.id}" class="${st.done[l.id]?'done ':''}${cls}" ${l===cur?'aria-current="page"':''}><span class="n">${n}</span>${esc(l.t)}</button>`;
 
-function resetBench(){clearOut();ran=false;simOn(false);$('#tree').innerHTML='<em>L\'explorateur s\'affiche après l\'exécution.</em>';$('#lb').style.display='none';parts=[];draw();$('#clock').textContent=''}
+function resetBench(){setRealtime(false);$('.bench').classList.remove('big');app.classList.remove('bigview');$('#vBig').textContent='Agrandir';clearOut();ran=false;simOn(false);$('#tree').innerHTML='<em>L\'explorateur s\'affiche après l\'exécution.</em>';$('#lb').style.display='none';parts=[];rows=[];sel=null;cam.auto=true;cam.yaw=-0.7;cam.pitch=0.55;showProps();need();$('#clock').textContent=''}
 function setHash(h){if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
 
 function showLevels(){
@@ -4995,10 +6080,13 @@ function showLexique(){
 const NIVCLS={Facile:'f',Moyen:'m',Difficile:'d',Expert:'x'};
 function showBiblio(){
   cur='projets';app.classList.add('solo');
-  const liste=BIBLIO.filter(p=>filtre==='Tous'||p.niv===filtre);
+  const cats=[...new Set(BIBLIO.map(p=>p.cat))];
+  const liste=BIBLIO.filter(p=>(filtre==='Tous'||p.niv===filtre)&&(filtreCat==='Toutes'||p.cat===filtreCat));
   $('#lesson').innerHTML=`<p class="mod">Outils</p><h2>Bibliothèque de projets</h2>
-  <p>Des projets complets, du plus simple au plus complexe, à reprendre tels quels dans tes jeux ou à utiliser comme base pour t'entraîner. Chaque projet donne ses scripts avec leur emplacement exact dans Roblox Studio, se teste directement dans l'atelier, et propose des défis pour aller plus loin.</p>
+  <p>Des projets complets, du plus simple au plus complexe (mécaniques de jeu et modélisation 3D), à reprendre tels quels dans tes jeux ou à utiliser comme base pour t'entraîner. Chaque projet donne ses scripts avec leur emplacement exact dans Roblox Studio, se teste directement dans l'atelier, et propose des défis pour aller plus loin.</p>
   <div class="filtres" role="group" aria-label="Filtrer par difficulté">${['Tous'].concat(NIVEAUX_PROJET).map(n=>`<button class="btn sm" data-filtre="${n}" aria-pressed="${filtre===n}">${n}${n==='Tous'?'':' ('+BIBLIO.filter(p=>p.niv===n).length+')'}</button>`).join('')}</div>
+  <div class="filtres" role="group" aria-label="Filtrer par catégorie">${['Toutes'].concat(cats).map(c=>`<button class="btn sm" data-cat="${esc(c)}" aria-pressed="${filtreCat===c}">${esc(c)}${c==='Toutes'?'':' ('+BIBLIO.filter(p=>p.cat===c).length+')'}</button>`).join('')}</div>
+  ${liste.length?'':'<p>Aucun projet pour ces filtres.</p>'}
   ${NIVEAUX_PROJET.filter(n=>liste.some(p=>p.niv===n)).map(n=>`<section class="group"><h3><span class="badge ${NIVCLS[n]}">${n}</span></h3><div class="cards">${liste.filter(p=>p.niv===n).map(p=>{const nb=p.files.length;return`<button class="card" data-id="proj-${p.id}"><b>${esc(p.t)}</b><span class="sub">${esc(p.d)}</span><span class="plan">${esc(p.cat)} · ${nb} fichier${nb>1?'s':''} · ${p.defis.length} défis</span></button>`}).join('')}</div></section>`).join('')}`;
   renderTop();setHash('projets');
 }
@@ -5015,6 +6103,7 @@ function showProjet(pid,scroll){
   ${p.files.map((f,k)=>`<div class="ex file"><div class="hd"><span><span class="kind ${f.type}">${icone[f.type]}</span> <b>${esc(f.nom)}</b> <small>${esc(f.type)} · ${esc(f.ou)}</small></span><button class="btn sm" data-copy="${k}">Copier</button></div><pre>${esc(f.code)}</pre></div>`).join('')}
   <h3 class="sec">Essayer dans l'atelier</h3>
   <p>L'éditeur contient la version complète du projet, prête à exécuter${p.setup?', avec en tête la mise en place des pièces que tu construirais à la main dans Studio':''}. Clique sur <b>Exécuter</b>, puis : ${p.essai}</p>
+  ${p.cmdbar?CMDBAR:''}
   <p><button class="btn" id="reset">Recharger le projet dans l'éditeur</button></p>
   <h3 class="sec">Pour t'entraîner</h3>
   <ol class="defis">${p.defis.map(d=>`<li>${d}</li>`).join('')}</ol>
@@ -5062,6 +6151,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.level){st.level=b.dataset.level;save();const p=pathOf(level());show(p.find(id=>!st.done[id])||p[0],true);return}
   if(b.dataset.id){show(b.dataset.id,true);return}
   if(b.dataset.filtre){filtre=b.dataset.filtre;showBiblio();return}
+  if(b.dataset.cat){filtreCat=b.dataset.cat;showBiblio();return}
   if(b.dataset.copy!=null){copier(b);return}
   switch(b.id){
     case 'loadEx':setCode(cur.ex);ed.focus();break;
@@ -5076,16 +6166,19 @@ document.addEventListener('click',e=>{
   if(b.dataset.sim&&E&&ran){E.exec(b.dataset.sim,'=Partie');refreshWorld()}
 });
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&id!==(cur&&cur.id||cur))show(id,true)});
-let filtre='Tous';
+let filtre='Tous',filtreCat='Toutes';
 function simOn(v){document.querySelectorAll('.sim').forEach(b=>b.disabled=!v)}
 
 function run(check){
   if(!cur||!cur.id)return;
   if(!E){clearOut();line2('e','',"L'interpréteur Lua n'a pas pu se charger. Vérifie ta connexion puis recharge la page.");return}
   nLines=0;out.innerHTML='';
-  let ok=false;
-  try{E.reset();ok=E.start(ed.value)}catch(err){line2('e','',String(err&&err.message||err))}
+  const live=!!rtTimer||$('#vPlay').getAttribute('aria-pressed')==='true';
+  if(rtTimer){clearInterval(rtTimer);rtTimer=null}
+  let ok=false;sel=null;cam.auto=true;
+  try{E.reset();ok=E.start(ed.value,live&&!check?0:30)}catch(err){line2('e','',String(err&&err.message||err))}
   ran=true;simOn(true);
+  if(live&&!check){refreshWorld();setRealtime(true);return}
   if(E.get('__stopped'))line2('i',fmtT(E.get('__now')),'Partie en pause : tes boucles continuent. Utilise « +10 s » pour avancer.');
   if(!out.children.length)line2('empty','','(aucun message)');
   refreshWorld();
@@ -5104,48 +6197,167 @@ function run(check){
   r.innerHTML=(first?'Bravo, exercice réussi ! ':'Toujours réussi ! ')+(nx?`<button class="btn sm go" data-id="${nx.id}" style="margin-left:8px">Leçon suivante →</button>`:i===p.length-1?' C\'était la dernière leçon de ton parcours.':'');
 }
 
-/* Monde : scène isométrique, explorateur, classement */
-let parts=[];
-function refreshWorld(){
-  const rows=E.dump();
+/* Monde : vue 3D, explorateur, propriétés, classement */
+let parts=[],rows=[],sel=null,polys=[],rtTimer=null,rtTick=0;
+const cam={yaw:-0.7,pitch:0.55,dist:70,t:[0,2,0],auto:true};
+const cv=$('#scene'),cx=cv.getContext('2d'),fig=$('#fig');
+const v3=(a,b,c)=>[a,b,c],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=a=>{const m=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/m,a[1]/m,a[2]/m]};
+const LIGHT=nrm([0.35,1,0.55]);
+function parseParts(rs){
+  return rs.filter(r=>r.g).map(r=>{const g=r.g;const n=i=>+g[i];
+    return{id:r.id,n:r.n,c:r.c,p:[n(0),n(1),n(2)],s:[n(3),n(4),n(5)],col:[n(6),n(7),n(8)],t:n(9),m:g[10],shape:g[11],an:g[12]==='1',cc:g[13]==='1',R:[n(14),n(15),n(16),n(17),n(18),n(19),n(20),n(21),n(22)]}});
+}
+function fitCam(){
+  const vis=parts.filter(p=>p.t<1);if(!vis.length)return;
+  let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  const small=vis.filter(p=>!(p.n==='Baseplate'));const use=small.length?small:vis;
+  for(const p of use)for(let i=0;i<3;i++){const h=Math.max(p.s[0],p.s[1],p.s[2])/2;mn[i]=Math.min(mn[i],p.p[i]-h);mx[i]=Math.max(mx[i],p.p[i]+h)}
+  cam.t=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];
+  const r=Math.max(8,Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2);
+  const W=cv.clientWidth||400,H=cv.clientHeight||300,half=Math.min(0.42,Math.atan(Math.tan(0.42)*W/H));
+  cam.dist=Math.min(450,r/Math.sin(half)*1.08);
+}
+function camBasis(){
+  const cp=Math.cos(cam.pitch);
+  const eye=[cam.t[0]+cam.dist*cp*Math.sin(cam.yaw),cam.t[1]+cam.dist*Math.sin(cam.pitch),cam.t[2]+cam.dist*cp*Math.cos(cam.yaw)];
+  const f=nrm(sub(cam.t,eye)),r=nrm(crs(f,[0,1,0])),u=crs(r,f);
+  return{eye,f,r,u};
+}
+const BOX=[[[1,0,0],[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]],[[-1,0,0],[[-1,-1,1],[-1,1,1],[-1,1,-1],[-1,-1,-1]]],[[0,1,0],[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]]],[[0,-1,0],[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]],[[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]]];
+function faces(p){
+  const [hx,hy,hz]=[p.s[0]/2,p.s[1]/2,p.s[2]/2];
+  if(p.shape==='Wedge'){const k=Math.hypot(hy,hz)||1;
+    return[[[0,-1,0],[[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz],[-hx,-hy,hz]]],[[0,0,1],[[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]]],[[0,hz/k,-hy/k],[[-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,hz],[-hx,hy,hz]]],[[-1,0,0],[[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz]]],[[1,0,0],[[hx,-hy,-hz],[hx,hy,hz],[hx,-hy,hz]]]]}
+  if(p.shape==='Cylinder'){const r=Math.min(hy,hz),N=18,out=[],cap1=[],cap2=[];
+    for(let i=0;i<N;i++){const a0=i/N*2*Math.PI,a1=(i+1)/N*2*Math.PI,am=(a0+a1)/2;
+      out.push([[0,Math.cos(am),Math.sin(am)],[[-hx,r*Math.cos(a0),r*Math.sin(a0)],[hx,r*Math.cos(a0),r*Math.sin(a0)],[hx,r*Math.cos(a1),r*Math.sin(a1)],[-hx,r*Math.cos(a1),r*Math.sin(a1)]],1]);
+      cap1.push([hx,r*Math.cos(a0),r*Math.sin(a0)]);cap2.push([-hx,r*Math.cos(a0),r*Math.sin(a0)])}
+    out.push([[1,0,0],cap1],[[-1,0,0],cap2]);return out}
+  return BOX.map(([n,vs])=>[n,vs.map(v=>[v[0]*hx,v[1]*hy,v[2]*hz])]);
+}
+function colStr(c,f,a){const k=v=>Math.max(0,Math.min(255,Math.round(v*255*f)));return`rgba(${k(c[0])},${k(c[1])},${k(c[2])},${a})`}
+function draw(){
+  const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  polys=[];
+  if(!parts.length){cx.fillStyle='#2b3a4f';cx.font='600 14px Nunito,sans-serif';cx.textAlign='center';cx.fillText('Exécute ton script pour voir le monde en 3D',W/2,H/2);return}
+  const {eye,f,r,u}=camBasis(),F=H/(2*Math.tan(0.42));
+  const toC=w=>{const d=sub(w,eye);return[dot(d,r),dot(d,u),dot(d,f)]};
+  const pr=c=>[W/2+c[0]*F/c[2],H/2-c[1]*F/c[2]];
+  for(const p of parts){
+    if(p.t>=1)continue;
+    const R=p.R,W3=l=>[p.p[0]+R[0]*l[0]+R[1]*l[1]+R[2]*l[2],p.p[1]+R[3]*l[0]+R[4]*l[1]+R[5]*l[2],p.p[2]+R[6]*l[0]+R[7]*l[1]+R[8]*l[2]];
+    const N3=l=>[R[0]*l[0]+R[1]*l[1]+R[2]*l[2],R[3]*l[0]+R[4]*l[1]+R[5]*l[2],R[6]*l[0]+R[7]*l[1]+R[8]*l[2]];
+    const neon=p.m==='Neon',glass=p.m==='Glass',alpha=(1-p.t)*(glass?0.55:1);
+    if(p.shape==='Ball'){const c=toC(p.p);if(c[2]<0.5)continue;const rad=Math.min(...p.s)/2;const sc=pr(c);
+      polys.push({ball:true,x:sc[0],y:sc[1],r:rad*F/c[2],z:c[2],p,alpha,neon});continue}
+    const isGround=p.n==='Baseplate',flat=p.s[1]<=1.5&&p.s[0]*p.s[2]>=300&&Math.abs(p.R[4])>0.99;
+    for(const [ln,lv,smooth] of faces(p)){
+      const n=N3(ln),ws=lv.map(W3);
+      if(dot(n,sub(eye,ws[0]))<=0)continue;
+      const cs=ws.map(toC);if(cs.some(c=>c[2]<0.3))continue;
+      const sh=neon?1.1:0.52+0.5*Math.max(0,dot(n,LIGHT));
+      polys.push({pts:cs.map(pr),z:flat?1e7-p.p[1]*1e3:cs.reduce((a,c)=>a+c[2],0)/cs.length,p,col:colStr(p.col,sh,alpha),neon,smooth,grid:isGround&&ln[1]>0.9?{W3,hx:p.s[0]/2,hz:p.s[2]/2,y:p.s[1]/2}:null});
+    }
+  }
+  polys.sort((a,b)=>b.z-a.z);
+  for(const q of polys){
+    if(q.neon){cx.shadowColor=colStr(q.p.col,1,1);cx.shadowBlur=14}
+    if(q.ball){const g=cx.createRadialGradient(q.x-q.r*.35,q.y-q.r*.35,q.r*.1,q.x,q.y,q.r);g.addColorStop(0,colStr(q.p.col,q.neon?1.2:1.15,q.alpha));g.addColorStop(1,colStr(q.p.col,q.neon?1:.55,q.alpha));cx.fillStyle=g;cx.beginPath();cx.arc(q.x,q.y,Math.max(0.5,q.r),0,7);cx.fill()}
+    else{cx.beginPath();q.pts.forEach((s,i)=>i?cx.lineTo(s[0],s[1]):cx.moveTo(s[0],s[1]));cx.closePath();cx.fillStyle=q.col;cx.fill();
+      if(!q.smooth){cx.shadowBlur=0;cx.strokeStyle='rgba(0,0,0,.22)';cx.lineWidth=.8;cx.stroke()}
+      if(q.grid){cx.save();cx.clip();cx.strokeStyle='rgba(255,255,255,.09)';cx.lineWidth=1;cx.beginPath();const g=q.grid;
+        for(let a=-g.hx;a<=g.hx;a+=4){line3(g.W3([a,g.y,-g.hz]),g.W3([a,g.y,g.hz]))}
+        for(let a=-g.hz;a<=g.hz;a+=4){line3(g.W3([-g.hx,g.y,a]),g.W3([g.hx,g.y,a]))}
+        cx.stroke();cx.restore()}}
+    cx.shadowBlur=0;
+  }
+  function line3(a,b){const ca=toC(a),cb=toC(b);if(ca[2]<0.3||cb[2]<0.3)return;const pa=pr(ca),pb=pr(cb);cx.moveTo(pa[0],pa[1]);cx.lineTo(pb[0],pb[1])}
+  if(sel!=null){cx.strokeStyle='#1e90ff';cx.lineWidth=2.2;
+    for(const q of polys)if(q.p.id===sel){cx.beginPath();if(q.ball)cx.arc(q.x,q.y,q.r,0,7);else{q.pts.forEach((s,i)=>i?cx.lineTo(s[0],s[1]):cx.moveTo(s[0],s[1]));cx.closePath()}cx.stroke()}}
+}
+let raf=0;const need=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+new ResizeObserver(need).observe(cv);
+function pick(x,y){
+  for(let i=polys.length-1;i>=0;i--){const q=polys[i];
+    if(q.ball){if(Math.hypot(x-q.x,y-q.y)<=q.r)return q.p.id;continue}
+    let ins=false;const P=q.pts;for(let a=0,b=P.length-1;a<P.length;b=a++){if((P[a][1]>y)!==(P[b][1]>y)&&x<(P[b][0]-P[a][0])*(y-P[a][1])/(P[b][1]-P[a][1])+P[a][0])ins=!ins}
+    if(ins)return q.p.id}
+  return null;
+}
+const ptrs=new Map();let drag=null;
+fig.addEventListener('pointerdown',e=>{if(e.target.closest('.vtools,.lb'))return;fig.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,moved:0,pan:e.shiftKey||e.button===2,d0:null}});
+fig.addEventListener('pointermove',e=>{
+  if(!drag||!ptrs.has(e.pointerId))return;
+  const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  const dx=e.clientX-prev[0],dy=e.clientY-prev[1];drag.moved+=Math.abs(dx)+Math.abs(dy);
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(drag.d0)cam.dist=Math.max(4,Math.min(500,cam.dist*drag.d0/d));drag.d0=d}
+  else if(drag.pan){const {r,u}=camBasis(),k=cam.dist*0.0018;for(let i=0;i<3;i++)cam.t[i]+=-dx*k*r[i]+dy*k*u[i]}
+  else{cam.yaw-=dx*0.008;cam.pitch=Math.max(-0.2,Math.min(1.5,cam.pitch+dy*0.006))}
+  cam.auto=false;need();
+});
+const endPtr=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+  if(drag&&drag.moved<5&&ptrs.size===0){const b=cv.getBoundingClientRect();select(pick(e.clientX-b.left,e.clientY-b.top))}
+  if(ptrs.size===0)drag=null};
+fig.addEventListener('pointerup',endPtr);fig.addEventListener('pointercancel',endPtr);
+fig.addEventListener('contextmenu',e=>e.preventDefault());
+fig.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.max(4,Math.min(500,cam.dist*Math.exp(e.deltaY*0.0012)));cam.auto=false;need()},{passive:false});
+$('#vRun').onclick=()=>run(false);
+$('#vFit').onclick=()=>{fitCam();cam.yaw=-0.7;cam.pitch=0.55;need()};
+$('#vTop').onclick=()=>{cam.pitch=1.5;cam.auto=false;need()};
+$('#vIn').onclick=()=>{cam.dist=Math.max(4,cam.dist/1.25);cam.auto=false;need()};
+$('#vOut').onclick=()=>{cam.dist=Math.min(500,cam.dist*1.25);cam.auto=false;need()};
+$('#vBig').onclick=()=>{const b=$('.bench').classList.toggle('big');app.classList.toggle('bigview',b);if(b)window.scrollTo({top:0});$('#vBig').textContent=b?'Réduire':'Agrandir';need()};
+$('#vPlay').onclick=()=>{setRealtime(!rtTimer)};
+function setRealtime(on){
+  if(rtTimer){clearInterval(rtTimer);rtTimer=null}
+  $('#vPlay').setAttribute('aria-pressed',on);$('#vPlay').textContent=on?'⏸ Pause':'▶ Temps réel';
+  if(!on||!E)return;
+  if(!ran){run(false);return}
+  rtTimer=setInterval(()=>{if(!E||!ran)return;E.exec('__runAll(__clock()+0.1)','=Partie');rtTick++;refreshWorld(rtTick%10!==0)},100);
+}
+function select(id){
+  sel=id;need();
+  document.querySelectorAll('#tree .sel').forEach(x=>x.classList.remove('sel'));
+  const row=id!=null&&document.querySelector(`#tree [data-uid="${id}"]`);if(row){row.classList.add('sel');row.scrollIntoView({block:'nearest'})}
+  showProps();
+}
+function showProps(){
+  const box=$('#props'),r=rows.find(x=>x.id===sel);
+  if(!r){box.innerHTML='<em>Clique sur une pièce de la scène ou de l\'explorateur pour voir ses propriétés.</em>';return}
+  const f=n=>(Math.round(n*100)/100).toString(),V=a=>a.map(f).join(', ');
+  const t=[['ClassName',r.c],['Name',r.n]];
+  if(r.v!=='')t.push(['Value',r.v]);
+  const p=parts.find(x=>x.id===sel);
+  if(p){const R=p.R,dg=a=>a*180/Math.PI;
+    const ox=dg(Math.asin(Math.max(-1,Math.min(1,-R[5])))),oy=dg(Math.atan2(R[2],R[8])),oz=dg(Math.atan2(R[3],R[4]));
+    t.push(['Position',V(p.p)],['Size',V(p.s)],['Orientation',V([ox,oy,oz])],
+      ['Color',`<span class="sw" style="background:${colStr(p.col,1,1)}"></span>${p.col.map(c=>Math.round(c*255)).join(', ')}`],
+      ['Material',p.m],['Shape',p.shape],['Transparency',f(p.t)],['Anchored',p.an?'true':'false'],['CanCollide',p.cc?'true':'false'])}
+  box.innerHTML=`<h4>Propriétés</h4><table>${t.map(([k,v])=>`<tr><td>${k}</td><td>${k==='Color'?v:esc(v)}</td></tr>`).join('')}</table>`;
+}
+$('#tree').addEventListener('click',e=>{const d=e.target.closest('[data-uid]');if(d)select(+d.dataset.uid)});
+function refreshWorld(light){
+  rows=E.dump();
   $('#clock').textContent='temps de jeu : '+fmtT(E.get('__now'));
-  parts=rows.filter(r=>r.g).map(r=>{const g=r.g.map((v,i)=>i<10?+v:v);return{n:r.n,x:g[0],y:g[1],z:g[2],sx:g[3],sy:g[4],sz:g[5],r:g[6],gg:g[7],b:g[8],t:g[9],m:g[10]}});
-  draw();
-  $('#tree').innerHTML=rows.slice(0,250).map(r=>{const v=/Value$/.test(r.c)?'v':r.c;return`<div style="padding-left:${r.d*14}px"><s class="${esc(v)}"></s><span class="${r.d?'':'svc'}">${esc(r.n)}</span>${r.v!==''?`<em>= ${esc(r.v)}</em>`:''}</div>`}).join('')+(rows.length>250?'<em>…</em>':'');
+  parts=parseParts(rows);
+  if(cam.auto)fitCam();
+  need();
+  if(sel!=null&&!rows.some(r=>r.id===sel))sel=null;
+  if(!light){
+    $('#tree').innerHTML=rows.slice(0,400).map(r=>{const v=/Value$/.test(r.c)?'v':r.c;return`<div data-uid="${r.id}" class="${r.id===sel?'sel':''}" style="padding-left:${r.d*14}px"><s class="${esc(v)}"></s><span class="${r.d?'':'svc'}">${esc(r.n)}</span>${r.v!==''?`<em>= ${esc(r.v)}</em>`:''}</div>`}).join('')+(rows.length>400?'<em>…</em>':'');
+    showProps();
+  }
   const pl=[];let p=null,ls=false;
   for(const r of rows){if(r.d===1&&r.c==='Player'){p={n:r.n,s:{}};pl.push(p);ls=false}else if(p&&r.d===2){ls=r.n==='leaderstats'}else if(p&&r.d===3&&ls&&r.v!=='')p.s[r.n]=r.v;else if(r.d<=1)p=null}
   const cols=[...new Set(pl.flatMap(q=>Object.keys(q.s)))];
   const lb=$('#lb');
   if(cols.length){lb.style.display='block';lb.innerHTML=`<table><tr><th>Joueur</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${pl.map(q=>`<tr><td>${esc(q.n)}</td>${cols.map(c=>`<td>${esc(q.s[c]??'')}</td>`).join('')}</tr>`).join('')}</table>`}else lb.style.display='none';
 }
-const sv=$('#scene');
-function shade(p,f){const c=v=>Math.max(0,Math.min(255,Math.round(v*255*f)));return`rgb(${c(p.r)},${c(p.gg)},${c(p.b)})`}
-function draw(){
-  const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
-  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  if(!parts.length){sv.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#b9c3d6" font-size="14" text-anchor="middle" font-family="Nunito,sans-serif">Exécute ton script pour voir le monde</text>`;return}
-  const C=Math.cos(Math.PI/6),Sn=.5;
-  const P=(x,y,z)=>[(x-z)*C,(x+z)*Sn-y];
-  let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
-  const vis=parts.filter(p=>p.t<1);
-  for(const p of vis)for(const dx of[-1,1])for(const dy of[-1,1])for(const dz of[-1,1]){const[a,b]=P(p.x+dx*p.sx/2,p.y+dy*p.sy/2,p.z+dz*p.sz/2);mnx=Math.min(mnx,a);mxx=Math.max(mxx,a);mny=Math.min(mny,b);mxy=Math.max(mxy,b)}
-  const k=Math.min((W-30)/(mxx-mnx||1),(H-30)/(mxy-mny||1),16);
-  const ox=W/2-(mnx+mxx)/2*k,oy=H/2-(mny+mxy)/2*k;
-  const Q=(x,y,z)=>{const[a,b]=P(x,y,z);return(ox+a*k).toFixed(1)+','+(oy+b*k).toFixed(1)};
-  const ground=p=>p.sx*p.sz>=400&&p.sy<=2;
-  vis.sort((a,b)=>(ground(b)-ground(a))||((a.x+a.z+a.y)-(b.x+b.z+b.y)));
-  let s='<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
-  for(const p of vis){
-    const x0=p.x-p.sx/2,x1=p.x+p.sx/2,y0=p.y-p.sy/2,y1=p.y+p.sy/2,z0=p.z-p.sz/2,z1=p.z+p.sz/2;
-    const neon=p.m==='Neon',f=neon?1.15:1,op=(1-p.t).toFixed(2);
-    s+=`<g opacity="${op}"${neon?' filter="url(#glow)"':''} stroke="rgba(0,0,0,.25)" stroke-width=".6" stroke-linejoin="round"><title>${esc(p.n)}</title>`+
-    `<polygon fill="${shade(p,1.12*f)}" points="${Q(x0,y1,z0)} ${Q(x1,y1,z0)} ${Q(x1,y1,z1)} ${Q(x0,y1,z1)}"/>`+
-    `<polygon fill="${shade(p,.9*f)}" points="${Q(x1,y0,z0)} ${Q(x1,y1,z0)} ${Q(x1,y1,z1)} ${Q(x1,y0,z1)}"/>`+
-    `<polygon fill="${shade(p,.7*f)}" points="${Q(x0,y0,z1)} ${Q(x1,y0,z1)} ${Q(x1,y1,z1)} ${Q(x0,y1,z1)}"/></g>`;
-  }
-  sv.innerHTML=s;
-}
-const ro=new ResizeObserver(draw);ro.observe(sv);
+
 
 if(!E){clearOut();line2('e','',"L'interpréteur Lua n'a pas pu se charger. Vérifie ta connexion puis recharge la page.")}
 const h0=location.hash.slice(1);

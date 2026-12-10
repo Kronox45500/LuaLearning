@@ -3,6 +3,8 @@
 const fs=require('fs'),F=require('fengari');
 const {Engine}=require('../src/engine.js');
 const {BIBLIO,assemblerProjet}=require('../src/bibliotheque.js');
+// projets de modélisation 3D (ajoutés par modelisation.js)
+{const LESSONS=[],EXPL={},VOC={},NIVEAUX_PROJET=['Facile','Moyen','Difficile','Expert'];eval(fs.readFileSync(__dirname+'/../src/modelisation.js','utf8'));}
 const E=Engine(F,fs.readFileSync(__dirname+'/../src/prelude.lua','utf8'));
 let ko=0;
 for(const p of BIBLIO){

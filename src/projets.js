@@ -194,7 +194,7 @@ return Gacha`}},
 h:`<p>Un <b>obby</b> (parcours d'obstacles) est l'un des genres les plus joués sur Roblox. Trois mécaniques suffisent pour en faire un : des <b>checkpoints</b> qui enregistrent la progression, un compteur d'<b>étape</b> dans le classement, et une <b>réapparition</b> au dernier checkpoint après une chute dans la lave.</p>
 <p>Les checkpoints sont rangés dans un dossier et numérotés par leur nom (<code>"1"</code>, <code>"2"</code>…) ; <code>tonumber(part.Name)</code> retrouve le numéro. On peut aussi le stocker dans un <b>attribut</b> : <code>part:SetAttribute("Etape", 2)</code> et <code>part:GetAttribute("Etape")</code>.</p>
 <p>Pour éviter la triche, un checkpoint ne compte que s'il est le <b>suivant</b> : on ne saute pas de l'étape 1 à l'étape 5.</p>
-<p>À chaque apparition du personnage, l'événement <code>player.CharacterAdded</code> se déclenche. On y déplace le personnage entier avec <code>character:PivotTo(checkpoint.CFrame + Vector3.new(0, 3, 0))</code>. Déplacer une seule pièce casserait le personnage. Dans l'atelier, les CFrame ne gèrent que la position, pas la rotation.</p>
+<p>À chaque apparition du personnage, l'événement <code>player.CharacterAdded</code> se déclenche. On y déplace le personnage entier avec <code>character:PivotTo(checkpoint.CFrame + Vector3.new(0, 3, 0))</code>. Déplacer une seule pièce casserait le personnage.</p>
 <p>Le bouton <b>Toucher les pièces</b> fait toucher tous les checkpoints d'un coup : pour tester l'ordre, utilise plutôt le bouton <b>Vérifier</b>. Après la mort d'un joueur, il réapparaît au bout de 5 secondes, comme dans Roblox.</p>`,
 ex:`local Players = game:GetService("Players")
 

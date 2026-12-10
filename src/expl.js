@@ -34,7 +34,7 @@ const EXPL={
 'creer-pieces':{
 '-':`Créer une pièce, c'est comme sortir une brique neuve de la boîte : d'abord tu choisis sa taille, sa couleur et sa place, puis tu la poses dans le monde (<code>Parent = workspace</code>). Les trois nombres de Vector3 disent : droite-gauche, haut-bas, avant-arrière.`,
 '=':`<code>Instance.new</code> construit l'objet ; on configure ses propriétés avant de l'insérer dans l'arbre avec Parent. <code>Vector3</code> et <code>Color3</code> sont des types valeur qu'on remplace plutôt que modifier.`,
-'+':`Les datatypes (<code>Vector3</code>, <code>Color3</code>, <code>CFrame</code>) sont immuables, avec opérateurs surchargés. Définir Parent en dernier évite les réplications et les déclenchements de signaux intermédiaires. <code>CFrame</code> combine position et rotation (rotation non simulée ici).`},
+'+':`Les datatypes (<code>Vector3</code>, <code>Color3</code>, <code>CFrame</code>) sont immuables, avec opérateurs surchargés. Définir Parent en dernier évite les réplications et les déclenchements de signaux intermédiaires. <code>CFrame</code> combine position et rotation.`},
 'touched':{
 '-':`Un événement, c'est une sonnette : quand quelqu'un appuie (touche la pièce), la sonnette sonne et la fonction que tu as branchée avec <code>:Connect</code> se lance. <code>hit</code> est la partie du corps qui a appuyé.`,
 '=':`Modèle événementiel : on enregistre un callback sur un signal (<code>Touched</code>), et le moteur l'appelle avec la pièce en contact. Le debounce évite les déclenchements multiples d'un même contact.`,

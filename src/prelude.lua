@@ -123,7 +123,8 @@ V3.__div = function(a, b)
   return V3.new(a.X / b.X, a.Y / b.Y, a.Z / b.Z)
 end
 V3.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
-V3.__tostring = function(v) return tostring(v.X) .. ", " .. tostring(v.Y) .. ", " .. tostring(v.Z) end
+local function propre(n) if math.abs(n) < 1e-9 then return 0 end return n end
+V3.__tostring = function(v) return tostring(propre(v.X)) .. ", " .. tostring(propre(v.Y)) .. ", " .. tostring(propre(v.Z)) end
 function V3.Lerp(a, b, t) return a + (b - a) * t end
 function V3.Dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
 Vector3 = { new = V3.new, zero = V3.new(0, 0, 0), one = V3.new(1, 1, 1),
@@ -180,43 +181,196 @@ end })
 local RMT = {}
 RMT.__index = RMT
 local function rnext(r)
-  local x = r._s
-  x = x ~ ((x << 13) & 0xffffffff)
-  x = x ~ (x >> 17)
-  x = x ~ ((x << 5) & 0xffffffff)
-  r._s = x
-  return x / 4294967296
+  -- Park–Miller en flottants (exact en double précision, indépendant de la taille des entiers)
+  r._s = (r._s * 48271.0) % 2147483647.0
+  return (r._s - 1) / 2147483646.0
 end
 function RMT:NextNumber(a, b) a, b = a or 0, b or 1 return a + (b - a) * rnext(self) end
 function RMT:NextInteger(a, b) return a + math.floor(rnext(self) * (b - a + 1)) end
 Random = { new = function(seed)
-  local s = math.floor(tonumber(seed) or (os.time() * 7919)) % 4294967291 + 1
+  local s = (math.floor(tonumber(seed) or (os.time() * 7919)) * 1.0) % 2147483646.0 + 1.0
   local r = setmetatable({ _s = s }, RMT)
   for _ = 1, 4 do rnext(r) end
   return r
 end }
 
--- CFrame (translations seulement : les rotations ne sont pas simulées)
+-- CFrame : position + matrice de rotation 3×3
 local CF = {}
+local function cfm(x, y, z, a, b, c, d, e, f, g, h, i)
+  return setmetatable({ X = x, Y = y, Z = z, a, b, c, d, e, f, g, h, i }, CF)
+end
+local function cfp(x, y, z) return cfm(x or 0, y or 0, z or 0, 1, 0, 0, 0, 1, 0, 0, 0, 1) end
+local function unit(v) local m = math.sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z) if m < 1e-9 then return V3.new(0, 0, 0) end return V3.new(v.X / m, v.Y / m, v.Z / m) end
+local function cross(a, b) return V3.new(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end
+function V3.Cross(a, b) return cross(a, b) end
+function V3.Abs(a) return V3.new(math.abs(a.X), math.abs(a.Y), math.abs(a.Z)) end
+function V3.Max(a, b) return V3.new(math.max(a.X, b.X), math.max(a.Y, b.Y), math.max(a.Z, b.Z)) end
+function V3.Min(a, b) return V3.new(math.min(a.X, b.X), math.min(a.Y, b.Y), math.min(a.Z, b.Z)) end
+function V3.FuzzyEq(a, b, eps) eps = eps or 1e-5 return (a - b).Magnitude <= eps end
+local function rotMul(A, B)
+  return A[1]*B[1]+A[2]*B[4]+A[3]*B[7], A[1]*B[2]+A[2]*B[5]+A[3]*B[8], A[1]*B[3]+A[2]*B[6]+A[3]*B[9],
+         A[4]*B[1]+A[5]*B[4]+A[6]*B[7], A[4]*B[2]+A[5]*B[5]+A[6]*B[8], A[4]*B[3]+A[5]*B[6]+A[6]*B[9],
+         A[7]*B[1]+A[8]*B[4]+A[9]*B[7], A[7]*B[2]+A[8]*B[5]+A[9]*B[8], A[7]*B[3]+A[8]*B[6]+A[9]*B[9]
+end
+local function rotVec(R, x, y, z)
+  return R[1]*x + R[2]*y + R[3]*z, R[4]*x + R[5]*y + R[6]*z, R[7]*x + R[8]*y + R[9]*z
+end
+local function rx(t) local c, s = math.cos(t), math.sin(t) return { 1, 0, 0, 0, c, -s, 0, s, c } end
+local function ry(t) local c, s = math.cos(t), math.sin(t) return { c, 0, s, 0, 1, 0, -s, 0, c } end
+local function rz(t) local c, s = math.cos(t), math.sin(t) return { c, -s, 0, s, c, 0, 0, 0, 1 } end
+local function fromR(x, y, z, R) return cfm(x, y, z, R[1], R[2], R[3], R[4], R[5], R[6], R[7], R[8], R[9]) end
+local function mul3(A, B) return { rotMul(A, B) } end
+
 CF.__index = function(c, k)
   if k == "Position" or k == "p" then return V3.new(c.X, c.Y, c.Z) end
+  if k == "LookVector" then return V3.new(-c[3], -c[6], -c[9]) end
+  if k == "RightVector" or k == "XVector" then return V3.new(c[1], c[4], c[7]) end
+  if k == "UpVector" or k == "YVector" then return V3.new(c[2], c[5], c[8]) end
+  if k == "ZVector" then return V3.new(c[3], c[6], c[9]) end
+  if k == "Rotation" then return cfm(0, 0, 0, c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9]) end
+  if k == "x" then return c.X elseif k == "y" then return c.Y elseif k == "z" then return c.Z end
   return rawget(CF, k)
 end
-local function cf(x, y, z) return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, CF) end
-CF.__add = function(a, b) return cf(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
-CF.__sub = function(a, b) return cf(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end
 CF.__mul = function(a, b)
-  if getmetatable(b) == V3 then return V3.new(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
-  return cf(a.X + b.X, a.Y + b.Y, a.Z + b.Z)
+  if getmetatable(b) == V3 then
+    local x, y, z = rotVec(a, b.X, b.Y, b.Z)
+    return V3.new(x + a.X, y + a.Y, z + a.Z)
+  end
+  if getmetatable(b) ~= CF then error("CFrame * " .. typeof(b) .. " : il faut un CFrame ou un Vector3", 2) end
+  local x, y, z = rotVec(a, b.X, b.Y, b.Z)
+  return cfm(x + a.X, y + a.Y, z + a.Z, rotMul(a, b))
 end
-CF.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
-CF.__tostring = function(c) return tostring(c.X) .. ", " .. tostring(c.Y) .. ", " .. tostring(c.Z) .. " (rotation non simulée)" end
+CF.__add = function(a, b)
+  if getmetatable(b) ~= V3 then error("On ne peut ajouter qu'un Vector3 à un CFrame", 2) end
+  return cfm(a.X + b.X, a.Y + b.Y, a.Z + b.Z, a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+end
+CF.__sub = function(a, b)
+  if getmetatable(b) ~= V3 then error("On ne peut soustraire qu'un Vector3 à un CFrame", 2) end
+  return cfm(a.X - b.X, a.Y - b.Y, a.Z - b.Z, a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+end
+CF.__eq = function(a, b)
+  for i = 1, 9 do if math.abs(a[i] - b[i]) > 1e-9 then return false end end
+  return a.X == b.X and a.Y == b.Y and a.Z == b.Z
+end
+CF.__tostring = function(c)
+  local t = { c.X, c.Y, c.Z }
+  for i = 1, 9 do t[#t + 1] = c[i] end
+  for i, v in ipairs(t) do t[i] = tostring(math.abs(v) < 1e-12 and 0 or v) end
+  return table.concat(t, ", ")
+end
+function CF.Inverse(c)
+  local R = { c[1], c[4], c[7], c[2], c[5], c[8], c[3], c[6], c[9] }
+  local x, y, z = rotVec(R, -c.X, -c.Y, -c.Z)
+  return fromR(x, y, z, R)
+end
+function CF.ToWorldSpace(a, b) return a * b end
+function CF.ToObjectSpace(a, b) return CF.Inverse(a) * b end
+function CF.PointToWorldSpace(a, v) return a * v end
+function CF.PointToObjectSpace(a, v) return CF.Inverse(a) * v end
+function CF.VectorToWorldSpace(a, v) return V3.new(rotVec(a, v.X, v.Y, v.Z)) end
+function CF.VectorToObjectSpace(a, v) return V3.new(rotVec(CF.Inverse(a), v.X, v.Y, v.Z)) end
+function CF.GetComponents(c) return c.X, c.Y, c.Z, c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9] end
+CF.components = CF.GetComponents
+function CF.ToEulerAnglesXYZ(c)
+  local y = math.asin(math.max(-1, math.min(1, c[3])))
+  return math.atan(-c[6], c[9]), y, math.atan(-c[2], c[1])
+end
+function CF.ToOrientation(c)
+  local x = math.asin(math.max(-1, math.min(1, -c[6])))
+  return x, math.atan(c[3], c[9]), math.atan(c[4], c[5])
+end
+CF.ToEulerAnglesYXZ = CF.ToOrientation
+local function toQuat(c)
+  local tr = c[1] + c[5] + c[9]
+  local w, x, y, z
+  if tr > 0 then
+    local s = math.sqrt(tr + 1) * 2
+    w, x, y, z = s / 4, (c[8] - c[6]) / s, (c[3] - c[7]) / s, (c[4] - c[2]) / s
+  elseif c[1] > c[5] and c[1] > c[9] then
+    local s = math.sqrt(1 + c[1] - c[5] - c[9]) * 2
+    w, x, y, z = (c[8] - c[6]) / s, s / 4, (c[2] + c[4]) / s, (c[3] + c[7]) / s
+  elseif c[5] > c[9] then
+    local s = math.sqrt(1 + c[5] - c[1] - c[9]) * 2
+    w, x, y, z = (c[3] - c[7]) / s, (c[2] + c[4]) / s, s / 4, (c[6] + c[8]) / s
+  else
+    local s = math.sqrt(1 + c[9] - c[1] - c[5]) * 2
+    w, x, y, z = (c[4] - c[2]) / s, (c[3] + c[7]) / s, (c[6] + c[8]) / s, s / 4
+  end
+  return w, x, y, z
+end
+local function fromQuat(px, py, pz, w, x, y, z)
+  return cfm(px, py, pz,
+    1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+    2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+    2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y))
+end
+function CF.Lerp(a, b, t)
+  local aw, ax, ay, az = toQuat(a)
+  local bw, bx, by, bz = toQuat(b)
+  local d = aw * bw + ax * bx + ay * by + az * bz
+  if d < 0 then bw, bx, by, bz, d = -bw, -bx, -by, -bz, -d end
+  local k0, k1
+  if d > 0.9995 then k0, k1 = 1 - t, t
+  else
+    local th = math.acos(d)
+    k0, k1 = math.sin((1 - t) * th) / math.sin(th), math.sin(t * th) / math.sin(th)
+  end
+  local w, x, y, z = aw * k0 + bw * k1, ax * k0 + bx * k1, ay * k0 + by * k1, az * k0 + bz * k1
+  local m = math.sqrt(w * w + x * x + y * y + z * z)
+  return fromQuat(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t, a.Z + (b.Z - a.Z) * t, w / m, x / m, y / m, z / m)
+end
+function CF.Orthonormalize(c) return c end
+
+local function lookAt(at, target, up)
+  up = up or V3.new(0, 1, 0)
+  local look = unit(target - at)
+  if look.Magnitude == 0 then return cfp(at.X, at.Y, at.Z) end
+  local right = unit(cross(look, up))
+  if right.Magnitude == 0 then right = unit(cross(look, V3.new(0, 0, 1))) end
+  local up2 = cross(right, look)
+  return cfm(at.X, at.Y, at.Z, right.X, up2.X, -look.X, right.Y, up2.Y, -look.Y, right.Z, up2.Z, -look.Z)
+end
+local function angles(x, y, z) return fromR(0, 0, 0, mul3(mul3(rx(x or 0), ry(y or 0)), rz(z or 0))) end
+local function orient(x, y, z) return fromR(0, 0, 0, mul3(mul3(ry(y or 0), rx(x or 0)), rz(z or 0))) end
 CFrame = {
-  new = function(x, y, z) if getmetatable(x) == V3 then return cf(x.X, x.Y, x.Z) end return cf(x, y, z) end,
-  Angles = function() return cf(0, 0, 0) end,
-  fromEulerAnglesXYZ = function() return cf(0, 0, 0) end,
-  identity = cf(0, 0, 0),
+  new = function(x, y, z, ...)
+    if getmetatable(x) == V3 then
+      if getmetatable(y) == V3 then return lookAt(x, y) end
+      return cfp(x.X, x.Y, x.Z)
+    end
+    local r = { ... }
+    if #r == 9 then return cfm(x, y, z, table.unpack(r)) end
+    if #r == 4 then local qx, qy, qz, qw = r[1], r[2], r[3], r[4] return fromQuat(x, y, z, qw, qx, qy, qz) end
+    return cfp(x, y, z)
+  end,
+  lookAt = lookAt,
+  Angles = angles,
+  fromEulerAnglesXYZ = angles,
+  fromOrientation = orient,
+  fromEulerAnglesYXZ = orient,
+  fromAxisAngle = function(v, t)
+    local a = unit(v)
+    local c, s = math.cos(t), math.sin(t)
+    local k = 1 - c
+    return cfm(0, 0, 0,
+      c + a.X * a.X * k, a.X * a.Y * k - a.Z * s, a.X * a.Z * k + a.Y * s,
+      a.Y * a.X * k + a.Z * s, c + a.Y * a.Y * k, a.Y * a.Z * k - a.X * s,
+      a.Z * a.X * k - a.Y * s, a.Z * a.Y * k + a.X * s, c + a.Z * a.Z * k)
+  end,
+  fromMatrix = function(p, vx, vy, vz)
+    vz = vz or cross(vx, vy)
+    return cfm(p.X, p.Y, p.Z, vx.X, vy.X, vz.X, vx.Y, vy.Y, vz.Y, vx.Z, vy.Z, vz.Z)
+  end,
+  identity = cfp(0, 0, 0),
 }
+local function partCF(d)
+  local R = d._R or { 1, 0, 0, 0, 1, 0, 0, 0, 1 }
+  return fromR(d.Position.X, d.Position.Y, d.Position.Z, R)
+end
+local function setPartCF(d, c)
+  d.Position = V3.new(c.X, c.Y, c.Z)
+  d._R = { c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9] }
+end
 
 -- Signaux (événements)
 local SG = {}
@@ -246,6 +400,7 @@ function SG:Wait()
 end
 
 -- typeof
+local TIMT, TWMT
 local D = setmetatable({}, { __mode = "k" })
 function typeof(v)
   if type(v) == "table" then
@@ -254,10 +409,93 @@ function typeof(v)
     if mt == V3 then return "Vector3" elseif mt == C3 then return "Color3"
     elseif mt == EIMT then return "EnumItem" elseif mt == BCMT then return "BrickColor"
     elseif mt == SG then return "RBXScriptSignal" elseif mt == CF then return "CFrame"
-    elseif mt == RMT then return "Random" end
+    elseif mt == RMT then return "Random" elseif mt == TIMT then return "TweenInfo" elseif mt == TWMT then return "Tween" end
   end
   return type(v)
 end
+
+-- TweenService
+TIMT = { __tostring = function(t) return "TweenInfo" end }
+TweenInfo = { new = function(t, style, dir, rep, rev, delay)
+  return setmetatable({ Time = t or 1, EasingStyle = style or Enum.EasingStyle.Quad,
+    EasingDirection = dir or Enum.EasingDirection.Out, RepeatCount = rep or 0,
+    Reverses = rev or false, DelayTime = delay or 0 }, TIMT)
+end }
+local EASE_IN = {
+  Linear = function(a) return a end,
+  Quad = function(a) return a * a end,
+  Cubic = function(a) return a * a * a end,
+  Quart = function(a) return a ^ 4 end,
+  Quint = function(a) return a ^ 5 end,
+  Sine = function(a) return 1 - math.cos(a * math.pi / 2) end,
+  Exponential = function(a) return a == 0 and 0 or 2 ^ (10 * a - 10) end,
+  Circular = function(a) return 1 - math.sqrt(1 - a * a) end,
+  Back = function(a) local c = 1.70158 return a * a * ((c + 1) * a - c) end,
+  Elastic = function(a) if a == 0 or a == 1 then return a end return -(2 ^ (10 * a - 10)) * math.sin((a * 10 - 10.75) * (2 * math.pi / 3)) end,
+  Bounce = function(a)
+    a = 1 - a
+    local n, d = 7.5625, 2.75
+    local r
+    if a < 1 / d then r = n * a * a
+    elseif a < 2 / d then a = a - 1.5 / d r = n * a * a + 0.75
+    elseif a < 2.5 / d then a = a - 2.25 / d r = n * a * a + 0.9375
+    else a = a - 2.625 / d r = n * a * a + 0.984375 end
+    return 1 - r
+  end,
+}
+local function ease(style, dir, a)
+  local f = EASE_IN[style.Name] or EASE_IN.Quad
+  if dir.Name == "In" then return f(a) end
+  if dir.Name == "Out" then return 1 - f(1 - a) end
+  if a < 0.5 then return f(2 * a) / 2 end
+  return 1 - f(2 - 2 * a) / 2
+end
+local function lerpVal(a, b, t)
+  local ta = typeof(a)
+  if ta == "number" then return a + (b - a) * t end
+  if ta == "Vector3" then return a + (b - a) * t end
+  if ta == "Color3" then return C3.Lerp(a, b, t) end
+  if ta == "CFrame" then return CF.Lerp(a, b, t) end
+  return t >= 1 and b or a
+end
+TWMT = {}
+TWMT.__index = TWMT
+TWMT.__tostring = function() return "Tween" end
+function TWMT:Play()
+  if self._co then return end
+  self.PlaybackState = Enum.PlaybackState.Playing
+  self._co = task.spawn(function()
+    local info, cible = self.TweenInfo, self.Instance
+    if info.DelayTime > 0 then task.wait(info.DelayTime) end
+    local depart = {}
+    for k in pairs(self._buts) do depart[k] = cible[k] end
+    local tours = info.RepeatCount
+    while true do
+      for _, sens in ipairs(info.Reverses and { 1, -1 } or { 1 }) do
+        local t0 = clock
+        while true do
+          if self._stop then return end
+          local a = info.Time > 0 and math.min((clock - t0) / info.Time, 1) or 1
+          local e = ease(info.EasingStyle, info.EasingDirection, sens == 1 and a or 1 - a)
+          for k, but in pairs(self._buts) do cible[k] = lerpVal(depart[k], but, e) end
+          if a >= 1 then break end
+          task.wait(1 / 30)
+        end
+      end
+      if tours == 0 then break end
+      if tours > 0 then tours = tours - 1 end
+    end
+    self.PlaybackState = Enum.PlaybackState.Completed
+    self._co = nil
+    self.Completed:Fire(Enum.PlaybackState.Completed)
+  end)
+end
+function TWMT:Cancel()
+  self._stop = true
+  self.PlaybackState = Enum.PlaybackState.Cancelled
+end
+TWMT.Pause = TWMT.Cancel
+function TWMT:Destroy() self:Cancel() end
 
 -- Instances
 local PARTS = { Part = true, SpawnLocation = true, WedgePart = true }
@@ -265,7 +503,7 @@ local VALUES = { IntValue = true, NumberValue = true, StringValue = true, BoolVa
 local function partDef()
   return { Size = V3.new(4, 1, 2), Position = V3.new(0, 0.5, 0), Color = Color3.fromRGB(163, 162, 165),
     Anchored = false, CanCollide = true, CanTouch = true, Transparency = 0, Reflectance = 0,
-    Material = Enum.Material.Plastic }
+    Material = Enum.Material.Plastic, Shape = Enum.PartType.Block }
 end
 local DEF = {
   Part = partDef, SpawnLocation = partDef, WedgePart = partDef,
@@ -295,7 +533,8 @@ local M = {}
 local IMT = {}
 
 local function newInstance(class)
-  local d = { ClassName = class, Name = class, _children = {}, _ev = {}, _ps = {} }
+  __nextId = (__nextId or 0) + 1
+  local d = { ClassName = class, Name = class, _children = {}, _ev = {}, _ps = {}, _id = __nextId }
   if DEF[class] then for k, v in pairs(DEF[class]()) do d[k] = v end end
   for _, e in ipairs({ "Changed", "ChildAdded", "ChildRemoved" }) do d._ev[e] = signal() end
   for _, e in ipairs(EVENTS[class] or {}) do d._ev[e] = signal() end
@@ -394,6 +633,7 @@ function M.Clone(self)
   local n = newInstance(d.ClassName)
   local nd = D[n]
   for k, v in pairs(d) do if k:sub(1, 1) ~= "_" then nd[k] = v end end
+  if d._R then nd._R = { table.unpack(d._R) } end
   if d._attr then nd._attr = {} for k, v in pairs(d._attr) do nd._attr[k] = v end end
   for _, c in ipairs(d._children) do setParent(M.Clone(c), n) end
   return n
@@ -432,26 +672,61 @@ function M.GetAttributeChangedSignal(self, k)
   d._as[k] = d._as[k] or signal()
   return d._as[k]
 end
-local function pivotPart(o)
-  local d = D[o]
-  if PARTS[d.ClassName] then return o end
-  return d.PrimaryPart or M.FindFirstChild(o, "HumanoidRootPart") or M.FindFirstChildWhichIsA(o, "BasePart")
+local function partsOf(o)
+  local list = {}
+  if PARTS[D[o].ClassName] then list[1] = o end
+  for _, x in ipairs(M.GetDescendants(o)) do if PARTS[D[x].ClassName] then list[#list + 1] = x end end
+  return list
+end
+local function bbox(o)
+  local mn, mx
+  for _, x in ipairs(partsOf(o)) do
+    local d = D[x]
+    local c, s = partCF(d), d.Size
+    for _, sx in ipairs({ -1, 1 }) do for _, sy in ipairs({ -1, 1 }) do for _, sz in ipairs({ -1, 1 }) do
+      local w = c * V3.new(sx * s.X / 2, sy * s.Y / 2, sz * s.Z / 2)
+      mn = mn and V3.Min(mn, w) or w
+      mx = mx and V3.Max(mx, w) or w
+    end end end
+  end
+  return mn, mx
 end
 function M.GetPivot(self)
-  local p = pivotPart(self)
-  if not p then return CFrame.new(0, 0, 0) end
-  return CFrame.new(D[p].Position)
+  local d = D[self]
+  if PARTS[d.ClassName] then return partCF(d) end
+  if d.PrimaryPart and D[d.PrimaryPart] then return partCF(D[d.PrimaryPart]) end
+  if d._pivot then return d._pivot end
+  local mn, mx = bbox(self)
+  if not mn then return CFrame.new(0, 0, 0) end
+  return CFrame.new((mn + mx) / 2)
 end
 function M.PivotTo(self, c)
-  local ref = pivotPart(self)
-  if not ref then return end
-  local off = c.Position - D[ref].Position
-  local list = PARTS[D[self].ClassName] and { self } or M.GetDescendants(self)
-  if PARTS[D[self].ClassName] then for _, x in ipairs(M.GetDescendants(self)) do list[#list + 1] = x end end
-  for _, o in ipairs(list) do
-    local d = D[o]
-    if PARTS[d.ClassName] then d.Position = d.Position + off d._ev.Changed:Fire("Position") end
+  if typeof(c) ~= "CFrame" then error("PivotTo attend un CFrame (reçu " .. typeof(c) .. ")", 2) end
+  local delta = c * CF.Inverse(M.GetPivot(self))
+  for _, x in ipairs(partsOf(self)) do
+    local d = D[x]
+    setPartCF(d, delta * partCF(d))
+    d._ev.Changed:Fire("CFrame")
   end
+  if not PARTS[D[self].ClassName] and not D[self].PrimaryPart then D[self]._pivot = c end
+end
+function M.GetBoundingBox(self)
+  local mn, mx = bbox(self)
+  if not mn then return CFrame.new(0, 0, 0), V3.new(0, 0, 0) end
+  return CFrame.new((mn + mx) / 2), mx - mn
+end
+function M.GetExtentsSize(self) local _, s = M.GetBoundingBox(self) return s end
+function M.MoveTo(self, pos)
+  local c = M.GetPivot(self)
+  M.PivotTo(self, c + (pos - c.Position))
+end
+function M.Create(self, inst, info, buts)
+  if D[self].ClassName ~= "TweenService" then error("Create n'existe que sur TweenService", 2) end
+  if not D[inst] then error("TweenService:Create : le 1er argument doit être une Instance", 2) end
+  if typeof(info) ~= "TweenInfo" then error("TweenService:Create : le 2e argument doit être un TweenInfo", 2) end
+  for k in pairs(buts) do local _ = inst[k] end
+  return setmetatable({ Instance = inst, TweenInfo = info, _buts = buts,
+    PlaybackState = Enum.PlaybackState.Begin, Completed = signal() }, TWMT)
 end
 function M.LoadCharacter(self)
   if D[self].ClassName ~= "Player" then error("LoadCharacter n'existe que sur un Player", 2) end
@@ -557,7 +832,13 @@ end
 IMT.__index = function(o, k)
   local d = D[o]
   if k == "Parent" then return d._parent end
-  if k == "CFrame" and PARTS[d.ClassName] then return CFrame.new(d.Position) end
+  if PARTS[d.ClassName] then
+    if k == "CFrame" then return partCF(d) end
+    if k == "Orientation" or k == "Rotation" then
+      local x, y, z = CF.ToOrientation(partCF(d))
+      return V3.new(math.deg(x), math.deg(y), math.deg(z))
+    end
+  end
   local e = d._ev[k]
   if e then return e end
   if M[k] then return M[k] end
@@ -579,10 +860,20 @@ IMT.__newindex = function(o, k, v)
     d.BrickColor = v
     k, v = "Color", v.Color
   end
-  if k == "CFrame" and PARTS[d.ClassName] then
-    if typeof(v) ~= "CFrame" then error("Valeur invalide pour CFrame : CFrame attendu, reçu " .. typeof(v), 2) end
-    k, v = "Position", v.Position
+  if PARTS[d.ClassName] and (k == "CFrame" or k == "Orientation" or k == "Rotation") then
+    if k == "CFrame" then
+      if typeof(v) ~= "CFrame" then error("Valeur invalide pour CFrame : CFrame attendu, reçu " .. typeof(v), 2) end
+      setPartCF(d, v)
+    else
+      if typeof(v) ~= "Vector3" then error("Valeur invalide pour " .. k .. " : Vector3 attendu (en degrés), reçu " .. typeof(v), 2) end
+      local r = CFrame.fromOrientation(math.rad(v.X), math.rad(v.Y), math.rad(v.Z))
+      d._R = { r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9] }
+    end
+    d._ev.Changed:Fire(k)
+    if d._ps[k] then d._ps[k]:Fire() end
+    return
   end
+  if k == "Shape" and type(v) == "string" then v = Enum.PartType[v] end
   if k == "Material" and type(v) == "string" then v = Enum.Material[v] end
   if k == "Name" then v = tostring(v) end
   if STRICT[d.ClassName] and k ~= "Name" then
@@ -618,7 +909,7 @@ end }
 game = newInstance("DataModel")
 D[game].Name = "Game"
 for _, n in ipairs({ "Workspace", "Players", "Lighting", "ReplicatedStorage", "ServerScriptService", "ServerStorage",
-  "StarterGui", "RunService", "SoundService", "DataStoreService" }) do
+  "StarterGui", "RunService", "SoundService", "DataStoreService", "TweenService" }) do
   setParent(newInstance(n), game)
 end
 workspace = M.FindFirstChild(game, "Workspace")
@@ -726,10 +1017,10 @@ function __quitter(p)
 end
 function verifier(c, msg) if not c then error(msg, 0) end end
 
-function __start(f)
+function __start(f, limit)
   resume(coroutine.create(f))
   schedule(coroutine.create(function() __ajouterJoueur("Joueur1") end), 1)
-  __runAll(30)
+  __runAll(limit or 30)
 end
 
 function __dump()
@@ -741,9 +1032,12 @@ function __dump()
     if d.ClassName == "Humanoid" then val = tostring(d.Health) .. " PV" end
     if PARTS[d.ClassName] and inWs then
       local p, s, c = d.Position, d.Size, d.Color
-      geo = table.concat({ p.X, p.Y, p.Z, s.X, s.Y, s.Z, c.R, c.G, c.B, d.Transparency, d.Material.Name }, ",")
+      local R = d._R or { 1, 0, 0, 0, 1, 0, 0, 0, 1 }
+      local shape = d.ClassName == "WedgePart" and "Wedge" or (d.Shape and d.Shape.Name or "Block")
+      geo = table.concat({ p.X, p.Y, p.Z, s.X, s.Y, s.Z, c.R, c.G, c.B, d.Transparency, d.Material.Name, shape,
+        d.Anchored and 1 or 0, d.CanCollide and 1 or 0, R[1], R[2], R[3], R[4], R[5], R[6], R[7], R[8], R[9] }, ",")
     end
-    out[#out + 1] = table.concat({ depth, d.ClassName, (d.Name:gsub("[\t\n]", " ")), val, geo }, "\t")
+    out[#out + 1] = table.concat({ depth, d.ClassName, (d.Name:gsub("[\t\n]", " ")), val, geo, d._id }, "\t")
     for _, c in ipairs(d._children) do walk(c, depth + 1, inWs or o == workspace) end
   end
   for _, s in ipairs(D[game]._children) do
