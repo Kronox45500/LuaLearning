@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Luau</title>
+<meta name="claude:search" content="Application web pour apprendre le langage Lua (Luau) et scripter ses propres jeux Roblox. On choisit son niveau parmi huit parcours, du grand débutant à l'expert, avec un vocabulaire adapté et un lexique, puis on suit des leçons progressives des variables aux métatables, on écrit du code dans un éditeur et on l'exécute dans un mini-simulateur avec sortie console, scène 3D isométrique, explorateur et classement. Ressemble à un Roblox Studio simplifié pour débutants, avec exercices corrigés automatiquement.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un atelier de construction joyeux pour jeunes créateurs, précis comme un vrai outil.
+   IDEA: un Roblox Studio de poche — leçon à gauche, établi (script, sortie, scène, explorateur) à droite.
+   PICTURE: l'établi lui-même ; la scène isométrique dessine en briques ce que le code construit.
+   COLOUR and TYPE: rouge brique en bandeau, blanc franc, éditeur anthracite, jaune « stud » pour la progression ; Fredoka + Nunito + JetBrains Mono.
+   LAYOUT: bandeau rouge, sommaire, leçon, établi collant ; tout s'empile sous 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131418);--ink:light-dark(#17181c,#eceef3);--mut:light-dark(#5b5f6b,#a2a7b4);--line:light-dark(#e7e5e0,#2a2c34);--soft:light-dark(#f6f4f0,#1b1d23);--red:light-dark(#e0352b,#b92a22);--yel:#ffc62e;--blue:light-dark(#1b67c9,#5aa2ff);--ok:light-dark(#1d8a4b,#4fd08a);--bad:light-dark(#c62f25,#ff7a70);--code:#1c1e24;--code2:#24272f;--cink:#e6e8ee;--cmut:#8a90a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.88em;background:var(--soft);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--red);color:#fff;padding:12px max(2vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:28px}
+.brand p{margin:0;font-size:14px;opacity:.9}
+.lvl{margin-left:auto;color:#fff;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.lvl:hover{background:rgba(0,0,0,.32)}
+.studs{white-space:nowrap;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.studs ol{display:flex;gap:5px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.studs li{width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.22);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.studs li.on{background:var(--yel);box-shadow:inset 0 -3px 0 #d99a00,0 1px 0 rgba(255,255,255,.4);animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.35)}}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><rect x="1" y="10" width="44" height="23" rx="3" fill="#fff"/><rect x="1" y="27" width="44" height="6" rx="2" fill="#000" opacity=".12"/><g fill="#fff" stroke="#000" stroke-opacity=".14"><ellipse cx="12" cy="9" rx="6" ry="3.2"/><ellipse cx="34" cy="9" rx="6" ry="3.2"/></g><rect x="6" y="5" width="12" height="4" fill="#fff"/><rect x="28" y="5" width="12" height="4" fill="#fff"/><g fill="#fff" stroke="#000" stroke-opacity=".14"><ellipse cx="12" cy="5" rx="6" ry="3.2"/><ellipse cx="34" cy="5" rx="6" ry="3.2"/></g><text x="23" y="26" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="12" fill="#e0352b">LUA</text></svg>
+    <div><h1>Atelier Luau</h1><p>Apprends à scripter tes propres jeux Roblox</p></div>
+  </div>
+  <a class="lvl" href="#niveau" id="lvl">Choisir mon niveau</a>
+  <div class="studs"><span id="prog"></span><ol id="studs"></ol></div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1.12fr);max-width:1720px;margin:0 auto}
+nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.toc h3{font-size:13px;color:var(--mut);font-family:Nunito,sans-serif;font-weight:800;margin:14px 8px 6px}
+.toc h3:first-child{margin-top:0}
+.toc button{display:flex;gap:10px;align-items:center;width:100%;min-height:42px;text-align:left;border:0;background:none;color:var(--ink);padding:6px 8px;border-radius:10px;font-size:15px;line-height:1.25}
+.toc button:hover{background:var(--soft)}
+.toc button[aria-current]{background:var(--ink);color:var(--bg)}
+.toc .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.toc .done .n{background:var(--yel);color:#3a2a00;border-color:#d99a00}
+.toc details{margin-top:14px}
+.toc summary{cursor:pointer;font-size:13px;color:var(--mut);font-weight:800;padding:6px 8px;min-height:36px}
+.toc .opt .n{background:none;border-style:dashed}
+.app.solo{grid-template-columns:230px minmax(0,1fr)}.app.solo .bench{display:none}.app.solo .lesson{max-width:1100px}
+@media(max-width:1180px){.app.solo{grid-template-columns:minmax(0,1fr)}.toc details{margin-top:0;display:flex}.toc details[open]{display:contents}.toc summary{white-space:nowrap;align-self:center}.app{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}nav.toc{grid-column:1/-1;position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:10px max(2vw,16px)}.toc h3{display:none}.toc button{flex:none;width:auto;white-space:nowrap}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="app">
+<nav class="toc scroll" id="toc" aria-label="Leçons"></nav>
+
+<style>
+.lesson{padding:28px clamp(18px,3vw,40px) 60px;max-width:760px}
+.mod{font-size:14px;color:var(--red);font-weight:800;margin:0 0 6px}
+.lesson h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:14px}
+.lesson p,.lesson li{max-width:68ch}
+.lesson ul{padding-left:22px}
+.lesson pre{background:var(--code);color:var(--cink);padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.55;overflow-x:auto}
+.ex{margin:22px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ex .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;background:var(--soft);font-weight:800;font-size:14px;flex-wrap:wrap}
+.ex pre{margin:0;border-radius:0}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:15px}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.go:hover{filter:brightness(1.08)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.exo{margin-top:26px;border:2px solid var(--ink);border-radius:16px;padding:18px 20px;position:relative;background:var(--bg)}
+.exo::before{content:"";position:absolute;top:-9px;left:22px;width:48px;height:12px;background:var(--yel);border:2px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0}
+.exo h3{font-size:22px;margin-bottom:6px}
+.exo .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tip{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:15px}
+.res{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
+.res.ok{display:block;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);animation:pop .35s}
+.res.ko{display:block;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.voc{margin:24px 0;border-radius:14px;padding:16px 18px 6px;background:color-mix(in srgb,var(--blue) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--blue) 30%,transparent)}
+.voc h3{font-size:19px;margin-bottom:8px;color:var(--blue)}
+.voc dl{margin:0}.voc dt{font-weight:800}.voc dd{margin:0 0 10px}
+.groups{display:grid;gap:26px;margin-top:22px}
+.group h3{font-size:22px;margin-bottom:4px}.group>p{margin:0 0 12px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.card{text-align:left;border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;gap:6px;min-height:150px}
+.card:hover{border-color:var(--ink)}
+.card[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+.card b{font-family:Fredoka,sans-serif;font-size:21px;font-weight:600}
+.card .sub{font-size:15px}
+.card .plan{margin-top:auto;font-size:13px;color:var(--mut)}
+.sig{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--yel);color:#3a2a00;font-weight:800;margin-right:6px;font-size:16px;vertical-align:2px}
+.lesson a{color:var(--blue)}
+.lex{columns:2 320px;column-gap:32px}.lex div{break-inside:avoid;margin-bottom:12px}.lex dt{font-weight:800}.lex dd{margin:0}.lex small{color:var(--mut)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:34px;flex-wrap:wrap}
+</style>
+<main class="lesson" id="lesson">
+  <p class="mod">Chargement…</p>
+  <h2>Atelier Luau</h2>
+  <p>Préparation des leçons et de l'interpréteur Lua.</p>
+</main>
+
+<style>
+.bench{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:10px;padding:14px 14px 14px 0}
+.panel{flex:none;background:var(--code);color:var(--cink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--code2);flex-wrap:wrap;font-size:13px;color:var(--cmut)}
+.bar b{color:var(--cink);font-weight:600;font-family:"JetBrains Mono",monospace;font-size:13px}
+.bar .sp{flex:1}
+.bar .btn{background:#33363f;border-color:#3d414b;color:var(--cink)}
+.bar .btn.go{background:#2fa65a;border-color:#2fa65a;color:#fff}
+.bar .btn:disabled{opacity:.45;cursor:default}
+.ed{flex:1 1 auto;min-height:220px;display:flex;overflow:hidden}
+.gut{flex:none;width:44px;padding:12px 8px 12px 0;text-align:right;color:#5b6070;font:14px/1.6 "JetBrains Mono",monospace;overflow:hidden;white-space:pre;user-select:none}
+#code{flex:1;resize:none;border:0;outline:0;background:none;color:var(--cink);font-size:14px;line-height:1.6;padding:12px 12px 12px 8px;white-space:pre;overflow:auto;tab-size:2}
+#code:focus-visible{outline:none}
+.out{flex:none;height:150px;overflow:auto;padding:8px 12px;font:13px/1.55 "JetBrains Mono",monospace}
+.out div{display:flex;gap:10px}
+.out i{flex:none;font-style:normal;color:#5b6070;width:46px;text-align:right}
+.out .w{color:#ffb547}.out .e{color:#ff7a70}.out .i{color:#7fb6ff}.out .h{color:#ffd27a;padding-left:56px}
+.out .empty{color:var(--cmut)}
+.world{flex:none;height:min(34vh,300px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.fig{position:relative;min-height:0;background:radial-gradient(120% 90% at 50% 0%,#3a5a8a 0%,#1f2c44 70%)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.lb{position:absolute;top:8px;right:8px;background:rgba(10,12,18,.72);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.45;display:none}
+.lb table{border-collapse:collapse}.lb td,.lb th{padding:1px 6px;text-align:right}.lb th{color:var(--cmut);font-weight:600}.lb td:first-child,.lb th:first-child{text-align:left}
+.cap{position:absolute;left:10px;bottom:8px;font-size:12px;color:#b9c3d6}
+.tree{overflow:auto;padding:8px 6px;font:12.5px/1.7 "JetBrains Mono",monospace;border-left:1px solid #2c2f38}
+.tree div{white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tree s{flex:none;width:10px;height:10px;border-radius:2px;background:#8a90a0;text-decoration:none}
+.tree s.Part,.tree s.SpawnLocation,.tree s.WedgePart{background:#a3a2a5}.tree s.Folder{background:#e8b93a}.tree s.Model{background:#6fa0ff;border-radius:50%}.tree s.Player{background:#4fd08a;border-radius:50%}.tree s.Humanoid{background:#ff8f6b}.tree s.v{background:#c58cff}.tree s.RemoteEvent{background:#ff5f9e}
+.tree em{color:var(--cmut);font-style:normal}
+.tree .svc{color:#fff;font-weight:600}
+@media(max-width:1180px){.bench{padding:14px max(2vw,16px) 14px 0}}
+@media(max-width:860px){.bench{position:static;height:auto;padding:0 16px 40px}.ed{height:340px;flex:none}.world{height:auto;grid-template-columns:minmax(0,1fr)}.fig{height:260px}.tree{max-height:220px;border-left:0;border-top:1px solid #2c2f38}}
+</style>
+<section class="bench" aria-label="Établi">
+  <div class="panel" style="flex:1 1 auto;min-height:260px">
+    <div class="bar"><b>Script</b><span>Ctrl + Entrée pour exécuter</span><span class="sp"></span>
+      <button class="btn sm" id="reset" title="Revenir au code de départ">Réinitialiser</button>
+      <button class="btn sm go" id="run">▶ Exécuter</button></div>
+    <div class="ed"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Éditeur de code Luau"></textarea></div>
+  </div>
+  <div class="panel">
+    <div class="bar"><b>Sortie</b><span id="clock"></span><span class="sp"></span><button class="btn sm" id="clear">Effacer</button></div>
+    <div class="out" id="out" aria-live="polite"><div class="empty">Clique sur Exécuter pour lancer ton script.</div></div>
+  </div>
+  <div class="panel">
+    <div class="bar"><b>Partie</b><span class="sp"></span>
+      <button class="btn sm sim" data-sim="__toucherTout()" disabled>Toucher les pièces</button>
+      <button class="btn sm sim" data-sim="__ajouterJoueur('Joueur'..(#game.Players:GetPlayers()+1)) __runAll(__clock()+3)" disabled>Nouveau joueur</button>
+      <button class="btn sm sim" data-sim="local p=game.Players:GetPlayers()[1] if p then __quitter(p) else warn('Aucun joueur') end" disabled>Joueur1 quitte</button>
+      <button class="btn sm sim" data-sim="__runAll(__clock()+10)" disabled>+10 s</button></div>
+    <div class="world">
+      <div class="fig" id="fig"><svg id="scene" role="img" aria-label="Vue isométrique des pièces de Workspace"></svg><div class="lb" id="lb"></div><div class="cap" id="cap">Scène · vue isométrique</div></div>
+      <div class="tree" id="tree" aria-label="Explorateur"><em>L'explorateur s'affiche après l'exécution.</em></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js"></script>
+<script type="text/x-lua" id="prelude">{{PRELUDE}}</script>
+<script>
+{{ENGINE}}
+{{LESSONS}}
+{{MORE}}
+{{VOC}}
+{{UI}}
+</script>
+</body>
+</html>

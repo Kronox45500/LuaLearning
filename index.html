@@ -1,0 +1,2817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier Luau</title>
+<meta name="claude:search" content="Application web pour apprendre le langage Lua (Luau) et scripter ses propres jeux Roblox. On choisit son niveau parmi huit parcours, du grand débutant à l'expert, avec un vocabulaire adapté et un lexique, puis on suit des leçons progressives des variables aux métatables, on écrit du code dans un éditeur et on l'exécute dans un mini-simulateur avec sortie console, scène 3D isométrique, explorateur et classement. Ressemble à un Roblox Studio simplifié pour débutants, avec exercices corrigés automatiquement.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un atelier de construction joyeux pour jeunes créateurs, précis comme un vrai outil.
+   IDEA: un Roblox Studio de poche — leçon à gauche, établi (script, sortie, scène, explorateur) à droite.
+   PICTURE: l'établi lui-même ; la scène isométrique dessine en briques ce que le code construit.
+   COLOUR and TYPE: rouge brique en bandeau, blanc franc, éditeur anthracite, jaune « stud » pour la progression ; Fredoka + Nunito + JetBrains Mono.
+   LAYOUT: bandeau rouge, sommaire, leçon, établi collant ; tout s'empile sous 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131418);--ink:light-dark(#17181c,#eceef3);--mut:light-dark(#5b5f6b,#a2a7b4);--line:light-dark(#e7e5e0,#2a2c34);--soft:light-dark(#f6f4f0,#1b1d23);--red:light-dark(#e0352b,#b92a22);--yel:#ffc62e;--blue:light-dark(#1b67c9,#5aa2ff);--ok:light-dark(#1d8a4b,#4fd08a);--bad:light-dark(#c62f25,#ff7a70);--code:#1c1e24;--code2:#24272f;--cink:#e6e8ee;--cmut:#8a90a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.88em;background:var(--soft);border:1px solid var(--line);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--red);color:#fff;padding:12px max(2vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:28px}
+.brand p{margin:0;font-size:14px;opacity:.9}
+.lvl{margin-left:auto;color:#fff;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.lvl:hover{background:rgba(0,0,0,.32)}
+.studs{white-space:nowrap;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.studs ol{display:flex;gap:5px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.studs li{width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.22);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.studs li.on{background:var(--yel);box-shadow:inset 0 -3px 0 #d99a00,0 1px 0 rgba(255,255,255,.4);animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.35)}}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><rect x="1" y="10" width="44" height="23" rx="3" fill="#fff"/><rect x="1" y="27" width="44" height="6" rx="2" fill="#000" opacity=".12"/><g fill="#fff" stroke="#000" stroke-opacity=".14"><ellipse cx="12" cy="9" rx="6" ry="3.2"/><ellipse cx="34" cy="9" rx="6" ry="3.2"/></g><rect x="6" y="5" width="12" height="4" fill="#fff"/><rect x="28" y="5" width="12" height="4" fill="#fff"/><g fill="#fff" stroke="#000" stroke-opacity=".14"><ellipse cx="12" cy="5" rx="6" ry="3.2"/><ellipse cx="34" cy="5" rx="6" ry="3.2"/></g><text x="23" y="26" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="12" fill="#e0352b">LUA</text></svg>
+    <div><h1>Atelier Luau</h1><p>Apprends à scripter tes propres jeux Roblox</p></div>
+  </div>
+  <a class="lvl" href="#niveau" id="lvl">Choisir mon niveau</a>
+  <div class="studs"><span id="prog"></span><ol id="studs"></ol></div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1.12fr);max-width:1720px;margin:0 auto}
+nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.toc h3{font-size:13px;color:var(--mut);font-family:Nunito,sans-serif;font-weight:800;margin:14px 8px 6px}
+.toc h3:first-child{margin-top:0}
+.toc button{display:flex;gap:10px;align-items:center;width:100%;min-height:42px;text-align:left;border:0;background:none;color:var(--ink);padding:6px 8px;border-radius:10px;font-size:15px;line-height:1.25}
+.toc button:hover{background:var(--soft)}
+.toc button[aria-current]{background:var(--ink);color:var(--bg)}
+.toc .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.toc .done .n{background:var(--yel);color:#3a2a00;border-color:#d99a00}
+.toc details{margin-top:14px}
+.toc summary{cursor:pointer;font-size:13px;color:var(--mut);font-weight:800;padding:6px 8px;min-height:36px}
+.toc .opt .n{background:none;border-style:dashed}
+.app.solo{grid-template-columns:230px minmax(0,1fr)}.app.solo .bench{display:none}.app.solo .lesson{max-width:1100px}
+@media(max-width:1180px){.app.solo{grid-template-columns:minmax(0,1fr)}.toc details{margin-top:0;display:flex}.toc details[open]{display:contents}.toc summary{white-space:nowrap;align-self:center}.app{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}nav.toc{grid-column:1/-1;position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:10px max(2vw,16px)}.toc h3{display:none}.toc button{flex:none;width:auto;white-space:nowrap}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="app">
+<nav class="toc scroll" id="toc" aria-label="Leçons"></nav>
+
+<style>
+.lesson{padding:28px clamp(18px,3vw,40px) 60px;max-width:760px}
+.mod{font-size:14px;color:var(--red);font-weight:800;margin:0 0 6px}
+.lesson h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:14px}
+.lesson p,.lesson li{max-width:68ch}
+.lesson ul{padding-left:22px}
+.lesson pre{background:var(--code);color:var(--cink);padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.55;overflow-x:auto}
+.ex{margin:22px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ex .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;background:var(--soft);font-weight:800;font-size:14px;flex-wrap:wrap}
+.ex pre{margin:0;border-radius:0}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:15px}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.go:hover{filter:brightness(1.08)}
+.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.exo{margin-top:26px;border:2px solid var(--ink);border-radius:16px;padding:18px 20px;position:relative;background:var(--bg)}
+.exo::before{content:"";position:absolute;top:-9px;left:22px;width:48px;height:12px;background:var(--yel);border:2px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0}
+.exo h3{font-size:22px;margin-bottom:6px}
+.exo .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tip{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:15px}
+.res{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
+.res.ok{display:block;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);animation:pop .35s}
+.res.ko{display:block;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.voc{margin:24px 0;border-radius:14px;padding:16px 18px 6px;background:color-mix(in srgb,var(--blue) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--blue) 30%,transparent)}
+.voc h3{font-size:19px;margin-bottom:8px;color:var(--blue)}
+.voc dl{margin:0}.voc dt{font-weight:800}.voc dd{margin:0 0 10px}
+.groups{display:grid;gap:26px;margin-top:22px}
+.group h3{font-size:22px;margin-bottom:4px}.group>p{margin:0 0 12px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.card{text-align:left;border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;gap:6px;min-height:150px}
+.card:hover{border-color:var(--ink)}
+.card[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+.card b{font-family:Fredoka,sans-serif;font-size:21px;font-weight:600}
+.card .sub{font-size:15px}
+.card .plan{margin-top:auto;font-size:13px;color:var(--mut)}
+.sig{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--yel);color:#3a2a00;font-weight:800;margin-right:6px;font-size:16px;vertical-align:2px}
+.lesson a{color:var(--blue)}
+.lex{columns:2 320px;column-gap:32px}.lex div{break-inside:avoid;margin-bottom:12px}.lex dt{font-weight:800}.lex dd{margin:0}.lex small{color:var(--mut)}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:34px;flex-wrap:wrap}
+</style>
+<main class="lesson" id="lesson">
+  <p class="mod">Chargement…</p>
+  <h2>Atelier Luau</h2>
+  <p>Préparation des leçons et de l'interpréteur Lua.</p>
+</main>
+
+<style>
+.bench{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:10px;padding:14px 14px 14px 0}
+.panel{flex:none;background:var(--code);color:var(--cink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--code2);flex-wrap:wrap;font-size:13px;color:var(--cmut)}
+.bar b{color:var(--cink);font-weight:600;font-family:"JetBrains Mono",monospace;font-size:13px}
+.bar .sp{flex:1}
+.bar .btn{background:#33363f;border-color:#3d414b;color:var(--cink)}
+.bar .btn.go{background:#2fa65a;border-color:#2fa65a;color:#fff}
+.bar .btn:disabled{opacity:.45;cursor:default}
+.ed{flex:1 1 auto;min-height:220px;display:flex;overflow:hidden}
+.gut{flex:none;width:44px;padding:12px 8px 12px 0;text-align:right;color:#5b6070;font:14px/1.6 "JetBrains Mono",monospace;overflow:hidden;white-space:pre;user-select:none}
+#code{flex:1;resize:none;border:0;outline:0;background:none;color:var(--cink);font-size:14px;line-height:1.6;padding:12px 12px 12px 8px;white-space:pre;overflow:auto;tab-size:2}
+#code:focus-visible{outline:none}
+.out{flex:none;height:150px;overflow:auto;padding:8px 12px;font:13px/1.55 "JetBrains Mono",monospace}
+.out div{display:flex;gap:10px}
+.out i{flex:none;font-style:normal;color:#5b6070;width:46px;text-align:right}
+.out .w{color:#ffb547}.out .e{color:#ff7a70}.out .i{color:#7fb6ff}.out .h{color:#ffd27a;padding-left:56px}
+.out .empty{color:var(--cmut)}
+.world{flex:none;height:min(34vh,300px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.fig{position:relative;min-height:0;background:radial-gradient(120% 90% at 50% 0%,#3a5a8a 0%,#1f2c44 70%)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.lb{position:absolute;top:8px;right:8px;background:rgba(10,12,18,.72);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.45;display:none}
+.lb table{border-collapse:collapse}.lb td,.lb th{padding:1px 6px;text-align:right}.lb th{color:var(--cmut);font-weight:600}.lb td:first-child,.lb th:first-child{text-align:left}
+.cap{position:absolute;left:10px;bottom:8px;font-size:12px;color:#b9c3d6}
+.tree{overflow:auto;padding:8px 6px;font:12.5px/1.7 "JetBrains Mono",monospace;border-left:1px solid #2c2f38}
+.tree div{white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tree s{flex:none;width:10px;height:10px;border-radius:2px;background:#8a90a0;text-decoration:none}
+.tree s.Part,.tree s.SpawnLocation,.tree s.WedgePart{background:#a3a2a5}.tree s.Folder{background:#e8b93a}.tree s.Model{background:#6fa0ff;border-radius:50%}.tree s.Player{background:#4fd08a;border-radius:50%}.tree s.Humanoid{background:#ff8f6b}.tree s.v{background:#c58cff}.tree s.RemoteEvent{background:#ff5f9e}
+.tree em{color:var(--cmut);font-style:normal}
+.tree .svc{color:#fff;font-weight:600}
+@media(max-width:1180px){.bench{padding:14px max(2vw,16px) 14px 0}}
+@media(max-width:860px){.bench{position:static;height:auto;padding:0 16px 40px}.ed{height:340px;flex:none}.world{height:auto;grid-template-columns:minmax(0,1fr)}.fig{height:260px}.tree{max-height:220px;border-left:0;border-top:1px solid #2c2f38}}
+</style>
+<section class="bench" aria-label="Établi">
+  <div class="panel" style="flex:1 1 auto;min-height:260px">
+    <div class="bar"><b>Script</b><span>Ctrl + Entrée pour exécuter</span><span class="sp"></span>
+      <button class="btn sm" id="reset" title="Revenir au code de départ">Réinitialiser</button>
+      <button class="btn sm go" id="run">▶ Exécuter</button></div>
+    <div class="ed"><div class="gut" id="gut">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Éditeur de code Luau"></textarea></div>
+  </div>
+  <div class="panel">
+    <div class="bar"><b>Sortie</b><span id="clock"></span><span class="sp"></span><button class="btn sm" id="clear">Effacer</button></div>
+    <div class="out" id="out" aria-live="polite"><div class="empty">Clique sur Exécuter pour lancer ton script.</div></div>
+  </div>
+  <div class="panel">
+    <div class="bar"><b>Partie</b><span class="sp"></span>
+      <button class="btn sm sim" data-sim="__toucherTout()" disabled>Toucher les pièces</button>
+      <button class="btn sm sim" data-sim="__ajouterJoueur('Joueur'..(#game.Players:GetPlayers()+1)) __runAll(__clock()+3)" disabled>Nouveau joueur</button>
+      <button class="btn sm sim" data-sim="local p=game.Players:GetPlayers()[1] if p then __quitter(p) else warn('Aucun joueur') end" disabled>Joueur1 quitte</button>
+      <button class="btn sm sim" data-sim="__runAll(__clock()+10)" disabled>+10 s</button></div>
+    <div class="world">
+      <div class="fig" id="fig"><svg id="scene" role="img" aria-label="Vue isométrique des pièces de Workspace"></svg><div class="lb" id="lb"></div><div class="cap" id="cap">Scène · vue isométrique</div></div>
+      <div class="tree" id="tree" aria-label="Explorateur"><em>L'explorateur s'affiche après l'exécution.</em></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js"></script>
+<script type="text/x-lua" id="prelude">-- Simulateur Roblox minimal (Luau sur Lua 5.3)
+local clock = 0
+local threads = {}
+__errs = 0
+__stopped = false
+
+local function schedule(co, t, ...)
+  threads[#threads + 1] = { co = co, t = t, args = table.pack(...) }
+end
+
+local function resume(co, ...)
+  __budget()
+  local ok, res = coroutine.resume(co, ...)
+  if not ok then
+    __errs = __errs + 1
+    __jsout("e", clock, tostring(res))
+  elseif coroutine.status(co) == "suspended" then
+    schedule(co, clock + (tonumber(res) or 0))
+  end
+end
+
+function __runAll(limit)
+  __stopped = false
+  while #threads > 0 do
+    local bi = 1
+    for i = 2, #threads do if threads[i].t < threads[bi].t then bi = i end end
+    local th = threads[bi]
+    if th.t > limit then __stopped = true break end
+    table.remove(threads, bi)
+    clock = th.t
+    resume(th.co, table.unpack(th.args, 1, th.args.n))
+  end
+  if clock < limit then clock = limit end
+  __now = clock
+end
+function __clock() return clock end
+
+task = {}
+function task.wait(n)
+  n = tonumber(n) or 0
+  if n < 0.03 then n = 0.03 end
+  if not coroutine.isyieldable() then error("task.wait ne peut pas être utilisé ici", 2) end
+  local s = clock
+  coroutine.yield(n)
+  return clock - s
+end
+function task.spawn(f, ...)
+  local co = type(f) == "thread" and f or coroutine.create(f)
+  resume(co, ...)
+  return co
+end
+function task.defer(f, ...) local co = coroutine.create(f) schedule(co, clock, ...) return co end
+function task.delay(t, f, ...) local co = coroutine.create(f) schedule(co, clock + (tonumber(t) or 0), ...) return co end
+function task.cancel(co) for i = #threads, 1, -1 do if threads[i].co == co then table.remove(threads, i) end end end
+wait, spawn, delay = task.wait, task.spawn, task.delay
+function time() return clock end
+function tick() return os.time() + clock end
+
+-- Affichage façon Luau (2.0 -> 2)
+local _ts = tostring
+function tostring(v)
+  if math.type(v) == "float" and v == v and v ~= math.huge and v ~= -math.huge then
+    return string.format("%.14g", v)
+  end
+  return _ts(v)
+end
+local function join(...)
+  local n, t = select("#", ...), {}
+  for i = 1, n do t[i] = tostring((select(i, ...))) end
+  return table.concat(t, " ")
+end
+function print(...) __jsout("p", clock, join(...)) end
+function warn(...) __jsout("w", clock, join(...)) end
+local function info(s) __jsout("i", clock, s) end
+
+-- Bibliothèque Luau
+function math.clamp(x, a, b) return math.max(a, math.min(b, x)) end
+function math.round(x) return math.floor(x + 0.5) end
+function math.sign(x) return x > 0 and 1 or (x < 0 and -1 or 0) end
+function table.find(t, v) for i, x in ipairs(t) do if x == v then return i end end return nil end
+function table.clear(t) for k in pairs(t) do t[k] = nil end end
+function string.split(s, sep)
+  sep = sep or ","
+  local r = {}
+  if sep == "" then for c in s:gmatch(".") do r[#r + 1] = c end return r end
+  local i = 1
+  while true do
+    local a, b = string.find(s, sep, i, true)
+    if not a then r[#r + 1] = s:sub(i) break end
+    r[#r + 1] = s:sub(i, a - 1)
+    i = b + 1
+  end
+  return r
+end
+math.randomseed(os.time())
+
+-- Vector3
+local V3 = {}
+V3.__index = function(v, k)
+  if k == "Magnitude" then return math.sqrt(v.X ^ 2 + v.Y ^ 2 + v.Z ^ 2) end
+  if k == "Unit" then
+    local m = math.sqrt(v.X ^ 2 + v.Y ^ 2 + v.Z ^ 2)
+    if m == 0 then return V3.new(0, 0, 0) end
+    return V3.new(v.X / m, v.Y / m, v.Z / m)
+  end
+  return rawget(V3, k)
+end
+function V3.new(x, y, z) return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, V3) end
+V3.__add = function(a, b) return V3.new(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
+V3.__sub = function(a, b) return V3.new(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end
+V3.__unm = function(a) return V3.new(-a.X, -a.Y, -a.Z) end
+V3.__mul = function(a, b)
+  if type(a) == "number" then a, b = b, a end
+  if type(b) == "number" then return V3.new(a.X * b, a.Y * b, a.Z * b) end
+  return V3.new(a.X * b.X, a.Y * b.Y, a.Z * b.Z)
+end
+V3.__div = function(a, b)
+  if type(b) == "number" then return V3.new(a.X / b, a.Y / b, a.Z / b) end
+  return V3.new(a.X / b.X, a.Y / b.Y, a.Z / b.Z)
+end
+V3.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
+V3.__tostring = function(v) return tostring(v.X) .. ", " .. tostring(v.Y) .. ", " .. tostring(v.Z) end
+function V3.Lerp(a, b, t) return a + (b - a) * t end
+function V3.Dot(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end
+Vector3 = { new = V3.new, zero = V3.new(0, 0, 0), one = V3.new(1, 1, 1),
+  xAxis = V3.new(1, 0, 0), yAxis = V3.new(0, 1, 0), zAxis = V3.new(0, 0, 1) }
+
+-- Color3
+local C3 = {}
+C3.__index = C3
+local function c3(r, g, b) return setmetatable({ R = r or 0, G = g or 0, B = b or 0 }, C3) end
+C3.__eq = function(a, b) return a.R == b.R and a.G == b.G and a.B == b.B end
+C3.__tostring = function(c) return tostring(c.R) .. ", " .. tostring(c.G) .. ", " .. tostring(c.B) end
+function C3.Lerp(a, b, t) return c3(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t) end
+Color3 = {
+  new = c3,
+  fromRGB = function(r, g, b) return c3((r or 0) / 255, (g or 0) / 255, (b or 0) / 255) end,
+  fromHSV = function(h, s, v)
+    local i = math.floor(h * 6)
+    local f = h * 6 - i
+    local p, q, t = v * (1 - s), v * (1 - f * s), v * (1 - (1 - f) * s)
+    local m = ({ { v, t, p }, { q, v, p }, { p, v, t }, { p, q, v }, { t, p, v }, { v, p, q } })[i % 6 + 1]
+    return c3(m[1], m[2], m[3])
+  end,
+}
+
+-- BrickColor
+local BCMT = { __tostring = function(b) return b.Name end }
+local BCN = { ["Bright red"] = { 196, 40, 28 }, ["Bright blue"] = { 13, 105, 172 }, ["Bright green"] = { 75, 151, 75 },
+  ["Bright yellow"] = { 245, 205, 48 }, ["Bright orange"] = { 218, 133, 65 }, ["Lime green"] = { 0, 255, 0 },
+  ["Really red"] = { 255, 0, 0 }, ["Really black"] = { 17, 17, 17 }, ["White"] = { 242, 243, 243 },
+  ["Medium stone grey"] = { 163, 162, 165 }, ["Hot pink"] = { 255, 0, 191 }, ["Cyan"] = { 4, 175, 236 },
+  ["Gold"] = { 239, 184, 56 }, ["Neon orange"] = { 213, 115, 61 } }
+local function bc(name)
+  if not BCN[name] then name = "Medium stone grey" end
+  local c = BCN[name]
+  return setmetatable({ Name = name, Color = Color3.fromRGB(c[1], c[2], c[3]) }, BCMT)
+end
+BrickColor = { new = bc, random = function()
+  local ks = {} for k in pairs(BCN) do ks[#ks + 1] = k end
+  table.sort(ks)
+  return bc(ks[math.random(#ks)])
+end }
+
+-- Enum
+local EIMT = { __tostring = function(e) return "Enum." .. e.EnumType .. "." .. e.Name end }
+Enum = setmetatable({}, { __index = function(s, k)
+  local t = setmetatable({}, { __index = function(s2, n)
+    local it = setmetatable({ EnumType = k, Name = n, Value = 0 }, EIMT)
+    rawset(s2, n, it) return it
+  end })
+  rawset(s, k, t) return t
+end })
+
+-- Signaux (événements)
+local SG = {}
+SG.__index = SG
+local function signal() return setmetatable({ _f = {} }, SG) end
+function SG:Connect(f)
+  if type(f) ~= "function" then error("Connect attend une fonction", 2) end
+  local s, c = self, { Connected = true, f = f }
+  function c:Disconnect()
+    c.Connected = false
+    for i, x in ipairs(s._f) do if x == c then table.remove(s._f, i) break end end
+  end
+  s._f[#s._f + 1] = c
+  return c
+end
+function SG:Once(f) local c c = self:Connect(function(...) c:Disconnect() f(...) end) return c end
+function SG:Fire(...)
+  local l = { table.unpack(self._f) }
+  for _, c in ipairs(l) do if c.Connected then task.spawn(c.f, ...) end end
+end
+function SG:Wait()
+  local res
+  local c = self:Connect(function(...) res = table.pack(...) end)
+  while not res do task.wait(0.05) end
+  c:Disconnect()
+  return table.unpack(res, 1, res.n)
+end
+
+-- typeof
+local D = setmetatable({}, { __mode = "k" })
+function typeof(v)
+  if type(v) == "table" then
+    if D[v] then return "Instance" end
+    local mt = getmetatable(v)
+    if mt == V3 then return "Vector3" elseif mt == C3 then return "Color3"
+    elseif mt == EIMT then return "EnumItem" elseif mt == BCMT then return "BrickColor"
+    elseif mt == SG then return "RBXScriptSignal" end
+  end
+  return type(v)
+end
+
+-- Instances
+local PARTS = { Part = true, SpawnLocation = true, WedgePart = true }
+local VALUES = { IntValue = true, NumberValue = true, StringValue = true, BoolValue = true, ObjectValue = true }
+local function partDef()
+  return { Size = V3.new(4, 1, 2), Position = V3.new(0, 0.5, 0), Color = Color3.fromRGB(163, 162, 165),
+    Anchored = false, CanCollide = true, CanTouch = true, Transparency = 0, Reflectance = 0,
+    Material = Enum.Material.Plastic }
+end
+local DEF = {
+  Part = partDef, SpawnLocation = partDef, WedgePart = partDef,
+  IntValue = function() return { Value = 0 } end, NumberValue = function() return { Value = 0 } end,
+  StringValue = function() return { Value = "" } end, BoolValue = function() return { Value = false } end,
+  Humanoid = function() return { Health = 100, MaxHealth = 100, WalkSpeed = 16, JumpPower = 50 } end,
+  Lighting = function() return { ClockTime = 14, Brightness = 2 } end,
+  Workspace = function() return { Gravity = 196.2 } end,
+  PointLight = function() return { Brightness = 1, Range = 8, Color = c3(1, 1, 1) } end,
+  Player = function() return { UserId = 0, DisplayName = "" } end,
+}
+local STRICT = { Part = true, SpawnLocation = true, WedgePart = true, IntValue = true, NumberValue = true,
+  StringValue = true, BoolValue = true, Humanoid = true }
+local NILABLE = { Character = true, PrimaryPart = true, Value = true, LocalPlayer = true }
+local EVENTS = {
+  Part = { "Touched", "TouchEnded" }, SpawnLocation = { "Touched", "TouchEnded" }, WedgePart = { "Touched", "TouchEnded" },
+  Humanoid = { "Died", "HealthChanged" }, RemoteEvent = { "OnServerEvent", "OnClientEvent" },
+  BindableEvent = { "Event" }, Players = { "PlayerAdded", "PlayerRemoving" }, Player = { "CharacterAdded" },
+  RunService = { "Heartbeat" }, ClickDetector = { "MouseClick" },
+}
+local CREATABLE = { Part = 1, SpawnLocation = 1, WedgePart = 1, Model = 1, Folder = 1, IntValue = 1, NumberValue = 1,
+  StringValue = 1, BoolValue = 1, ObjectValue = 1, Humanoid = 1, RemoteEvent = 1, RemoteFunction = 1,
+  BindableEvent = 1, PointLight = 1, Sound = 1, ClickDetector = 1, Script = 1, LocalScript = 1, ModuleScript = 1,
+  Attachment = 1, Fire = 1, Sparkles = 1, ParticleEmitter = 1, Highlight = 1 }
+
+local M = {}
+local IMT = {}
+
+local function newInstance(class)
+  local d = { ClassName = class, Name = class, _children = {}, _ev = {}, _ps = {} }
+  if DEF[class] then for k, v in pairs(DEF[class]()) do d[k] = v end end
+  for _, e in ipairs({ "Changed", "ChildAdded", "ChildRemoved" }) do d._ev[e] = signal() end
+  for _, e in ipairs(EVENTS[class] or {}) do d._ev[e] = signal() end
+  local o = setmetatable({}, IMT)
+  D[o] = d
+  return o
+end
+
+local function setParent(o, p)
+  local d = D[o]
+  if d._destroyed then error("La propriété Parent de " .. d.Name .. " est verrouillée (objet détruit)", 3) end
+  if p ~= nil and not D[p] then error("Parent doit être une Instance (reçu " .. typeof(p) .. ")", 3) end
+  if p == o then error("Un objet ne peut pas être son propre parent", 3) end
+  local old = d._parent
+  if old == p then return end
+  if old then
+    local ch = D[old]._children
+    for i, c in ipairs(ch) do if c == o then table.remove(ch, i) break end end
+  end
+  d._parent = p
+  if p then table.insert(D[p]._children, o) end
+  if old then D[old]._ev.ChildRemoved:Fire(o) end
+  if p then D[p]._ev.ChildAdded:Fire(o) end
+end
+
+function M.GetFullName(self)
+  local parts, o = {}, self
+  while o and o ~= game do table.insert(parts, 1, D[o].Name) o = D[o]._parent end
+  return table.concat(parts, ".")
+end
+function M.FindFirstChild(self, name, rec)
+  for _, c in ipairs(D[self]._children) do if D[c].Name == name then return c end end
+  if rec then for _, c in ipairs(D[self]._children) do local r = M.FindFirstChild(c, name, true) if r then return r end end end
+  return nil
+end
+function M.FindFirstChildOfClass(self, cls)
+  for _, c in ipairs(D[self]._children) do if D[c].ClassName == cls then return c end end
+  return nil
+end
+function M.FindFirstChildWhichIsA(self, cls)
+  for _, c in ipairs(D[self]._children) do if M.IsA(c, cls) then return c end end
+  return nil
+end
+function M.FindFirstAncestor(self, name)
+  local o = D[self]._parent
+  while o do if D[o].Name == name then return o end o = D[o]._parent end
+  return nil
+end
+function M.WaitForChild(self, name, timeout)
+  local c = M.FindFirstChild(self, name)
+  if c or not coroutine.isyieldable() then return c end
+  local s, warned = clock, false
+  while true do
+    task.wait(0.1)
+    c = M.FindFirstChild(self, name)
+    if c then return c end
+    if timeout and clock - s >= timeout then return nil end
+    if not warned and clock - s > 5 then
+      warned = true
+      warn("Attente infinie possible sur " .. M.GetFullName(self) .. ':WaitForChild("' .. tostring(name) .. '")')
+    end
+  end
+end
+function M.GetChildren(self) return { table.unpack(D[self]._children) } end
+function M.GetDescendants(self)
+  local r = {}
+  local function w(o) for _, c in ipairs(D[o]._children) do r[#r + 1] = c w(c) end end
+  w(self)
+  return r
+end
+function M.IsA(self, cls)
+  local c = D[self].ClassName
+  if cls == c or cls == "Instance" then return true end
+  if cls == "BasePart" then return PARTS[c] == true end
+  if cls == "Part" then return c == "SpawnLocation" end
+  if cls == "ValueBase" then return VALUES[c] == true end
+  if cls == "PVInstance" then return PARTS[c] == true or c == "Model" end
+  return false
+end
+function M.IsDescendantOf(self, anc)
+  local o = D[self]._parent
+  while o do if o == anc then return true end o = D[o]._parent end
+  return false
+end
+function M.Destroy(self)
+  local d = D[self]
+  if d._destroyed then return end
+  for _, c in ipairs({ table.unpack(d._children) }) do M.Destroy(c) end
+  if d._parent then setParent(self, nil) end
+  d._destroyed = true
+  for _, e in pairs(d._ev) do for _, c in ipairs(e._f) do c.Connected = false end e._f = {} end
+end
+function M.ClearAllChildren(self) for _, c in ipairs(M.GetChildren(self)) do M.Destroy(c) end end
+function M.Clone(self)
+  local d = D[self]
+  local n = newInstance(d.ClassName)
+  local nd = D[n]
+  for k, v in pairs(d) do if k:sub(1, 1) ~= "_" then nd[k] = v end end
+  for _, c in ipairs(d._children) do setParent(M.Clone(c), n) end
+  return n
+end
+function M.GetPropertyChangedSignal(self, prop)
+  local d = D[self]
+  d._ps[prop] = d._ps[prop] or signal()
+  return d._ps[prop]
+end
+function M.GetService(self, name)
+  local s = M.FindFirstChild(game, name)
+  if not s then error("Service inconnu : " .. tostring(name), 2) end
+  return s
+end
+function M.GetPlayers(self)
+  local r = {}
+  for _, c in ipairs(D[self]._children) do if D[c].ClassName == "Player" then r[#r + 1] = c end end
+  return r
+end
+function M.GetPlayerFromCharacter(self, ch)
+  if ch == nil then return nil end
+  for _, p in ipairs(M.GetPlayers(game.Players)) do if D[p].Character == ch then return p end end
+  return nil
+end
+function M.TakeDamage(self, n) self.Health = self.Health - n end
+function M.FireServer(self, ...)
+  local p = M.GetPlayers(game.Players)[1]
+  if not p then warn("FireServer : aucun joueur connecté") return end
+  D[self]._ev.OnServerEvent:Fire(p, ...)
+end
+function M.FireClient(self, p, ...) D[self]._ev.OnClientEvent:Fire(...) end
+function M.FireAllClients(self, ...) D[self]._ev.OnClientEvent:Fire(...) end
+function M.Fire(self, ...) if D[self]._ev.Event then D[self]._ev.Event:Fire(...) end end
+
+-- DataStore simulé
+local DSM = {}
+DSM.__index = DSM
+DSM.__tostring = function(s) return s.Name end
+__dsData = {}
+__dsPanne = 0
+local function dsCall(what)
+  if coroutine.isyieldable() then task.wait(0.1) end
+  if __dsPanne > 0 then
+    __dsPanne = __dsPanne - 1
+    error("502 : " .. what .. " a échoué (panne simulée du service de données)", 3)
+  end
+end
+local function dsCopy(v)
+  if type(v) == "function" or (type(v) == "table" and (D[v] or getmetatable(v))) then
+    error("Impossible de sauvegarder une valeur de type " .. typeof(v), 0)
+  end
+  if type(v) ~= "table" then return v end
+  local r = {}
+  for k, x in pairs(v) do r[k] = dsCopy(x) end
+  return r
+end
+function DSM:GetAsync(k) dsCall("GetAsync") return dsCopy(__dsData[self.Name][tostring(k)]) end
+function DSM:SetAsync(k, v) dsCall("SetAsync") __dsData[self.Name][tostring(k)] = dsCopy(v) end
+function DSM:UpdateAsync(k, f)
+  dsCall("UpdateAsync")
+  local key = tostring(k)
+  local nv = f(dsCopy(__dsData[self.Name][key]))
+  if nv ~= nil then __dsData[self.Name][key] = dsCopy(nv) end
+  return nv
+end
+function DSM:IncrementAsync(k, n)
+  dsCall("IncrementAsync")
+  local key = tostring(k)
+  local v = (__dsData[self.Name][key] or 0) + (n or 1)
+  __dsData[self.Name][key] = v
+  return v
+end
+function DSM:RemoveAsync(k)
+  dsCall("RemoveAsync")
+  local key = tostring(k)
+  local v = __dsData[self.Name][key]
+  __dsData[self.Name][key] = nil
+  return v
+end
+function M.GetDataStore(self, name)
+  if D[self].ClassName ~= "DataStoreService" then error("GetDataStore n'existe que sur DataStoreService", 2) end
+  name = tostring(name)
+  __dsData[name] = __dsData[name] or {}
+  return setmetatable({ Name = name }, DSM)
+end
+
+-- ModuleScripts
+local _require = require
+function require(m)
+  local d = D[m]
+  if not d or d.ClassName ~= "ModuleScript" then error("require attend un ModuleScript (reçu " .. typeof(m) .. ")", 2) end
+  if d._loaded then return d._val end
+  if d._loading then error("require circulaire sur " .. d.Name, 2) end
+  if not d._src then error("Le ModuleScript " .. d.Name .. " est vide", 2) end
+  d._loading = true
+  local f, err = load(d._src, "=" .. d.Name, "t")
+  if not f then d._loading = false error(err, 0) end
+  local v = f()
+  d._loading = false
+  if v == nil then error("Le ModuleScript " .. d.Name .. " doit renvoyer une valeur (return ...)", 2) end
+  d._loaded, d._val = true, v
+  return v
+end
+
+-- Itération généralisée Luau : for k, v in t do
+function __iter(a, ...)
+  if type(a) == "function" then return a, ... end
+  if type(a) == "table" then
+    local mt = getmetatable(a)
+    if mt and mt.__iter then return mt.__iter(a) end
+    if mt and mt.__call then return a, ... end
+    return next, a, nil
+  end
+  error("impossible de parcourir une valeur de type " .. typeof(a), 2)
+end
+
+IMT.__index = function(o, k)
+  local d = D[o]
+  if k == "Parent" then return d._parent end
+  local e = d._ev[k]
+  if e then return e end
+  if M[k] then return M[k] end
+  if type(k) == "string" and k:sub(1, 1) ~= "_" then
+    local v = d[k]
+    if v ~= nil then return v end
+  end
+  for _, c in ipairs(d._children) do if D[c].Name == k then return c end end
+  if NILABLE[k] then return nil end
+  error(tostring(k) .. " n'est pas un membre valide de " .. d.ClassName .. ' "' .. M.GetFullName(o) .. '"', 2)
+end
+
+IMT.__newindex = function(o, k, v)
+  local d = D[o]
+  if k == "Parent" then return setParent(o, v) end
+  if d._ev[k] or M[k] or k == "ClassName" then error("Impossible de modifier " .. tostring(k), 2) end
+  if k == "BrickColor" and PARTS[d.ClassName] then
+    if typeof(v) ~= "BrickColor" then error("BrickColor attend BrickColor.new(...)", 2) end
+    d.BrickColor = v
+    k, v = "Color", v.Color
+  end
+  if k == "Material" and type(v) == "string" then v = Enum.Material[v] end
+  if k == "Name" then v = tostring(v) end
+  if STRICT[d.ClassName] and k ~= "Name" then
+    local cur = d[k]
+    if cur == nil then error(tostring(k) .. " n'est pas une propriété valide de " .. d.ClassName, 2) end
+    if typeof(cur) ~= typeof(v) then
+      error("Valeur invalide pour " .. k .. " : " .. typeof(cur) .. " attendu, reçu " .. typeof(v), 2)
+    end
+  end
+  if d.ClassName == "IntValue" and k == "Value" then v = math.floor(v + 0.5) end
+  if d.ClassName == "Humanoid" and k == "Health" then v = math.max(0, math.min(v, d.MaxHealth)) end
+  d[k] = v
+  if VALUES[d.ClassName] and k == "Value" then d._ev.Changed:Fire(v) else d._ev.Changed:Fire(k) end
+  if d._ps[k] then d._ps[k]:Fire() end
+  if d.ClassName == "Humanoid" and k == "Health" then
+    d._ev.HealthChanged:Fire(v)
+    if v <= 0 and not d._dead then
+      d._dead = true
+      if d._parent then info(D[d._parent].Name .. " est mort") end
+      d._ev.Died:Fire()
+    end
+  end
+end
+IMT.__tostring = function(o) return D[o].Name end
+
+Instance = { new = function(cls, parent)
+  if not CREATABLE[cls] then error("Instance.new : classe inconnue « " .. tostring(cls) .. " »", 2) end
+  local o = newInstance(cls)
+  if parent ~= nil then o.Parent = parent end
+  return o
+end }
+
+game = newInstance("DataModel")
+D[game].Name = "Game"
+for _, n in ipairs({ "Workspace", "Players", "Lighting", "ReplicatedStorage", "ServerScriptService", "ServerStorage",
+  "StarterGui", "RunService", "SoundService", "DataStoreService" }) do
+  setParent(newInstance(n), game)
+end
+workspace = M.FindFirstChild(game, "Workspace")
+Workspace = workspace
+do
+  local b = newInstance("Part")
+  local d = D[b]
+  d.Name, d.Size, d.Position, d.Anchored = "Baseplate", V3.new(48, 1, 48), V3.new(0, -0.5, 0), true
+  d.Color = Color3.fromRGB(99, 103, 110)
+  setParent(b, workspace)
+  script = newInstance("Script")
+  setParent(script, M.FindFirstChild(game, "ServerScriptService"))
+end
+
+local nbJoueurs = 0
+function __ajouterJoueur(name)
+  nbJoueurs = nbJoueurs + 1
+  local Players = game.Players
+  local p = newInstance("Player")
+  local d = D[p]
+  d.Name, d.DisplayName, d.UserId = name, name, 1000 + nbJoueurs
+  setParent(p, Players)
+  info(name .. " a rejoint la partie")
+  D[Players]._ev.PlayerAdded:Fire(p)
+  local ch = newInstance("Model")
+  D[ch].Name = name
+  local x = 4 + nbJoueurs * 5
+  local function bp(nm, s, pos, col)
+    local b = newInstance("Part")
+    local bd = D[b]
+    bd.Name, bd.Size, bd.Position, bd.Color = nm, s, pos, col
+    setParent(b, ch)
+  end
+  bp("LeftFoot", V3.new(1, 2, 1), V3.new(x - 0.5, 1, 8), Color3.fromRGB(52, 142, 64))
+  bp("RightFoot", V3.new(1, 2, 1), V3.new(x + 0.5, 1, 8), Color3.fromRGB(52, 142, 64))
+  bp("HumanoidRootPart", V3.new(2, 2, 1), V3.new(x, 3, 8), Color3.fromRGB(13, 105, 172))
+  bp("Head", V3.new(1.2, 1.2, 1.2), V3.new(x, 4.6, 8), Color3.fromRGB(245, 205, 48))
+  setParent(newInstance("Humanoid"), ch)
+  d.Character = ch
+  setParent(ch, workspace)
+  d._ev.CharacterAdded:Fire(ch)
+  return p
+end
+
+function __pied()
+  local p = M.GetPlayers(game.Players)[1]
+  local ch = p and D[p].Character
+  return ch and M.FindFirstChild(ch, "LeftFoot")
+end
+function __toucher(part, hit)
+  hit = hit or __pied()
+  local d = D[part]
+  if d and d._ev.Touched and not d._destroyed then d._ev.Touched:Fire(hit) end
+  __runAll(clock + 2)
+end
+function __toucherTout()
+  local pied = __pied()
+  if not pied then warn("Aucun joueur dans la partie") return end
+  local ch, n = D[pied]._parent, 0
+  for _, o in ipairs(M.GetDescendants(workspace)) do
+    local d = D[o]
+    if PARTS[d.ClassName] and not d._destroyed and #d._ev.Touched._f > 0 and not M.IsDescendantOf(o, ch) then
+      n = n + 1
+      info(D[ch].Name .. " touche « " .. d.Name .. " »")
+      d._ev.Touched:Fire(pied)
+    end
+  end
+  if n == 0 then info("Aucune pièce n'écoute l'événement Touched") end
+  __runAll(clock + 3)
+end
+function __defModule(name, src)
+  local m = newInstance("ModuleScript")
+  D[m].Name, D[m]._src = name, src
+  setParent(m, M.FindFirstChild(game, "ReplicatedStorage"))
+end
+function __quitter(p)
+  local d = D[p]
+  if not d or d._parent == nil then return end
+  info(d.Name .. " a quitté la partie")
+  D[game.Players]._ev.PlayerRemoving:Fire(p)
+  if d.Character then M.Destroy(d.Character) d.Character = nil end
+  setParent(p, nil)
+  __runAll(clock + 10)
+end
+function verifier(c, msg) if not c then error(msg, 0) end end
+
+function __start(f)
+  resume(coroutine.create(f))
+  schedule(coroutine.create(function() __ajouterJoueur("Joueur1") end), 1)
+  __runAll(30)
+end
+
+function __dump()
+  local out = {}
+  local function walk(o, depth, inWs)
+    local d = D[o]
+    local val, geo = "", ""
+    if VALUES[d.ClassName] then val = tostring(d.Value) end
+    if d.ClassName == "Humanoid" then val = tostring(d.Health) .. " PV" end
+    if PARTS[d.ClassName] and inWs then
+      local p, s, c = d.Position, d.Size, d.Color
+      geo = table.concat({ p.X, p.Y, p.Z, s.X, s.Y, s.Z, c.R, c.G, c.B, d.Transparency, d.Material.Name }, ",")
+    end
+    out[#out + 1] = table.concat({ depth, d.ClassName, (d.Name:gsub("[\t\n]", " ")), val, geo }, "\t")
+    for _, c in ipairs(d._children) do walk(c, depth + 1, inWs or o == workspace) end
+  end
+  for _, s in ipairs(D[game]._children) do
+    if s == workspace or D[s].Name == "Players" or #D[s]._children > 0 then walk(s, 0, s == workspace) end
+  end
+  return table.concat(out, "\n")
+end
+</script>
+<script>
+function splitTop(s){const r=[];let d=0,b=0;for(let i=0;i<s.length;i++){const c=s[i];if('({[<'.includes(c))d++;else if(')}]>'.includes(c))d--;else if(c===','&&d===0){r.push(s.slice(b,i));b=i+1}}r.push(s.slice(b));return r}
+function topColon(s){let d=0;for(let i=0;i<s.length;i++){const c=s[i];if('({[<'.includes(c))d++;else if(')}]>'.includes(c))d--;else if(c===':'&&d===0&&s[i+1]!==':'&&s[i-1]!==':')return i}return -1}
+function skipBal(s,i){let d=0;for(;i<s.length;i++){const c=s[i];if('({[<'.includes(c))d++;else if(')}]>'.includes(c)){d--;if(d===0)return i+1}}return i}
+function skipType(s,r){
+  for(;;){
+    while(s[r]===' '||s[r]==='\t')r++;
+    if(s[r]==='('||s[r]==='{')r=skipBal(s,r);
+    else if(s.startsWith('...',r)){r+=3;const m=s.slice(r).match(/^[A-Za-z_][\w.]*/);if(m)r+=m[0].length}
+    else{const m=s.slice(r).match(/^[A-Za-z_][\w.]*/);if(!m)return r;r+=m[0].length;if(s[r]==='<')r=skipBal(s,r);else if(m[0]==='typeof'&&s[r]==='(')r=skipBal(s,r)}
+    if(s[r]==='?')r++;
+    const n=s.slice(r).match(/^[ \t]*[|&][ \t]*/);if(!n)return r;r+=n[0].length;
+  }
+}
+function stripTypes(src){
+  const lines=src.split('\n');
+  for(let i=0;i<lines.length;i++){
+    if(/^\s*(export\s+)?type\s+[A-Za-z_]\w*(\s*<[^>]*>)?\s*=/.test(lines[i])){
+      let d=0,j=i;
+      for(;j<lines.length;j++){for(const c of lines[j].replace(/--.*$/,'')){if('{(['.includes(c))d++;else if('})]'.includes(c))d--}if(d<=0)break}
+      for(let k=i;k<=Math.min(j,lines.length-1);k++)lines[k]='';
+      i=j;
+    }
+  }
+  src=lines.join('\n');
+  let out='',pos=0,m;const re=/\bfunction\b(\s*[A-Za-z_][\w.:]*)?\s*(<[^>()]*>)?\s*\(/g;
+  while((m=re.exec(src))){
+    const open=m.index+m[0].length-1,k=skipBal(src,open)-1;
+    if(src[k]!==')')break;
+    const clean=splitTop(src.slice(open+1,k)).map(p=>{const c=topColon(p);return c<0?p:p.slice(0,c)}).join(',');
+    out+=src.slice(pos,m.index)+'function'+(m[1]||' ')+'('+clean+')';
+    let r=k+1;const rm=src.slice(r).match(/^[ \t]*:(?!:)[ \t]*/);
+    if(rm)r=skipType(src,r+rm[0].length);
+    pos=r;re.lastIndex=r;
+  }
+  src=out+src.slice(pos);
+  src=src.split('\n').map(l=>l.replace(/^(\s*local\s+)(?!function\b)([^=]*?)(\s*=|$)/,(mm,a,names,eq)=>topColon(names)<0?mm:a+splitTop(names).map(n=>{const c=topColon(n);return c<0?n:n.slice(0,c).trimEnd()}).join(',')+eq)).join('\n');
+  return src.replace(/[ \t]*::[ \t]*(\{[^}\n]*\}|[A-Za-z_][\w.]*(<[^>\n]*>)?)\??/g,'');
+}
+function luau(src){
+  src=stripTypes(src);
+  src=src.replace(/`([^`\n]*)`/g,(m,body)=>{
+    const parts=body.split(/\{([^}]*)\}/),o=[];
+    parts.forEach((p,i)=>{
+      if(i%2){o.push('tostring('+p+')')}
+      else if(p){o.push('"'+p.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"')}
+    });
+    return '('+(o.join(' .. ')||'""')+')';
+  });
+  return src.split('\n').map(l=>l
+    .replace(/^(\s*for\s+[\w\s,]+?\s+in\s+)(.+?)(\s+do\b)/,'$1__iter($2)$3')
+    .replace(/^(\s*)([A-Za-z_][\w.]*(?:\[[^\]]+\])?)\s*(\+|-|\*|\/\/|\/|%|\^|\.\.)=\s*(.+)$/,(m,i,v,op,e)=>{const c=e.match(/^(.*?)(\s*--.*)?$/);return `${i}${v} = ${v} ${op} (${c[1]})${c[2]||''}`})
+  ).join('\n');
+}
+function splitModules(code){
+  const segs=code.split(/^--!module[ \t]+([A-Za-z_]\w*)[ \t]*$/m),mods=[];
+  for(let i=1;i<segs.length;i+=2)mods.push([segs[i],segs[i+1]]);
+  return {main:segs[0],mods};
+}
+function Engine(F,prelude){
+  const {lua,lauxlib,lualib}=F,S=F.to_luastring;
+  let L=null,budget=0;
+  const api={out:[],errs:0,onOut:null};
+  const str=i=>lua.lua_type(L,i)===lua.LUA_TSTRING?lua.lua_tojsstring(L,i):'(erreur sans message)';
+  function push(k,t,s){api.out.push({k,t,s});if(k==='e')api.errs++;if(api.onOut)api.onOut(k,t,s)}
+  function exec(src,name){
+    budget=0;const b=S(src);
+    if(lauxlib.luaL_loadbuffer(L,b,b.length,S(name))!==lua.LUA_OK){const m=str(-1);lua.lua_settop(L,0);return m}
+    if(lua.lua_pcall(L,0,0,0)!==lua.LUA_OK){const m=str(-1);lua.lua_settop(L,0);return m}
+    return null;
+  }
+  api.exec=exec;
+  api.reset=()=>{
+    L=lauxlib.luaL_newstate();lualib.luaL_openlibs(L);
+    api.out=[];api.errs=0;
+    lua.lua_register(L,S('__jsout'),L=>{push(lua.lua_tojsstring(L,1),lua.lua_tonumber(L,2),lua.lua_type(L,3)===lua.LUA_TSTRING?lua.lua_tojsstring(L,3):'');return 0});
+    lua.lua_register(L,S('__budget'),()=>{budget=0;return 0});
+    lua.lua_sethook(L,L2=>{if(++budget>3000){budget=0;lauxlib.luaL_error(L2,S("Script arrêté : trop d'instructions sans pause (boucle infinie sans task.wait ?)"))}},lua.LUA_MASKCOUNT,1000);
+    const e=exec(prelude,'=simulateur');if(e)throw new Error(e);
+  };
+  api.start=code=>{
+    const sp=splitModules(code);
+    for(const [n,src] of sp.mods){
+      lua.lua_settop(L,0);lua.lua_getglobal(L,S('__defModule'));lua.lua_pushstring(L,S(n));lua.lua_pushstring(L,S(luau(src)));
+      if(lua.lua_pcall(L,2,0,0)!==lua.LUA_OK){push('e',0,str(-1));lua.lua_settop(L,0)}
+    }
+    lua.lua_settop(L,0);lua.lua_getglobal(L,S('__start'));
+    const b=S(luau(sp.main));
+    if(lauxlib.luaL_loadbuffer(L,b,b.length,S('=Script'))!==lua.LUA_OK){const m=str(-1);lua.lua_settop(L,0);push('e',0,m);return false}
+    budget=0;
+    if(lua.lua_pcall(L,1,0,0)!==lua.LUA_OK){push('e',0,str(-1));lua.lua_settop(L,0);return false}
+    return true;
+  };
+  api.get=n=>{lua.lua_getglobal(L,S(n));const t=lua.lua_type(L,-1);const v=t===lua.LUA_TSTRING?lua.lua_tojsstring(L,-1):t===lua.LUA_TBOOLEAN?lua.lua_toboolean(L,-1):t===lua.LUA_TNUMBER?lua.lua_tonumber(L,-1):null;lua.lua_pop(L,1);return v};
+  api.dump=()=>{
+    lua.lua_getglobal(L,S('__dump'));
+    if(lua.lua_pcall(L,0,1,0)!==lua.LUA_OK){lua.lua_settop(L,0);return[]}
+    const s=str(-1);lua.lua_settop(L,0);
+    return s.split('\n').filter(Boolean).map(r=>{const [d,c,n,v,g]=r.split('\t');return{d:+d,c,n,v,g:g?g.split(','):null}});
+  };
+  api.ready=()=>!!L;
+  return api;
+}
+
+
+const LESSONS=[
+{id:'premier-script',mod:'Les bases du Lua',t:'Ton premier script',
+h:`<p>Sur Roblox, tout ce qui bouge, compte des points ou réagit au joueur est écrit en <b>Luau</b>, la version de Lua créée par Roblox. Un script est une liste d'instructions que l'ordinateur exécute <b>de haut en bas</b>, une ligne après l'autre.</p>
+<p>La première instruction à connaître est <code>print</code>. Elle écrit un message dans la fenêtre <b>Sortie</b> (Output dans Roblox Studio). C'est ton meilleur outil pour comprendre ce que fait ton code : en cas de doute, affiche la valeur !</p>
+<pre>print("Salut !")   -- affiche : Salut !
+print(2 + 3)       -- affiche : 5</pre>
+<p>Tout ce qui suit <code>--</code> est un <b>commentaire</b> : il est ignoré, il sert à expliquer ton code. Pour écrire sur plusieurs lignes : <code>--[[ ... ]]</code>.</p>
+<p>Le texte doit toujours être entre guillemets. Sans guillemets, Lua croit que c'est le nom d'une variable.</p>`,
+ex:`-- Mon premier script
+print("Salut le monde !")
+print(10 * 4)   -- Lua sait calculer
+-- print("Cette ligne est ignorée")`,
+x:{c:`Affiche deux messages, dans cet ordre : <code>Bonjour Roblox !</code> puis <code>Je crée mon premier jeu</code>.`,
+code:`-- Écris tes deux print ici
+`,out:['Bonjour Roblox','premier jeu'],ind:`Une ligne par message : <code>print("...")</code>. N'oublie pas les guillemets et les parenthèses.`,
+sol:`print("Bonjour Roblox !")
+print("Je crée mon premier jeu")`}},
+
+{id:'variables',mod:'Les bases du Lua',t:'Variables et types',
+h:`<p>Une <b>variable</b> est une boîte avec un nom, dans laquelle on range une valeur. En Luau, on crée toujours une variable avec <code>local</code>.</p>
+<pre>local pseudo = "Builder"   -- string : du texte
+local vie = 100            -- number : un nombre
+local estVivant = true     -- boolean : true ou false
+local arme = nil           -- nil : « rien du tout »</pre>
+<p>On peut changer la valeur à tout moment : <code>vie = vie - 25</code>. Luau propose un raccourci : <code>vie -= 25</code> (existe aussi avec <code>+=</code>, <code>*=</code>, <code>/=</code>).</p>
+<p>Pour coller du texte, on utilise <code>..</code> (la concaténation) : <code>"PV : " .. vie</code>. Luau permet aussi l'interpolation avec des accents graves : <code>\`{pseudo} a {vie} PV\`</code>.</p>
+<p>Un nom de variable contient des lettres sans accent, des chiffres et <code>_</code>, ne commence pas par un chiffre, et les majuscules comptent : <code>Vie</code> et <code>vie</code> sont deux variables différentes. <code>type(x)</code> te donne le type d'une valeur.</p>`,
+ex:`local pseudo = "Builder"
+local vie = 100
+local estVivant = true
+
+vie -= 25
+print(pseudo .. " a " .. vie .. " PV")
+print(\`{pseudo} est vivant : {estVivant}\`)
+print(type(vie), type(pseudo), type(estVivant))`,
+x:{c:`Le joueur a 10 pièces. Ajoute 5 à <code>pieces</code>, puis affiche exactement : <code>Builder a 15 pièces</code> en utilisant les variables.`,
+code:`local pseudo = "Builder"
+local pieces = 10
+
+-- Ajoute 5 pièces ici
+
+-- Affiche le message ici
+`,out:['^Builder a 15 pièces$'],ind:`<code>pieces += 5</code>, puis <code>print(pseudo .. " a " .. pieces .. " pièces")</code>. Attention aux espaces dans les guillemets.`,
+sol:`local pseudo = "Builder"
+local pieces = 10
+
+pieces += 5
+
+print(pseudo .. " a " .. pieces .. " pièces")`}},
+
+{id:'conditions',mod:'Les bases du Lua',t:'Conditions',
+h:`<p>Un jeu prend sans arrêt des décisions : le joueur a-t-il assez de pièces ? Est-il encore en vie ? C'est le rôle de <code>if</code>.</p>
+<pre>if vie &lt;= 0 then
+  print("Game over")
+elseif vie &lt; 50 then
+  print("Attention !")
+else
+  print("Tout va bien")
+end</pre>
+<p>Les comparaisons : <code>==</code> égal, <code>~=</code> différent (pas <code>!=</code> !), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>. On combine avec <code>and</code>, <code>or</code> et <code>not</code>.</p>
+<p>Piège classique : <code>=</code> range une valeur, <code>==</code> compare. Et en Lua, seules <code>false</code> et <code>nil</code> sont « fausses » : <code>0</code> et <code>""</code> comptent comme vrais.</p>`,
+ex:`local pieces = 12
+local aLaCle = false
+
+if pieces >= 10 and not aLaCle then
+  print("Tu peux acheter la clé !")
+elseif aLaCle then
+  print("Tu as déjà la clé")
+else
+  print("Il te manque " .. 10 - pieces .. " pièces")
+end`,
+x:{c:`Avec <code>vie = 30</code>, écris une condition : 0 ou moins affiche <code>Game over</code>, moins de 50 affiche <code>Attention, vie faible !</code>, sinon <code>Tout va bien</code>.`,
+code:`local vie = 30
+
+-- Ta condition ici
+`,out:['vie faible'],ind:`Teste d'abord <code>vie &lt;= 0</code>, puis <code>elseif vie &lt; 50</code>, puis <code>else</code>. Un seul <code>end</code> à la fin.`,
+sol:`local vie = 30
+
+if vie <= 0 then
+  print("Game over")
+elseif vie < 50 then
+  print("Attention, vie faible !")
+else
+  print("Tout va bien")
+end`}},
+
+{id:'boucles',mod:'Les bases du Lua',t:'Boucles',
+h:`<p>Une boucle répète du code. Indispensable pour créer 50 pièces, parcourir tous les joueurs ou faire un compte à rebours.</p>
+<pre>for i = 1, 5 do        -- i vaut 1, 2, 3, 4, 5
+  print(i)
+end
+
+for i = 10, 0, -2 do   -- de 10 à 0, par pas de -2
+  print(i)
+end</pre>
+<p><code>while</code> répète tant qu'une condition est vraie ; <code>repeat ... until</code> teste à la fin. <code>break</code> sort immédiatement de la boucle.</p>
+<pre>local essais = 0
+while essais &lt; 3 do
+  essais += 1
+end</pre>
+<p>Attention aux boucles infinies : une boucle qui ne s'arrête jamais et ne fait jamais de pause bloque tout le jeu. Ici, l'atelier coupe le script automatiquement.</p>`,
+ex:`for i = 1, 3 do
+  print("Tour n°" .. i)
+end
+
+local energie = 3
+while energie > 0 do
+  print("Saut ! Énergie : " .. energie)
+  energie -= 1
+end
+print("Plus d'énergie")`,
+x:{c:`Fais un compte à rebours de 5 à 1 avec une boucle <code>for</code> (un nombre par ligne), puis affiche <code>Partez !</code>.`,
+code:`-- Compte à rebours de 5 à 1, puis "Partez !"
+`,out:['^5$','^4$','^3$','^2$','^1$','Partez'],ind:`Une boucle peut descendre : <code>for i = 5, 1, -1 do</code>. Le <code>print("Partez !")</code> se place après le <code>end</code>.`,
+sol:`for i = 5, 1, -1 do
+  print(i)
+end
+print("Partez !")`}},
+
+{id:'fonctions',mod:'Les bases du Lua',t:'Fonctions',
+h:`<p>Une <b>fonction</b> est un morceau de code avec un nom, que l'on peut réutiliser. Elle reçoit des <b>paramètres</b> et peut <b>renvoyer</b> un résultat avec <code>return</code>.</p>
+<pre>local function soigner(vie, bonus)
+  return vie + bonus
+end
+
+print(soigner(40, 25))   -- 65</pre>
+<p>Dans Roblox, presque tout passe par des fonctions : ce qui se passe quand on touche une pièce, quand un joueur arrive, quand on clique sur un bouton… Bien découper ton code en petites fonctions le rend lisible.</p>
+<p>Déclare tes fonctions <b>avant</b> de les appeler. <code>math.max(a, b)</code>, <code>math.min</code>, <code>math.random(1, 6)</code> et <code>math.floor</code> sont des fonctions toutes prêtes très utiles.</p>`,
+ex:`local function saluer(nom)
+  print("Bienvenue, " .. nom .. " !")
+end
+
+local function aire(largeur, longueur)
+  return largeur * longueur
+end
+
+saluer("Builder")
+print("Aire du terrain : " .. aire(8, 5))
+print("Dé : " .. math.random(1, 6))`,
+x:{c:`Complète <code>degats(vie, attaque)</code> : elle renvoie la vie restante après l'attaque, sans jamais descendre sous 0.`,
+code:`local function degats(vie, attaque)
+  -- calcule la vie restante ici
+end
+
+print(degats(100, 30)) -- doit afficher 70
+print(degats(20, 50))  -- doit afficher 0
+`,out:['^70$','^0$'],ind:`<code>return math.max(vie - attaque, 0)</code> renvoie le plus grand des deux nombres.`,
+sol:`local function degats(vie, attaque)
+  return math.max(vie - attaque, 0)
+end
+
+print(degats(100, 30))
+print(degats(20, 50))`}},
+
+{id:'tables',mod:'Les bases du Lua',t:'Tables',
+h:`<p>La <b>table</b> est la seule structure de données de Lua. Elle sert de liste… ou de dictionnaire.</p>
+<pre>local inventaire = {"Épée", "Bouclier"}
+print(inventaire[1])             -- Épée : on compte à partir de 1 !
+print(#inventaire)               -- 2 éléments
+table.insert(inventaire, "Arc")  -- ajoute à la fin
+table.remove(inventaire, 1)      -- retire le premier</pre>
+<p>Pour parcourir une liste dans l'ordre : <code>for i, objet in ipairs(liste) do</code>.</p>
+<p>Un dictionnaire associe des clés à des valeurs : <code>local joueur = {nom = "Builder", niveau = 4}</code>, puis <code>joueur.niveau</code>. On le parcourt avec <code>pairs</code> (l'ordre n'est pas garanti).</p>
+<p>Dans Roblox, <code>workspace:GetChildren()</code> et <code>Players:GetPlayers()</code> renvoient des tables : tu utiliseras <code>ipairs</code> partout.</p>`,
+ex:`local couleurs = {"Rouge", "Vert", "Bleu"}
+print(couleurs[1])   -- Rouge
+print(#couleurs)     -- 3
+
+local joueur = {nom = "Builder", niveau = 4}
+joueur.niveau += 1
+for cle, valeur in pairs(joueur) do
+  print(cle, valeur)
+end`,
+x:{c:`Ajoute <code>"Potion"</code> à l'inventaire, affiche <code>3 objets</code>, puis chaque objet sous la forme <code>1 : Épée</code>.`,
+code:`local inventaire = {"Épée", "Bouclier"}
+
+-- 1. Ajoute "Potion"
+
+-- 2. Affiche le nombre d'objets (ex : "3 objets")
+
+-- 3. Affiche chaque objet : "1 : Épée"
+`,out:['^3 objets$','^1 : Épée$','^2 : Bouclier$','^3 : Potion$'],ind:`<code>table.insert</code>, puis <code>#inventaire .. " objets"</code>, puis <code>for i, objet in ipairs(inventaire) do</code>.`,
+sol:`local inventaire = {"Épée", "Bouclier"}
+
+table.insert(inventaire, "Potion")
+
+print(#inventaire .. " objets")
+
+for i, objet in ipairs(inventaire) do
+  print(i .. " : " .. objet)
+end`}},
+
+{id:'arbre',mod:'Scripter dans Roblox',t:"L'arbre du jeu",
+h:`<p>Dans Roblox, tout est une <b>Instance</b> rangée dans un arbre : c'est ce que montre la fenêtre <b>Explorateur</b> (à droite, sous la scène). Tout en haut se trouve <code>game</code>, puis les <b>services</b> :</p>
+<ul><li><code>Workspace</code> : le monde 3D, tout ce qui est visible ;</li><li><code>Players</code> : les joueurs connectés ;</li><li><code>ReplicatedStorage</code> : ce que le serveur et les joueurs partagent ;</li><li><code>ServerStorage</code> et <code>ServerScriptService</code> : réservés au serveur.</li></ul>
+<pre>local Players = game:GetService("Players")
+local base = workspace.Baseplate          -- erreur si absent
+local tresor = workspace:FindFirstChild("Tresor")  -- nil si absent</pre>
+<p>Le <b>point</b> accède à une propriété ou à un enfant (<code>base.Name</code>, <code>base.Size</code>). Les <b>deux-points</b> appellent une méthode (<code>workspace:GetChildren()</code>). Chaque instance a un <code>Name</code>, une <code>ClassName</code> et un <code>Parent</code>.</p>
+<p>Dans l'atelier, chaque exécution lance une partie de 30 secondes : le monde contient une Baseplate et <b>Joueur1</b> rejoint la partie à 1 s, comme quand tu cliques sur Jouer dans Studio.</p>`,
+ex:`print(game.Workspace)
+local Players = game:GetService("Players")
+print(Players.ClassName)
+
+local base = workspace:FindFirstChild("Baseplate")
+if base then
+  print(base.Name, base.Size, base.Anchored)
+end
+print(workspace:FindFirstChild("Tresor"))  -- nil : n'existe pas`,
+x:{c:`Affiche chaque enfant de <code>workspace</code> sous la forme <code>Baseplate (Part)</code>, renomme la Baseplate en <code>Sol</code>, puis affiche la taille de <code>workspace.Sol</code>.`,
+code:`-- 1. Parcours les enfants de workspace
+
+-- 2. Renomme la Baseplate en "Sol"
+
+-- 3. Affiche la taille (Size) du Sol
+`,out:['Baseplate \\(Part\\)'],lua:`verifier(workspace:FindFirstChild("Sol"), "Aucun objet « Sol » dans Workspace : as-tu changé le Name de la Baseplate ?")`,
+ind:`<code>for _, enfant in ipairs(workspace:GetChildren()) do</code> puis <code>enfant.Name .. " (" .. enfant.ClassName .. ")"</code>. Pour renommer : <code>workspace.Baseplate.Name = "Sol"</code>.`,
+sol:`for _, enfant in ipairs(workspace:GetChildren()) do
+  print(enfant.Name .. " (" .. enfant.ClassName .. ")")
+end
+
+workspace.Baseplate.Name = "Sol"
+
+print(workspace.Sol.Size)`}},
+
+{id:'creer-pieces',mod:'Scripter dans Roblox',t:'Créer des pièces',
+h:`<p><code>Instance.new("Part")</code> crée une pièce. Elle n'apparaît dans le monde qu'une fois rangée dans <code>workspace</code> grâce à <code>Parent</code>. Règle ces propriétés <b>avant</b> de donner le Parent.</p>
+<pre>local bloc = Instance.new("Part")
+bloc.Size = Vector3.new(4, 1, 4)       -- largeur, hauteur, profondeur
+bloc.Position = Vector3.new(0, 5, 0)   -- X, Y (hauteur), Z
+bloc.Anchored = true                   -- sinon, elle tombe !
+bloc.Color = Color3.fromRGB(255, 0, 0)
+bloc.Material = Enum.Material.Neon
+bloc.Transparency = 0.5                -- 0 opaque, 1 invisible
+bloc.Parent = workspace</pre>
+<p>Les distances se mesurent en <b>studs</b>. <code>Vector3</code> représente une position ou une taille en 3D, et on peut les additionner : <code>bloc.Position + Vector3.new(0, 3, 0)</code> est 3 studs plus haut. Une propriété attend le bon type : <code>bloc.Position = 5</code> provoque une erreur.</p>
+<p><code>bloc:Clone()</code> fait une copie et <code>bloc:Destroy()</code> supprime la pièce. Ta construction s'affiche dans la scène à droite après chaque exécution.</p>`,
+ex:`local bloc = Instance.new("Part")
+bloc.Name = "BlocMagique"
+bloc.Size = Vector3.new(6, 2, 6)
+bloc.Position = Vector3.new(0, 4, 0)
+bloc.Anchored = true
+bloc.Color = Color3.fromRGB(0, 170, 255)
+bloc.Material = Enum.Material.Neon
+bloc.Parent = workspace
+
+-- Une copie, 8 studs plus loin
+local copie = bloc:Clone()
+copie.Position = bloc.Position + Vector3.new(8, 0, -8)
+copie.Parent = workspace`,
+x:{c:`Construis un escalier de 6 marches nommées <code>Marche</code>, de taille 4 × 1 × 4, ancrées. Chaque marche est 1 stud plus haute et 4 studs plus loin sur X que la précédente.`,
+code:`for i = 1, 6 do
+  local marche = Instance.new("Part")
+  marche.Name = "Marche"
+  -- Taille, position, ancrage, couleur...
+
+  marche.Parent = workspace
+end
+`,lua:`local n, ys, libre = 0, {}, 0
+for _, c in ipairs(workspace:GetChildren()) do
+  if c.Name == "Marche" and c:IsA("BasePart") then
+    n = n + 1
+    if not c.Anchored then libre = libre + 1 end
+    ys[c.Position.Y] = true
+  end
+end
+verifier(n >= 6, "Il faut 6 marches nommées « Marche » dans Workspace (trouvées : " .. n .. ")")
+verifier(libre == 0, libre .. " marche(s) non ancrée(s) : elles tomberaient ! Ajoute Anchored = true")
+local h = 0 for _ in pairs(ys) do h = h + 1 end
+verifier(h >= 6, "Les marches doivent être à des hauteurs différentes : utilise i dans la Position")`,
+ind:`Utilise <code>i</code> : <code>marche.Position = Vector3.new(i * 4, i, 0)</code>. Ajoute aussi <code>marche.Size</code> et <code>marche.Anchored = true</code>.`,
+sol:`for i = 1, 6 do
+  local marche = Instance.new("Part")
+  marche.Name = "Marche"
+  marche.Size = Vector3.new(4, 1, 4)
+  marche.Position = Vector3.new(i * 4, i, 0)
+  marche.Anchored = true
+  marche.Color = Color3.fromRGB(40 * i, 120, 255 - 30 * i)
+  marche.Parent = workspace
+end`}},
+
+{id:'touched',mod:'Scripter dans Roblox',t:'Événements : Touched',
+h:`<p>Un <b>événement</b> prévient ton script quand quelque chose se passe. Tu y branches une fonction avec <code>:Connect()</code>. L'événement le plus utilisé est <code>Touched</code>, déclenché quand une pièce en touche une autre.</p>
+<pre>piece.Touched:Connect(function(hit)
+  -- hit = la pièce qui a touché (un pied, un bras…)
+  local humanoid = hit.Parent:FindFirstChild("Humanoid")
+  if humanoid then
+    print(hit.Parent.Name .. " m'a touché")
+  end
+end)</pre>
+<p>Un personnage est un Model qui contient des pièces (tête, pieds…) et un <code>Humanoid</code> qui gère la vie. Donc <code>hit.Parent</code> est le personnage. Utilise toujours <code>FindFirstChild</code> : une autre pièce, sans Humanoid, peut aussi toucher.</p>
+<p><code>Touched</code> se déclenche plusieurs fois par seconde. Pour éviter de compter dix fois le même contact, on utilise un <b>debounce</b> : une variable qui bloque pendant un instant.</p>
+<p>Après l'exécution, clique sur <b>Toucher les pièces</b> pour envoyer Joueur1 sur chaque pièce qui écoute Touched.</p>`,
+ex:`local bouton = Instance.new("Part")
+bouton.Name = "Bouton"
+bouton.Size = Vector3.new(4, 1, 4)
+bouton.Position = Vector3.new(-10, 0.5, 0)
+bouton.Anchored = true
+bouton.Color = Color3.fromRGB(0, 200, 90)
+bouton.Parent = workspace
+
+local enAttente = false   -- debounce
+bouton.Touched:Connect(function(hit)
+  local humanoid = hit.Parent:FindFirstChild("Humanoid")
+  if humanoid and not enAttente then
+    enAttente = true
+    print(hit.Parent.Name .. " a appuyé sur le bouton !")
+    bouton.Color = Color3.fromRGB(200, 0, 0)
+    task.wait(2)
+    bouton.Color = Color3.fromRGB(0, 200, 90)
+    enAttente = false
+  end
+end)
+-- Après l'exécution : clique sur « Toucher les pièces »`,
+x:{c:`La pièce <code>Lave</code> est créée. Fais-la tuer quiconque la touche en mettant la <code>Health</code> de son Humanoid à 0. Ton code ne doit pas planter si c'est une pièce sans Humanoid qui la touche.`,
+code:`local lave = Instance.new("Part")
+lave.Name = "Lave"
+lave.Size = Vector3.new(12, 1, 12)
+lave.Position = Vector3.new(0, 0.5, -12)
+lave.Anchored = true
+lave.Color = Color3.fromRGB(255, 80, 0)
+lave.Material = Enum.Material.Neon
+lave.Parent = workspace
+
+-- Quand quelque chose touche la lave...
+`,lua:`local lave = workspace:FindFirstChild("Lave")
+verifier(lave, "La pièce « Lave » n'est plus dans Workspace")
+__toucher(lave, workspace:FindFirstChild("Baseplate") or workspace:FindFirstChild("Sol"))
+verifier(__errs == 0, "Ton code plante quand une pièce sans Humanoid touche la lave : utilise FindFirstChild")
+local j = game.Players:FindFirstChild("Joueur1")
+local h = j.Character:FindFirstChildOfClass("Humanoid")
+__toucher(lave)
+verifier(h.Health == 0, "Joueur1 a touché la lave mais il a encore " .. h.Health .. " PV")`,
+ind:`<code>lave.Touched:Connect(function(hit) ... end)</code>. Dedans : <code>local humanoid = hit.Parent:FindFirstChild("Humanoid")</code>, puis <code>if humanoid then humanoid.Health = 0 end</code>.`,
+sol:`local lave = Instance.new("Part")
+lave.Name = "Lave"
+lave.Size = Vector3.new(12, 1, 12)
+lave.Position = Vector3.new(0, 0.5, -12)
+lave.Anchored = true
+lave.Color = Color3.fromRGB(255, 80, 0)
+lave.Material = Enum.Material.Neon
+lave.Parent = workspace
+
+lave.Touched:Connect(function(hit)
+  local humanoid = hit.Parent:FindFirstChild("Humanoid")
+  if humanoid then
+    humanoid.Health = 0
+  end
+end)`}},
+
+{id:'leaderstats',mod:'Scripter dans Roblox',t:'Joueurs et classement',
+h:`<p>Le service <code>Players</code> contient un objet <code>Player</code> par joueur connecté. Son événement <code>PlayerAdded</code> se déclenche à chaque arrivée : c'est là qu'on prépare les données du joueur.</p>
+<p>Roblox affiche automatiquement un <b>classement</b> en haut à droite si le joueur contient un dossier nommé exactement <code>leaderstats</code> (tout en minuscules). Chaque valeur dedans devient une colonne.</p>
+<pre>Players.PlayerAdded:Connect(function(player)
+  local leaderstats = Instance.new("Folder")
+  leaderstats.Name = "leaderstats"
+  leaderstats.Parent = player
+
+  local points = Instance.new("IntValue")  -- nombre entier
+  points.Name = "Points"
+  points.Parent = leaderstats
+end)</pre>
+<p>Il existe aussi <code>NumberValue</code>, <code>StringValue</code> et <code>BoolValue</code>. On lit et modifie leur contenu avec <code>.Value</code> : <code>points.Value += 10</code>. Le classement apparaît dans la scène de l'atelier.</p>`,
+ex:`local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+  print("Bienvenue " .. player.Name .. " !")
+
+  local leaderstats = Instance.new("Folder")
+  leaderstats.Name = "leaderstats"   -- nom exact obligatoire
+  leaderstats.Parent = player
+
+  local points = Instance.new("IntValue")
+  points.Name = "Points"
+  points.Value = 0
+  points.Parent = leaderstats
+end)`,
+x:{c:`À l'arrivée de chaque joueur, crée son <code>leaderstats</code> avec deux IntValue : <code>Pieces</code> (valeur 0) et <code>Niveau</code> (valeur 1).`,
+code:`local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+  -- Crée le dossier leaderstats ici
+
+end)
+`,lua:`local p = game.Players:FindFirstChild("Joueur1")
+verifier(p, "Joueur1 n'est pas dans la partie")
+local ls = p:FindFirstChild("leaderstats")
+verifier(ls, "Pas de dossier « leaderstats » dans le joueur (tout en minuscules, Parent = player)")
+local pc = ls:FindFirstChild("Pieces")
+verifier(pc and pc:IsA("IntValue"), "Il manque l'IntValue « Pieces » dans leaderstats")
+verifier(pc.Value == 0, "Pieces doit valoir 0 au départ")
+local nv = ls:FindFirstChild("Niveau")
+verifier(nv and nv:IsA("IntValue"), "Il manque l'IntValue « Niveau » dans leaderstats")
+verifier(nv.Value == 1, "Niveau doit valoir 1 au départ")`,
+ind:`Un <code>Folder</code> nommé <code>leaderstats</code> avec <code>Parent = player</code>, puis deux <code>Instance.new("IntValue")</code> avec <code>Parent = leaderstats</code>.`,
+sol:`local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+  local leaderstats = Instance.new("Folder")
+  leaderstats.Name = "leaderstats"
+  leaderstats.Parent = player
+
+  local pieces = Instance.new("IntValue")
+  pieces.Name = "Pieces"
+  pieces.Value = 0
+  pieces.Parent = leaderstats
+
+  local niveau = Instance.new("IntValue")
+  niveau.Name = "Niveau"
+  niveau.Value = 1
+  niveau.Parent = leaderstats
+end)`}},
+
+{id:'temps',mod:'Scripter dans Roblox',t:'Le temps et les boucles de jeu',
+h:`<p><code>task.wait(n)</code> met le script en pause pendant <code>n</code> secondes, sans bloquer le reste du jeu. C'est la base des minuteurs, des manches et des animations simples.</p>
+<pre>while true do              -- boucle de jeu : tourne pour toujours
+  lampe.Color = Color3.fromRGB(255, 0, 0)
+  task.wait(1)             -- OBLIGATOIRE dans une boucle infinie
+  lampe.Color = Color3.fromRGB(0, 0, 255)
+  task.wait(1)
+end</pre>
+<p>Problème : rien de ce qui est écrit <b>après</b> une boucle infinie ne s'exécutera. Deux solutions :</p>
+<ul><li><code>task.spawn(fonction)</code> lance une fonction en parallèle ;</li><li><code>task.delay(10, fonction)</code> la lance dans 10 secondes, pendant que le script continue.</li></ul>
+<p>Dans l'atelier, le temps est simulé : chaque exécution fait avancer la partie de 30 s en un instant, et la Sortie note l'instant de chaque message. Le bouton <b>+10 s</b> fait avancer la partie.</p>`,
+ex:`print("Début")
+task.wait(2)
+print("2 secondes plus tard")
+
+task.spawn(function()
+  for i = 1, 3 do
+    print("Tâche parallèle", i)
+    task.wait(1)
+  end
+end)
+
+task.delay(5, function()
+  print("Ceci arrive à 5 s")
+end)
+print("Le script principal continue sans attendre")`,
+x:{c:`Fais changer la couleur de <code>Disco</code> toutes les secondes, pour toujours. Et au bout de 10 secondes, affiche <code>Fin de la manche !</code>. Attention à l'ordre de ton code !`,
+code:`local disco = Instance.new("Part")
+disco.Name = "Disco"
+disco.Size = Vector3.new(6, 6, 6)
+disco.Position = Vector3.new(0, 3, 0)
+disco.Anchored = true
+disco.Parent = workspace
+
+-- 1. Après 10 secondes, affiche "Fin de la manche !"
+
+-- 2. Toutes les secondes, change la couleur (pour toujours)
+`,out:['Fin de la manche'],lua:`local d = workspace:FindFirstChild("Disco")
+verifier(d, "La pièce « Disco » n'est plus dans Workspace")
+local c1 = d.Color
+__runAll(__clock() + 3)
+verifier(d.Color ~= c1, "Disco ne change plus de couleur : ta boucle while tourne-t-elle encore ?")`,
+ind:`Place <code>task.delay(10, function() print("Fin de la manche !") end)</code> <b>avant</b> la boucle <code>while true do</code>. Couleur au hasard : <code>Color3.fromRGB(math.random(0, 255), math.random(0, 255), math.random(0, 255))</code>.`,
+sol:`local disco = Instance.new("Part")
+disco.Name = "Disco"
+disco.Size = Vector3.new(6, 6, 6)
+disco.Position = Vector3.new(0, 3, 0)
+disco.Anchored = true
+disco.Parent = workspace
+
+task.delay(10, function()
+  print("Fin de la manche !")
+end)
+
+while true do
+  disco.Color = Color3.fromRGB(math.random(0, 255), math.random(0, 255), math.random(0, 255))
+  task.wait(1)
+end`}},
+
+{id:'mini-jeu',mod:'Scripter dans Roblox',t:'Mini-jeu : ramasser des pièces',
+h:`<p>On assemble tout : un classement, des pièces d'or créées par une boucle, et un événement Touched qui donne un point puis fait disparaître la pièce.</p>
+<p>Pour retrouver le <b>joueur</b> à partir de la pièce qui touche, on utilise <code>Players:GetPlayerFromCharacter(hit.Parent)</code>. Il renvoie le Player, ou <code>nil</code> si ce n'est pas un personnage.</p>
+<pre>local player = Players:GetPlayerFromCharacter(hit.Parent)
+if player then
+  player.leaderstats.Pieces.Value += 1
+end</pre>
+<p><code>piece:Destroy()</code> supprime la pièce et coupe ses événements. Mais dans un vrai jeu, Touched peut se déclencher plusieurs fois avant la destruction : un petit booléen <code>ramassee</code> (debounce) évite de compter double.</p>`,
+ex:`local Players = game:GetService("Players")
+
+local piege = Instance.new("Part")
+piege.Name = "Piege"
+piege.Size = Vector3.new(4, 1, 4)
+piege.Position = Vector3.new(8, 0.5, -8)
+piege.Anchored = true
+piege.Color = Color3.fromRGB(120, 0, 200)
+piege.Parent = workspace
+
+piege.Touched:Connect(function(hit)
+  local player = Players:GetPlayerFromCharacter(hit.Parent)
+  if player then
+    print(player.Name .. " a déclenché le piège")
+    piege:Destroy()
+  end
+end)`,
+x:{c:`Complète <code>creerPiece</code> : quand un joueur touche une pièce, ajoute 1 à ses <code>Pieces</code> puis détruis la pièce. Teste avec <b>Toucher les pièces</b> et regarde le classement.`,
+code:`local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local pieces = Instance.new("IntValue")
+  pieces.Name = "Pieces"
+  pieces.Parent = stats
+end)
+
+local function creerPiece(position)
+  local piece = Instance.new("Part")
+  piece.Name = "Piece"
+  piece.Size = Vector3.new(2, 2, 0.5)
+  piece.Position = position
+  piece.Anchored = true
+  piece.Color = Color3.fromRGB(255, 200, 0)
+  piece.Material = Enum.Material.Neon
+  piece.Parent = workspace
+
+  -- Quand un joueur touche la pièce : +1 pièce, puis détruire la pièce
+end
+
+for i = 1, 5 do
+  creerPiece(Vector3.new(i * 5 - 15, 2, -6))
+end
+`,lua:`local p = game.Players:FindFirstChild("Joueur1")
+local v = p.leaderstats.Pieces
+local coins = {}
+for _, c in ipairs(workspace:GetChildren()) do if c.Name == "Piece" then table.insert(coins, c) end end
+verifier(#coins >= 2, "Il faut au moins 2 pièces nommées « Piece » dans Workspace")
+__toucher(coins[2], workspace:FindFirstChild("Baseplate") or workspace:FindFirstChild("Sol"))
+verifier(__errs == 0, "Ton code plante quand une pièce qui n'est pas un joueur touche une pièce d'or")
+verifier(v.Value == 0, "Seul un joueur doit pouvoir ramasser une pièce")
+__toucher(coins[1])
+verifier(v.Value == 1, "Après avoir touché une pièce, Pieces devrait valoir 1 (vaut " .. v.Value .. ")")
+verifier(coins[1].Parent == nil, "La pièce ramassée doit disparaître : utilise piece:Destroy()")`,
+ind:`Dans <code>creerPiece</code> : <code>piece.Touched:Connect(function(hit) local player = Players:GetPlayerFromCharacter(hit.Parent) ... end)</code>. Si <code>player</code> existe : <code>player.leaderstats.Pieces.Value += 1</code> puis <code>piece:Destroy()</code>.`,
+sol:`local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local pieces = Instance.new("IntValue")
+  pieces.Name = "Pieces"
+  pieces.Parent = stats
+end)
+
+local function creerPiece(position)
+  local piece = Instance.new("Part")
+  piece.Name = "Piece"
+  piece.Size = Vector3.new(2, 2, 0.5)
+  piece.Position = position
+  piece.Anchored = true
+  piece.Color = Color3.fromRGB(255, 200, 0)
+  piece.Material = Enum.Material.Neon
+  piece.Parent = workspace
+
+  local ramassee = false
+  piece.Touched:Connect(function(hit)
+    local player = Players:GetPlayerFromCharacter(hit.Parent)
+    if player and not ramassee then
+      ramassee = true
+      player.leaderstats.Pieces.Value += 1
+      piece:Destroy()
+    end
+  end)
+end
+
+for i = 1, 5 do
+  creerPiece(Vector3.new(i * 5 - 15, 2, -6))
+end`}},
+
+{id:'remote-events',mod:'Scripter dans Roblox',t:'Client, serveur et RemoteEvents',
+h:`<p>Un jeu Roblox tourne à deux endroits. Le <b>serveur</b> exécute les <code>Script</code> (dans ServerScriptService) : il décide des pièces, des dégâts, des achats. Chaque joueur exécute des <code>LocalScript</code> sur son propre appareil (client) : interface, boutons, caméra.</p>
+<p>Ce qu'un client modifie n'est pas envoyé aux autres joueurs : un LocalScript qui change ses propres pièces ne triche que pour lui. Pour demander quelque chose au serveur, on passe par un <b>RemoteEvent</b> rangé dans <code>ReplicatedStorage</code>.</p>
+<pre>-- LocalScript (client)
+remote:FireServer("Épée")
+
+-- Script (serveur) : le joueur est ajouté automatiquement en 1er
+remote.OnServerEvent:Connect(function(player, objet)
+  print(player.Name .. " veut : " .. objet)
+end)</pre>
+<p>Règle d'or : <b>ne fais jamais confiance au client</b>. Le serveur vérifie toujours, par exemple qu'il y a assez de pièces, avant d'accorder un achat. Dans l'atelier, ton code tourne côté serveur et <code>FireServer</code> simule un clic de Joueur1.</p>`,
+ex:`local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local salut = Instance.new("RemoteEvent")
+salut.Name = "Salut"
+salut.Parent = ReplicatedStorage
+
+-- SERVEUR
+salut.OnServerEvent:Connect(function(player, message)
+  print(player.Name .. " dit : " .. tostring(message))
+end)
+
+-- CLIENT (LocalScript), simulé ici
+task.wait(2)
+salut:FireServer("Coucou le serveur !")`,
+x:{c:`Programme la boutique côté serveur : si le joueur a au moins 10 pièces, retire-lui 10 pièces et affiche <code>Joueur1 a acheté une épée !</code> (avec son nom), sinon affiche <code>Pas assez de pièces</code>.`,
+code:`local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local pieces = Instance.new("IntValue")
+  pieces.Name = "Pieces"
+  pieces.Value = 15
+  pieces.Parent = stats
+end)
+
+local acheter = Instance.new("RemoteEvent")
+acheter.Name = "AcheterEpee"
+acheter.Parent = ReplicatedStorage
+
+-- SERVEUR : réagis à acheter.OnServerEvent
+
+
+-- CLIENT simulé : Joueur1 clique deux fois sur « Acheter »
+task.wait(2)
+acheter:FireServer()
+acheter:FireServer()
+`,out:['Joueur1 a acheté une épée','Pas assez de pièces'],lua:`local v = game.Players.Joueur1.leaderstats.Pieces
+verifier(v.Value == 5, "Après un seul achat réussi, il devrait rester 5 pièces (il en reste " .. v.Value .. ")")`,
+ind:`<code>acheter.OnServerEvent:Connect(function(player) ... end)</code>. Dedans : <code>local pieces = player.leaderstats.Pieces</code>, puis <code>if pieces.Value >= 10 then</code>.`,
+sol:`local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local pieces = Instance.new("IntValue")
+  pieces.Name = "Pieces"
+  pieces.Value = 15
+  pieces.Parent = stats
+end)
+
+local acheter = Instance.new("RemoteEvent")
+acheter.Name = "AcheterEpee"
+acheter.Parent = ReplicatedStorage
+
+acheter.OnServerEvent:Connect(function(player)
+  local pieces = player.leaderstats.Pieces
+  if pieces.Value >= 10 then
+    pieces.Value -= 10
+    print(player.Name .. " a acheté une épée !")
+  else
+    print("Pas assez de pièces")
+  end
+end)
+
+task.wait(2)
+acheter:FireServer()
+acheter:FireServer()`}},
+
+{id:'bac-a-sable',mod:'Libre',t:'Bac à sable',
+h:`<p>Ici, pas d'exercice : expérimente librement. Tout ce que tu as appris fonctionne : pièces, couleurs, événements, joueurs, <code>task.wait</code>, RemoteEvents.</p>
+<p>Idées : une tour qui pousse bloc par bloc, un parcours d'obstacles avec de la lave, un bouton qui fait apparaître un pont, un compte à rebours avant le début de la manche.</p>
+<p>Ce qui est simulé : l'arbre des instances, les pièces (taille, position, couleur, matériau, transparence), les valeurs, Humanoid, les événements, le temps et les joueurs. Ce qui ne l'est pas : la physique (rien ne tombe), les rotations, l'interface graphique et les sons. Pour ça, direction Roblox Studio !</p>`,
+ex:`-- Une tour arc-en-ciel qui pousse
+for i = 1, 12 do
+  local bloc = Instance.new("Part")
+  bloc.Size = Vector3.new(4, 1, 4)
+  bloc.Position = Vector3.new(0, i - 0.5, 0)
+  bloc.Anchored = true
+  bloc.Color = Color3.fromHSV(i / 12, 0.8, 1)
+  bloc.Parent = workspace
+  task.wait(0.5)
+end
+print("Tour terminée !")`}
+];
+
+LESSONS.unshift(
+{id:'programmer',mod:'Premiers pas',t:"C'est quoi, programmer ?",
+h:`<p>Un ordinateur est très rapide, mais il ne devine rien : il suit des <b>instructions</b>, exactement comme elles sont écrites, une par une, dans l'ordre. Une liste d'instructions s'appelle un <b>programme</b>. Programmer, c'est écrire ces instructions dans une langue que l'ordinateur comprend : un <b>langage de programmation</b>.</p>
+<p>Dans un jeu Roblox, les décors sont construits à la souris dans Roblox Studio. Mais tout ce qui <b>se passe</b> dans le jeu (une porte qui s'ouvre, des points qui s'ajoutent, de la lave qui fait perdre) est écrit dans des <b>scripts</b>, en langage <b>Luau</b>.</p>
+<p>Dans Roblox Studio, trois fenêtres comptent pour scripter, et l'atelier les reproduit à droite :</p>
+<ul><li><b>Script</b> : là où tu écris ton code ;</li><li><b>Sortie</b> (Output) : là où le jeu affiche ses messages et ses erreurs ;</li><li><b>Explorateur</b> (Explorer) : la liste de tout ce qui existe dans le jeu.</li></ul>
+<p>Tu vas faire des erreurs, et c'est normal : tous les programmeurs en font chaque jour. Une erreur dans un programme s'appelle un <b>bug</b>. Le message rouge de la Sortie t'indique le numéro de la ligne et, dans l'atelier, une explication en français.</p>
+<p>Chaque leçon suit la même méthode : lis l'explication, charge l'exemple dans l'éditeur et clique sur <b>Exécuter</b>, puis fais l'exercice et clique sur <b>Vérifier mon code</b>.</p>`,
+ex:`-- Les lignes qui commencent par -- sont des notes pour les humains.
+-- L'ordinateur les ignore.
+
+print("Bonjour !")
+print("Je suis un programme.")
+print("Je m'exécute de haut en bas.")`,
+x:{c:`Écris un programme de trois lignes qui affiche : ton pseudo, ton jeu Roblox préféré, puis <code>J'apprends le Lua</code>.`,
+code:`-- Modifie les messages entre les guillemets
+print("Mon pseudo")
+`,out:['.','.',"apprends le Lua"],ind:`Il faut trois lignes <code>print("...")</code>. La dernière doit afficher <code>J'apprends le Lua</code>.`,
+sol:`print("Builder2012")
+print("Mon jeu préféré : Natural Disaster Survival")
+print("J'apprends le Lua")`}},
+{id:'rappel-bases',mod:'Rappels express',t:'Rappel express : les bases du Lua',
+h:`<p>Un tour rapide de l'essentiel avant de passer à la suite. Si une notion te paraît floue, ouvre la leçon détaillée dans <b>Autres leçons</b>, en bas du sommaire.</p>
+<pre>-- Variables et types
+local nom = "Builder"       -- string
+local vie = 100             -- number (un seul type de nombre)
+local actif = true          -- boolean
+local arme = nil            -- nil = rien
+vie -= 10                   -- raccourci Luau (+=, -=, *=, /=, ..=)
+print(nom .. " : " .. vie)  -- concaténation
+print(\`{nom} : {vie}\`)      -- interpolation Luau
+
+-- Conditions : seuls false et nil sont « faux »
+if vie &lt;= 0 then
+  print("perdu")
+elseif vie &lt; 50 and actif then
+  print("attention")
+else
+  print("ok")
+end
+-- comparaisons : ==  ~=  &lt;  &gt;  &lt;=  &gt;=     logique : and  or  not
+
+-- Boucles
+for i = 1, 10 do end          -- bornes incluses
+for i = 10, 1, -1 do end      -- avec un pas
+while vie &gt; 0 do vie -= 30 end
+repeat vie += 1 until vie &gt;= 10
+
+-- Fonctions
+local function soigner(v, n)
+  return math.min(v + n, 100)
+end
+
+-- Tables : listes (index à partir de 1) et dictionnaires
+local liste = {"Épée", "Arc"}
+table.insert(liste, "Potion")
+print(#liste, liste[1])
+for i, objet in ipairs(liste) do end
+local joueur = {nom = "Bob", pv = 100}
+for cle, valeur in pairs(joueur) do end</pre>
+<p>Trois pièges classiques : <code>~=</code> (et non <code>!=</code>) pour « différent », les listes commencent à <b>1</b>, et une variable jamais déclarée vaut <code>nil</code> sans erreur, donc une faute de frappe passe inaperçue jusqu'au plantage.</p>`,
+ex:`local inventaire = {"Épée", "Arc", "Potion"}
+local stats = {force = 12, agilite = 8}
+
+for i, objet in ipairs(inventaire) do
+  print(i, objet)
+end
+
+local total = 0
+for nom, valeur in pairs(stats) do
+  total += valeur
+end
+print(\`Total des stats : {total}\`)`,
+x:{c:`Écris la fonction <code>qualifies(scores, seuil)</code> : elle renvoie une liste des noms dont le score est supérieur ou égal au seuil. Le script affiche alors <code>3 joueurs qualifiés</code>.`,
+code:`local scores = {Alice = 72, Bob = 35, Chloe = 90, Dylan = 50}
+
+-- Écris qualifies(scores, seuil) ici
+
+
+local liste = qualifies(scores, 50)
+print(#liste .. " joueurs qualifiés")
+`,out:['^3 joueurs qualifiés$'],ind:`Crée une liste vide, parcours <code>scores</code> avec <code>pairs</code>, ajoute le nom avec <code>table.insert</code> si <code>score >= seuil</code>, puis <code>return</code> la liste.`,
+sol:`local scores = {Alice = 72, Bob = 35, Chloe = 90, Dylan = 50}
+
+local function qualifies(scores, seuil)
+  local resultat = {}
+  for nom, score in pairs(scores) do
+    if score >= seuil then
+      table.insert(resultat, nom)
+    end
+  end
+  return resultat
+end
+
+local liste = qualifies(scores, 50)
+print(#liste .. " joueurs qualifiés")`}});
+
+const _sbx=LESSONS.findIndex(l=>l.id==='bac-a-sable');
+LESSONS.splice(_sbx,0,
+{id:'rappel-roblox',mod:'Rappels express',t:'Rappel express : Roblox et Lua intermédiaire',
+h:`<p>L'essentiel de l'API Roblox et du Lua intermédiaire, en une page. Chaque bloc a sa leçon détaillée dans <b>Autres leçons</b>.</p>
+<pre>-- L'arbre : game &gt; services &gt; instances
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local porte = workspace:FindFirstChild("Porte")   -- nil si absent
+
+-- Créer une pièce (Parent en dernier)
+local p = Instance.new("Part")
+p.Size = Vector3.new(4, 1, 4)
+p.Position = Vector3.new(0, 5, 0)
+p.Anchored = true
+p.Color = Color3.fromRGB(255, 0, 0)
+p.Parent = workspace
+
+-- Événements
+local connexion = p.Touched:Connect(function(hit)
+  local player = Players:GetPlayerFromCharacter(hit.Parent)
+  if player then print(player.Name) end
+end)
+connexion:Disconnect()
+
+-- Classement : dossier "leaderstats" + IntValue dans le Player
+-- Temps : task.wait(1), task.spawn(f), task.delay(5, f)
+-- Client → serveur : remote:FireServer(...)
+--   et côté serveur : remote.OnServerEvent:Connect(function(player, ...) end)</pre>
+<p>Côté Lua intermédiaire : les fonctions sont des valeurs (callbacks, closures qui « se souviennent » de leurs variables), <code>table.sort(t, function(a, b) return a.score &gt; b.score end)</code> trie avec un comparateur, <code>s:upper()</code>, <code>s:split(" ")</code> et <code>string.format</code> manipulent du texte, et un <b>ModuleScript</b> renvoie une table que les autres scripts récupèrent avec <code>require</code>.</p>
+<p>Une closure par joueur est souvent plus simple qu'une variable globale : par exemple une table <code>dejaPris[player] = true</code> retient qui a déjà pris un bonus.</p>`,
+ex:`local Players = game:GetService("Players")
+
+local function creerCompteur()
+  local n = 0
+  return function()
+    n += 1
+    return n
+  end
+end
+local suivant = creerCompteur()
+
+Players.PlayerAdded:Connect(function(player)
+  print(\`{player.Name} est le joueur n°{suivant()}\`)
+end)
+
+task.wait(2)
+__ajouterJoueur("Invite")  -- outil de l'atelier : simule une arrivée`,
+x:{c:`Crée le <code>leaderstats</code> avec une IntValue <code>Points</code>. Quand un joueur touche <code>Bonus</code>, il gagne 5 points, mais <b>une seule fois par joueur</b> : chaque joueur peut le prendre une fois.`,
+code:`local Players = game:GetService("Players")
+
+local bonus = Instance.new("Part")
+bonus.Name = "Bonus"
+bonus.Size = Vector3.new(3, 3, 3)
+bonus.Position = Vector3.new(-8, 1.5, 0)
+bonus.Anchored = true
+bonus.Color = Color3.fromRGB(0, 220, 255)
+bonus.Material = Enum.Material.Neon
+bonus.Parent = workspace
+
+-- 1. leaderstats + Points pour chaque joueur
+
+-- 2. +5 points au contact, une fois par joueur
+`,lua:`local b = workspace:FindFirstChild("Bonus")
+verifier(b, "La pièce « Bonus » n'est plus dans Workspace")
+local p1 = game.Players:FindFirstChild("Joueur1")
+verifier(p1:FindFirstChild("leaderstats") and p1.leaderstats:FindFirstChild("Points"), "Il manque leaderstats.Points dans le joueur")
+__toucher(b, workspace:FindFirstChild("Baseplate"))
+verifier(__errs == 0, "Ton code plante quand une pièce qui n'est pas un joueur touche le bonus")
+__toucher(b) __toucher(b)
+local v = p1.leaderstats.Points.Value
+verifier(v == 5, "Joueur1 doit recevoir 5 points une seule fois (il en a " .. v .. ")")
+local p2 = __ajouterJoueur("Joueur2")
+__runAll(__clock() + 1)
+__toucher(b, p2.Character.LeftFoot)
+verifier(p2.leaderstats.Points.Value == 5, "Joueur2 aussi doit pouvoir prendre le bonus une fois (ne détruis pas la pièce)")`,
+ind:`Garde une table <code>local dejaPris = {}</code>. Dans Touched : <code>local player = Players:GetPlayerFromCharacter(hit.Parent)</code>, puis <code>if player and not dejaPris[player] then</code>.`,
+sol:`local Players = game:GetService("Players")
+
+local bonus = Instance.new("Part")
+bonus.Name = "Bonus"
+bonus.Size = Vector3.new(3, 3, 3)
+bonus.Position = Vector3.new(-8, 1.5, 0)
+bonus.Anchored = true
+bonus.Color = Color3.fromRGB(0, 220, 255)
+bonus.Material = Enum.Material.Neon
+bonus.Parent = workspace
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local points = Instance.new("IntValue")
+  points.Name = "Points"
+  points.Parent = stats
+end)
+
+local dejaPris = {}
+bonus.Touched:Connect(function(hit)
+  local player = Players:GetPlayerFromCharacter(hit.Parent)
+  if player and not dejaPris[player] then
+    dejaPris[player] = true
+    player.leaderstats.Points.Value += 5
+  end
+end)`}},
+
+{id:'tables-avancees',mod:'Lua intermédiaire',t:'Tables avancées',
+h:`<p>Dans un vrai jeu, les données sont rarement de simples listes : un inventaire est une liste de <b>tables</b>, un classement une liste de joueurs avec un score…</p>
+<pre>local armes = {
+  {nom = "Épée", degats = 15},
+  {nom = "Dague", degats = 8},
+}
+print(armes[1].nom)   -- Épée</pre>
+<p><b>Trier</b> : <code>table.sort(liste)</code> trie des nombres ou des textes. Pour trier des tables, donne une fonction qui dit si <code>a</code> doit passer avant <code>b</code> :</p>
+<pre>table.sort(armes, function(a, b)
+  return a.degats &gt; b.degats   -- du plus fort au plus faible
+end)</pre>
+<p><code>table.concat(liste, ", ")</code> colle les éléments d'une liste de textes. <code>table.find(liste, valeur)</code> renvoie la position d'un élément (Luau).</p>
+<p><b>Copie ou même table ?</b> <code>local b = a</code> ne copie pas : <code>a</code> et <code>b</code> désignent la <b>même</b> table. Pour une copie, utilise <code>table.clone(a)</code> (Luau).</p>
+<p><b>Supprimer en parcourant</b> : <code>table.remove</code> décale les éléments suivants. Parcours donc la liste <b>à l'envers</b> : <code>for i = #liste, 1, -1 do</code>.</p>`,
+ex:`local a = {1, 2, 3}
+local b = a          -- même table !
+b[1] = 99
+print(a[1])          -- 99
+
+local noms = {"Zoé", "Adam", "Léo"}
+table.sort(noms)
+print(table.concat(noms, " / "))
+
+local nombres = {5, 12, 7, 20, 3}
+for i = #nombres, 1, -1 do
+  if nombres[i] < 10 then
+    table.remove(nombres, i)
+  end
+end
+print(table.concat(nombres, ", "))`,
+x:{c:`Trie les joueurs du meilleur au moins bon score et affiche <code>1. Chloe (90)</code>, etc. Retire ensuite les joueurs sous 50 et affiche les noms restants séparés par une virgule : <code>Chloe, Alice, Dylan</code>.`,
+code:`local joueurs = {
+  {nom = "Alice", score = 72},
+  {nom = "Bob", score = 35},
+  {nom = "Chloe", score = 90},
+  {nom = "Dylan", score = 50},
+}
+
+-- 1. Trie du meilleur au moins bon
+
+-- 2. Affiche "1. Chloe (90)", "2. Alice (72)"...
+
+-- 3. Retire les joueurs sous 50, puis affiche "Chloe, Alice, Dylan"
+`,out:['^1\\. Chloe \\(90\\)$','^2\\. Alice \\(72\\)$','^3\\. Dylan \\(50\\)$','^4\\. Bob \\(35\\)$','^Chloe, Alice, Dylan$'],
+ind:`<code>table.sort(joueurs, function(a, b) return a.score > b.score end)</code>. Pour retirer : boucle à l'envers. Pour afficher : construis une liste de noms puis <code>table.concat(noms, ", ")</code>.`,
+sol:`local joueurs = {
+  {nom = "Alice", score = 72},
+  {nom = "Bob", score = 35},
+  {nom = "Chloe", score = 90},
+  {nom = "Dylan", score = 50},
+}
+
+table.sort(joueurs, function(a, b)
+  return a.score > b.score
+end)
+
+for i, j in ipairs(joueurs) do
+  print(i .. ". " .. j.nom .. " (" .. j.score .. ")")
+end
+
+for i = #joueurs, 1, -1 do
+  if joueurs[i].score < 50 then
+    table.remove(joueurs, i)
+  end
+end
+
+local noms = {}
+for _, j in ipairs(joueurs) do
+  table.insert(noms, j.nom)
+end
+print(table.concat(noms, ", "))`}},
+
+{id:'fonctions-avancees',mod:'Lua intermédiaire',t:'Fonctions avancées et closures',
+h:`<p>En Lua, une fonction est une <b>valeur</b> comme une autre : on peut la ranger dans une variable, la passer à une autre fonction ou la renvoyer. Tu le fais déjà avec <code>:Connect(function(hit) ... end)</code>.</p>
+<pre>local function appliquer(liste, f)
+  for i, v in ipairs(liste) do
+    liste[i] = f(v)
+  end
+end
+appliquer(prix, function(p) return p * 2 end)</pre>
+<p>Une <b>closure</b> est une fonction qui se souvient des variables qui existaient autour d'elle quand elle a été créée, même après la fin de la fonction qui l'a créée :</p>
+<pre>local function creerMinuteur(nom)
+  local secondes = 0
+  return function()
+    secondes += 1
+    print(nom, secondes)
+  end
+end</pre>
+<p><b>Nombre variable d'arguments</b> : <code>...</code> reçoit tous les arguments. <code>select("#", ...)</code> les compte et <code>{...}</code> les range dans une table. Une fonction peut aussi <b>renvoyer plusieurs valeurs</b> : <code>return min, max</code>, récupérées avec <code>local a, b = f()</code>.</p>`,
+ex:`local function minMax(...)
+  local valeurs = {...}
+  local mn, mx = math.huge, -math.huge
+  for _, v in ipairs(valeurs) do
+    mn = math.min(mn, v)
+    mx = math.max(mx, v)
+  end
+  return mn, mx
+end
+
+local petit, grand = minMax(4, 9, 1, 7)
+print(petit, grand)
+
+local function multiplicateur(n)
+  return function(x) return x * n end
+end
+local triple = multiplicateur(3)
+print(triple(14))`,
+x:{c:`Écris <code>creerCompteur(depart)</code>, qui renvoie une fonction : à chaque appel, elle ajoute 1 et renvoie la nouvelle valeur. Puis <code>somme(...)</code>, qui additionne tous ses arguments (0 s'il n'y en a aucun).`,
+code:`local function creerCompteur(depart)
+  -- renvoie une fonction qui ajoute 1 et renvoie la nouvelle valeur
+end
+
+local function somme(...)
+  -- additionne tous les nombres reçus
+end
+
+local c1 = creerCompteur(10)
+local c2 = creerCompteur(0)
+print(c1(), c1(), c2())   -- 11 12 1
+print(somme(1, 2, 3, 4))  -- 10
+print(somme())            -- 0
+`,out:['^11 12 1$','^10$','^0$'],ind:`Dans <code>creerCompteur</code> : <code>local n = depart</code> puis <code>return function() n += 1 return n end</code>. Dans <code>somme</code> : <code>for _, v in ipairs({...}) do</code>.`,
+sol:`local function creerCompteur(depart)
+  local n = depart
+  return function()
+    n += 1
+    return n
+  end
+end
+
+local function somme(...)
+  local total = 0
+  for _, v in ipairs({...}) do
+    total += v
+  end
+  return total
+end
+
+local c1 = creerCompteur(10)
+local c2 = creerCompteur(0)
+print(c1(), c1(), c2())
+print(somme(1, 2, 3, 4))
+print(somme())`}},
+
+{id:'chaines',mod:'Lua intermédiaire',t:'Chaînes de caractères',
+h:`<p>Le texte est partout dans un jeu : noms, messages, commandes de chat, affichage du score. Les fonctions de chaînes s'appellent avec deux-points :</p>
+<pre>local s = "Bonjour Roblox"
+print(s:upper())          -- BONJOUR ROBLOX
+print(s:lower(), #s)      -- longueur : 14
+print(s:sub(1, 7))        -- Bonjour (du 1er au 7e caractère)
+print(s:find("Roblox", 1, true))  -- 9  14
+print(s:rep(2, " "))
+print(("a,b,c"):split(","))       -- table {"a", "b", "c"} (Luau)</pre>
+<p><code>string.format</code> construit un texte à partir d'un modèle : <code>%d</code> pour un entier, <code>%.1f</code> pour un nombre à 1 décimale, <code>%s</code> pour du texte. Exemple : <code>string.format("%s : %d PV", nom, vie)</code>.</p>
+<p>Les <b>motifs</b> (patterns) permettent de chercher des formes de texte : <code>%d</code> un chiffre, <code>%a</code> une lettre, <code>%s</code> un espace, <code>%S</code> tout sauf un espace, <code>+</code> « un ou plusieurs ». Les parenthèses <b>capturent</b> un morceau :</p>
+<pre>local nom, age = ("Alex 14"):match("^(%a+) (%d+)$")
+local propre = ("a  b   c"):gsub("%s+", " ")
+for mot in ("un deux trois"):gmatch("%a+") do print(mot) end</pre>
+<p><code>tonumber("50")</code> convertit un texte en nombre, et renvoie <code>nil</code> si c'est impossible.</p>`,
+ex:`local vie, max = 73.456, 100
+print(string.format("Vie : %.1f / %d", vie, max))
+
+local message = "  /tp   Joueur1  "
+local propre = message:gsub("^%s+", ""):gsub("%s+$", "")
+print("[" .. propre .. "]")
+
+local mots = propre:split(" ")
+print(#mots, mots[1])
+
+for chiffre in ("a1b22c333"):gmatch("%d+") do
+  print(chiffre)
+end`,
+x:{c:`Écris <code>analyser(message)</code> pour une commande de chat. <code>/donner Joueur1 50</code> affiche <code>Donner 50 pièces à Joueur1</code>. Si la quantité n'est pas un nombre, affiche <code>Quantité invalide</code>. Sinon, affiche <code>Ce n'est pas une commande</code>.`,
+code:`local function analyser(message)
+  -- ton code ici
+end
+
+analyser("/donner Joueur1 50")
+analyser("/donner Bob abc")
+analyser("salut tout le monde")
+`,out:['^Donner 50 pièces à Joueur1$','^Quantité invalide$',"^Ce n.est pas une commande$"],
+ind:`<code>local nom, qte = message:match("^/donner%s+(%S+)%s+(%S+)$")</code>. Si <code>nom</code> vaut nil, ce n'est pas une commande. Puis <code>tonumber(qte)</code>.`,
+sol:`local function analyser(message)
+  local nom, qte = message:match("^/donner%s+(%S+)%s+(%S+)$")
+  if not nom then
+    print("Ce n'est pas une commande")
+    return
+  end
+  local n = tonumber(qte)
+  if not n then
+    print("Quantité invalide")
+    return
+  end
+  print(string.format("Donner %d pièces à %s", n, nom))
+end
+
+analyser("/donner Joueur1 50")
+analyser("/donner Bob abc")
+analyser("salut tout le monde")`}},
+
+{id:'modules',mod:'Lua intermédiaire',t:'ModuleScripts et require',
+h:`<p>Quand un jeu grandit, tout mettre dans un seul script devient ingérable. Un <b>ModuleScript</b> est un script spécial qui <b>renvoie une valeur</b>, presque toujours une table de fonctions et de réglages. Les autres scripts la récupèrent avec <code>require</code>.</p>
+<pre>-- ModuleScript « Config » dans ReplicatedStorage
+local Config = {}
+Config.VIE_MAX = 100
+function Config.estVivant(vie)
+  return vie &gt; 0
+end
+return Config
+
+-- Dans un Script ou un LocalScript
+local Config = require(game.ReplicatedStorage.Config)
+print(Config.VIE_MAX)</pre>
+<p>Un module n'est exécuté qu'<b>une seule fois</b> : les <code>require</code> suivants renvoient la même table. C'est pratique pour partager des réglages ou un état. Un module rangé dans <code>ReplicatedStorage</code> est accessible au serveur et aux clients ; dans <code>ServerScriptService</code>, il reste réservé au serveur.</p>
+<p><b>Dans l'atelier</b>, une ligne <code>--!module Nom</code> commence un nouveau ModuleScript nommé <code>Nom</code>, rangé dans ReplicatedStorage. Tout ce qui est au-dessus de la première ligne <code>--!module</code> est ton Script principal.</p>`,
+ex:`local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Maths = require(ReplicatedStorage.Maths)
+
+print(Maths.doubler(21))
+print(Maths.PI_APPROX)
+print(require(ReplicatedStorage.Maths) == Maths)  -- même table
+
+--!module Maths
+local Maths = {}
+Maths.PI_APPROX = 3.14
+
+function Maths.doubler(n)
+  return n * 2
+end
+
+return Maths`,
+x:{c:`Complète le module <code>Boutique</code> : une table de prix (Epee 50, Bouclier 30), <code>Boutique.prixDe(objet)</code> qui renvoie le prix ou nil, et <code>Boutique.peutAcheter(pieces, objet)</code> qui renvoie true ou false (false pour un objet inconnu).`,
+code:`local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Boutique = require(ReplicatedStorage.Boutique)
+
+print(Boutique.prixDe("Epee"))              -- 50
+print(Boutique.peutAcheter(40, "Bouclier")) -- true
+print(Boutique.peutAcheter(40, "Epee"))     -- false
+print(Boutique.prixDe("Dragon"))            -- nil
+
+--!module Boutique
+local Boutique = {}
+
+-- Ajoute les prix et les fonctions ici
+
+return Boutique
+`,out:['^50$','^true$','^false$','^nil$'],ind:`<code>local PRIX = {Epee = 50, Bouclier = 30}</code>, puis <code>function Boutique.prixDe(objet) return PRIX[objet] end</code>. Pour peutAcheter : <code>local p = PRIX[objet]</code> et <code>return p ~= nil and pieces >= p</code>.`,
+sol:`local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Boutique = require(ReplicatedStorage.Boutique)
+
+print(Boutique.prixDe("Epee"))
+print(Boutique.peutAcheter(40, "Bouclier"))
+print(Boutique.peutAcheter(40, "Epee"))
+print(Boutique.prixDe("Dragon"))
+
+--!module Boutique
+local Boutique = {}
+
+local PRIX = {Epee = 50, Bouclier = 30}
+
+function Boutique.prixDe(objet)
+  return PRIX[objet]
+end
+
+function Boutique.peutAcheter(pieces, objet)
+  local prix = PRIX[objet]
+  return prix ~= nil and pieces >= prix
+end
+
+return Boutique`}},
+
+{id:'metatables',mod:'Lua avancé',t:'Métatables',
+h:`<p>Une <b>métatable</b> est une table attachée à une autre, qui change son comportement : ce qui se passe quand on lit une clé absente, quand on additionne deux tables, quand on l'affiche… Les fonctions qu'elle contient s'appellent des <b>métaméthodes</b>.</p>
+<pre>local defauts = {vie = 100, vitesse = 16}
+local joueur = setmetatable({}, {__index = defauts})
+print(joueur.vie)      -- 100 : clé absente, on cherche dans defauts</pre>
+<p>Les métaméthodes les plus utiles :</p>
+<ul><li><code>__index</code> : clé absente (une table de secours ou une fonction) ;</li><li><code>__newindex</code> : écriture d'une nouvelle clé, pour bloquer ou surveiller ;</li><li><code>__add</code>, <code>__sub</code>, <code>__mul</code>, <code>__eq</code>, <code>__lt</code>, <code>__le</code> : opérateurs ;</li><li><code>__tostring</code> : texte affiché par <code>print</code> et <code>tostring</code> ;</li><li><code>__call</code> : appeler la table comme une fonction ;</li><li><code>__len</code> : résultat de <code>#</code>.</li></ul>
+<p><code>rawget(t, k)</code> et <code>rawset(t, k, v)</code> contournent les métaméthodes. Sur Roblox, les Instances ont leur propre métatable verrouillée : on utilise les métatables pour ses propres tables.</p>`,
+ex:`-- Une table en lecture seule
+local function lectureSeule(t)
+  return setmetatable({}, {
+    __index = t,
+    __newindex = function(_, cle)
+      error("Impossible de modifier " .. tostring(cle), 2)
+    end,
+  })
+end
+
+local CONFIG = lectureSeule({VIE_MAX = 100})
+print(CONFIG.VIE_MAX)
+local ok, err = pcall(function() CONFIG.VIE_MAX = 999 end)
+print(ok, err)
+
+-- Une table qu'on peut appeler
+local de = setmetatable({}, {__call = function(_, faces) return math.random(1, faces) end})
+print("Dé :", de(6))`,
+x:{c:`Ajoute à <code>Vecteur2</code> les métaméthodes <code>__add</code> (additionne x et y), <code>__tostring</code> (affiche <code>(x, y)</code>) et <code>__eq</code> (deux vecteurs sont égaux si x et y le sont).`,
+code:`local Vecteur2 = {}
+Vecteur2.__index = Vecteur2
+
+function Vecteur2.new(x, y)
+  return setmetatable({x = x, y = y}, Vecteur2)
+end
+
+-- 1. __add   2. __tostring   3. __eq
+
+
+local a = Vecteur2.new(1, 2)
+local b = Vecteur2.new(3, 4)
+print(a + b)                    -- (4, 6)
+print(a == Vecteur2.new(1, 2))  -- true
+print(tostring(b))              -- (3, 4)
+`,out:['^\\(4, 6\\)$','^true$','^\\(3, 4\\)$'],ind:`<code>function Vecteur2.__add(a, b) return Vecteur2.new(a.x + b.x, a.y + b.y) end</code>. Même principe pour <code>__eq</code>, et <code>__tostring</code> renvoie <code>"(" .. v.x .. ", " .. v.y .. ")"</code>.`,
+sol:`local Vecteur2 = {}
+Vecteur2.__index = Vecteur2
+
+function Vecteur2.new(x, y)
+  return setmetatable({x = x, y = y}, Vecteur2)
+end
+
+function Vecteur2.__add(a, b)
+  return Vecteur2.new(a.x + b.x, a.y + b.y)
+end
+
+function Vecteur2.__tostring(v)
+  return "(" .. v.x .. ", " .. v.y .. ")"
+end
+
+function Vecteur2.__eq(a, b)
+  return a.x == b.x and a.y == b.y
+end
+
+local a = Vecteur2.new(1, 2)
+local b = Vecteur2.new(3, 4)
+print(a + b)
+print(a == Vecteur2.new(1, 2))
+print(tostring(b))`}},
+
+{id:'poo',mod:'Lua avancé',t:'Programmation orientée objet',
+h:`<p>Lua n'a pas de mot-clé <code>class</code>, mais les métatables permettent d'en fabriquer. Une <b>classe</b> est une table de méthodes ; chaque <b>objet</b> est une table de données dont la métatable renvoie vers la classe grâce à <code>__index</code>.</p>
+<pre>local Ennemi = {}
+Ennemi.__index = Ennemi
+
+function Ennemi.new(nom, vie)          -- constructeur
+  local self = setmetatable({}, Ennemi)
+  self.nom = nom
+  self.vie = vie
+  return self
+end
+
+function Ennemi:subir(degats)          -- méthode : « : » ajoute self
+  self.vie -= degats
+end
+
+local gob = Ennemi.new("Gobelin", 30)
+gob:subir(10)                          -- même chose que Ennemi.subir(gob, 10)</pre>
+<p><b>Héritage</b> : la classe enfant cherche dans la classe parente ce qu'elle n'a pas.</p>
+<pre>local Boss = setmetatable({}, {__index = Ennemi})
+Boss.__index = Boss
+
+function Boss.new(nom, vie, phase)
+  local self = Ennemi.new(nom, vie)    -- « super » constructeur
+  setmetatable(self, Boss)
+  self.phase = phase
+  return self
+end
+
+function Boss:subir(degats)            -- redéfinition
+  Ennemi.subir(self, degats / 2)       -- appel de la version parente
+end</pre>
+<p>Sur Roblox, on range généralement chaque classe dans son propre ModuleScript.</p>`,
+ex:`local Ennemi = {}
+Ennemi.__index = Ennemi
+
+function Ennemi.new(nom, vie)
+  local self = setmetatable({}, Ennemi)
+  self.nom = nom
+  self.vie = vie
+  return self
+end
+
+function Ennemi:subir(degats)
+  self.vie = math.max(self.vie - degats, 0)
+  print(\`{self.nom} : {self.vie} PV\`)
+end
+
+function Ennemi:estVivant()
+  return self.vie > 0
+end
+
+local gob = Ennemi.new("Gobelin", 30)
+gob:subir(12)
+gob:subir(25)
+print(gob:estVivant())`,
+x:{c:`Crée la classe <code>Arc</code>, qui hérite d'<code>Arme</code>. <code>Arc.new(nom, degats, fleches)</code> est son constructeur. <code>Arc:attaquer(cible)</code> retire une flèche et appelle l'attaque d'Arme s'il en reste ; sinon, elle affiche <code>Plus de flèches !</code>.`,
+code:`local Arme = {}
+Arme.__index = Arme
+
+function Arme.new(nom, degats)
+  local self = setmetatable({}, Arme)
+  self.nom = nom
+  self.degats = degats
+  return self
+end
+
+function Arme:attaquer(cible)
+  print(self.nom .. " inflige " .. self.degats .. " à " .. cible)
+end
+
+-- Classe Arc ici
+
+
+local arc = Arc.new("Arc long", 12, 2)
+arc:attaquer("Gobelin")
+arc:attaquer("Orc")
+arc:attaquer("Troll")
+print(arc.fleches)
+`,out:['^Arc long inflige 12 à Gobelin$','^Arc long inflige 12 à Orc$','^Plus de flèches !$','^0$'],
+ind:`<code>local Arc = setmetatable({}, {__index = Arme})</code> et <code>Arc.__index = Arc</code>. Dans <code>Arc:attaquer</code>, appelle la version parente avec <code>Arme.attaquer(self, cible)</code>.`,
+sol:`local Arme = {}
+Arme.__index = Arme
+
+function Arme.new(nom, degats)
+  local self = setmetatable({}, Arme)
+  self.nom = nom
+  self.degats = degats
+  return self
+end
+
+function Arme:attaquer(cible)
+  print(self.nom .. " inflige " .. self.degats .. " à " .. cible)
+end
+
+local Arc = setmetatable({}, {__index = Arme})
+Arc.__index = Arc
+
+function Arc.new(nom, degats, fleches)
+  local self = Arme.new(nom, degats)
+  setmetatable(self, Arc)
+  self.fleches = fleches
+  return self
+end
+
+function Arc:attaquer(cible)
+  if self.fleches > 0 then
+    self.fleches -= 1
+    Arme.attaquer(self, cible)
+  else
+    print("Plus de flèches !")
+  end
+end
+
+local arc = Arc.new("Arc long", 12, 2)
+arc:attaquer("Gobelin")
+arc:attaquer("Orc")
+arc:attaquer("Troll")
+print(arc.fleches)`}},
+
+{id:'erreurs',mod:'Lua avancé',t:'Erreurs, pcall et sauvegardes',
+h:`<p><code>error("message")</code> déclenche une erreur qui arrête le thread en cours. <code>assert(condition, "message")</code> fait de même si la condition est fausse. Pour <b>attraper</b> une erreur au lieu de planter, on appelle la fonction avec <code>pcall</code> (appel protégé) :</p>
+<pre>local ok, resultat = pcall(fonctionRisquee, arg1, arg2)
+if ok then
+  -- resultat = ce que la fonction a renvoyé
+else
+  warn("Erreur : " .. resultat)   -- resultat = le message
+end</pre>
+<p>Tout ce qui passe par Internet peut échouer : c'est le cas des <b>DataStores</b>, qui sauvegardent les données des joueurs entre deux parties. Leurs méthodes <code>GetAsync</code>, <code>SetAsync</code>, <code>UpdateAsync</code> et <code>IncrementAsync</code> doivent toujours être protégées par <code>pcall</code>, et l'on réessaie quelques fois en attendant un peu entre deux essais.</p>
+<pre>local store = game:GetService("DataStoreService"):GetDataStore("Sauvegardes")
+local ok, err = pcall(function()
+  store:SetAsync("joueur_" .. player.UserId, 42)
+end)</pre>
+<p>On sauvegarde quand le joueur part (<code>Players.PlayerRemoving</code>). Dans l'atelier, le DataStore est simulé en mémoire ; le bouton <b>Joueur1 quitte</b> déclenche PlayerRemoving. <code>xpcall(f, debug.traceback)</code> donne en plus la pile d'appels.</p>`,
+ex:`local function diviser(a, b)
+  if b == 0 then
+    error("division par zéro !")
+  end
+  return a / b
+end
+
+print(pcall(diviser, 10, 2))
+print(pcall(diviser, 1, 0))
+
+local ok, err = pcall(function()
+  assert(type("x") == "number", "un nombre était attendu")
+end)
+print(ok, err)`,
+x:{c:`Quand un joueur quitte la partie, sauvegarde ses <code>Pieces</code> sous la clé <code>"joueur_" .. player.UserId</code>, avec <code>pcall</code>, en réessayant jusqu'à 3 fois (<code>task.wait(1)</code> entre deux essais). Le test simule deux pannes de suite.`,
+code:`local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local store = DataStoreService:GetDataStore("Sauvegardes")
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local pieces = Instance.new("IntValue")
+  pieces.Name = "Pieces"
+  pieces.Parent = stats
+
+  local ok, valeur = pcall(function()
+    return store:GetAsync("joueur_" .. player.UserId)
+  end)
+  if ok then
+    pieces.Value = valeur or 0
+  else
+    warn("Chargement impossible : " .. valeur)
+  end
+end)
+
+-- Sauvegarde quand le joueur quitte (3 essais maximum)
+`,lua:`local p = game.Players:FindFirstChild("Joueur1")
+p.leaderstats.Pieces.Value = 42
+__dsPanne = 2
+__quitter(p)
+verifier(__errs == 0, "Une erreur du DataStore n'a pas été attrapée : protège SetAsync avec pcall")
+local v = __dsData.Sauvegardes and __dsData.Sauvegardes["joueur_1001"]
+verifier(v ~= nil, "Rien n'a été sauvegardé : après un échec, réessaies-tu bien (3 essais) ?")
+verifier(v == 42, "La valeur sauvegardée devrait être 42 (trouvé : " .. tostring(v) .. ")")`,
+ind:`<code>Players.PlayerRemoving:Connect(function(player) ... end)</code>. Dedans : <code>for essai = 1, 3 do</code>, un <code>pcall</code> autour de <code>store:SetAsync(cle, player.leaderstats.Pieces.Value)</code>, <code>return</code> si c'est réussi, sinon <code>task.wait(1)</code>.`,
+sol:`local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local store = DataStoreService:GetDataStore("Sauvegardes")
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local pieces = Instance.new("IntValue")
+  pieces.Name = "Pieces"
+  pieces.Parent = stats
+
+  local ok, valeur = pcall(function()
+    return store:GetAsync("joueur_" .. player.UserId)
+  end)
+  if ok then
+    pieces.Value = valeur or 0
+  else
+    warn("Chargement impossible : " .. valeur)
+  end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+  local cle = "joueur_" .. player.UserId
+  local valeur = player.leaderstats.Pieces.Value
+  for essai = 1, 3 do
+    local ok, err = pcall(function()
+      store:SetAsync(cle, valeur)
+    end)
+    if ok then
+      print("Sauvegarde réussie")
+      return
+    end
+    warn("Essai " .. essai .. " raté : " .. err)
+    task.wait(1)
+  end
+  warn("Échec de la sauvegarde")
+end)`}},
+
+{id:'coroutines',mod:'Lua avancé',t:'Coroutines',
+h:`<p>Une <b>coroutine</b> est une fonction qui peut se mettre en pause au milieu de son travail (<code>coroutine.yield</code>), puis reprendre plus tard exactement où elle s'était arrêtée (<code>coroutine.resume</code>).</p>
+<pre>local co = coroutine.create(function()
+  print("étape 1")
+  coroutine.yield()
+  print("étape 2")
+end)
+coroutine.resume(co)   -- étape 1, puis pause
+coroutine.resume(co)   -- étape 2, puis fin
+print(coroutine.status(co))   -- dead</pre>
+<p>Les valeurs passent dans les deux sens : ce qui est donné à <code>yield</code> ressort de <code>resume</code>, et inversement. <code>coroutine.wrap(f)</code> crée une coroutine qu'on reprend en l'appelant simplement comme une fonction : idéal pour un <b>générateur</b> qu'on parcourt avec <code>for ... in</code>.</p>
+<p>Roblox s'appuie sur ce mécanisme : <code>task.wait</code> met le thread en pause et l'ordonnanceur le reprend plus tard ; <code>task.spawn</code> lance une fonction dans une nouvelle coroutine. Dans tes scripts Roblox, préfère la bibliothèque <code>task</code> pour le temps, et garde <code>coroutine</code> pour les générateurs et les machines à états. (Dans l'atelier, n'appelle pas <code>task.wait</code> à l'intérieur de tes propres coroutines.)</p>`,
+ex:`local co = coroutine.create(function(a)
+  print("Démarrage avec", a)
+  local b = coroutine.yield("pause 1")
+  print("Reprise avec", b)
+  return "terminé"
+end)
+
+print(coroutine.status(co))
+print(coroutine.resume(co, "A"))
+print(coroutine.resume(co, "B"))
+print(coroutine.status(co))`,
+x:{c:`Écris <code>vagues(n)</code> : un générateur fait avec <code>coroutine.wrap</code> qui produit, pour chaque vague <code>i</code> de 1 à n, le numéro <code>i</code> et le nombre d'ennemis <code>i * 3</code>.`,
+code:`local function vagues(n)
+  -- renvoie un générateur (coroutine.wrap)
+end
+
+for numero, ennemis in vagues(3) do
+  print("Vague " .. numero .. " : " .. ennemis .. " ennemis")
+end
+print("Toutes les vagues sont passées")
+`,out:['^Vague 1 : 3 ennemis$','^Vague 2 : 6 ennemis$','^Vague 3 : 9 ennemis$','^Toutes les vagues sont passées$'],
+ind:`<code>return coroutine.wrap(function() for i = 1, n do coroutine.yield(i, i * 3) end end)</code>. Quand la coroutine se termine sans rien renvoyer, la boucle <code>for</code> s'arrête.`,
+sol:`local function vagues(n)
+  return coroutine.wrap(function()
+    for i = 1, n do
+      coroutine.yield(i, i * 3)
+    end
+  end)
+end
+
+for numero, ennemis in vagues(3) do
+  print("Vague " .. numero .. " : " .. ennemis .. " ennemis")
+end
+print("Toutes les vagues sont passées")`}},
+
+{id:'types',mod:'Lua avancé',t:'Types Luau et bonnes pratiques',
+h:`<p>Luau ajoute au Lua un système de <b>types optionnels</b>. Les annotations n'empêchent pas le code de tourner, mais Roblox Studio (Script Analysis) souligne les incohérences <b>avant</b> l'exécution. Avec <code>--!strict</code> en première ligne, la vérification devient complète.</p>
+<pre>--!strict
+local vie: number = 100
+local nom: string? = nil                  -- ? : peut être nil
+local id: string | number = 42            -- union
+
+type Arme = {nom: string, degats: number}
+
+local function frapper(a: Arme, cible: Humanoid): boolean
+  cible:TakeDamage(a.degats)
+  return cible.Health &lt;= 0
+end
+
+local function premier&lt;T&gt;(liste: {T}): T?  -- générique
+  return liste[1]
+end
+
+local p = workspace:FindFirstChild("Lave") :: BasePart  -- cast</pre>
+<p>Bonnes pratiques des scripts Roblox :</p>
+<ul><li><code>game:GetService</code> en haut du script, dans des variables locales ;</li><li>un <code>task.wait</code> dans chaque boucle infinie, ou un événement à la place d'une boucle qui vérifie sans arrêt ;</li><li><code>:Disconnect()</code> les connexions devenues inutiles, et <code>:Destroy()</code> ce que tu ne gardes pas ;</li><li>des retours anticipés (<code>if not player then return end</code>) plutôt que des <code>if</code> imbriqués ;</li><li>le serveur vérifie tout ce qui vient du client.</li></ul>
+<p>Dans l'atelier, les annotations sont acceptées mais pas vérifiées.</p>`,
+ex:`--!strict
+type Arme = {
+  nom: string,
+  degats: number,
+  rarete: string?,
+}
+
+local function creerArme(nom: string, degats: number): Arme
+  return {nom = nom, degats = degats}
+end
+
+local function premier<T>(liste: {T}): T?
+  return liste[1]
+end
+
+local epee: Arme = creerArme("Épée", 15)
+local lettre = premier({"a", "b"}) :: string
+print(epee.nom, epee.degats, epee.rarete)
+print(lettre)`,
+x:{c:`Déclare le type <code>Joueur = {nom: string, niveau: number}</code>. Annote ensuite <code>moyenne</code> avec <code>(notes: {number}): number</code> et <code>decrire</code> avec <code>(j: Joueur): string</code>.`,
+code:`--!strict
+
+-- 1. Déclare le type Joueur
+
+-- 2. Annote les paramètres et le retour de ces fonctions
+local function moyenne(notes)
+  if #notes == 0 then return 0 end
+  local total = 0
+  for _, n in notes do
+    total += n
+  end
+  return total / #notes
+end
+
+local function decrire(j)
+  return \`{j.nom} (niveau {j.niveau})\`
+end
+
+print(moyenne({12, 15, 18}))
+print(moyenne({}))
+print(decrire({nom = "Builder", niveau = 7}))
+`,out:['^15$','^0$','^Builder \\(niveau 7\\)$'],
+src:[['type\\s+Joueur\\s*=\\s*\\{','Déclare le type avec type Joueur = { ... }'],['moyenne\\s*\\(\\s*notes\\s*:\\s*\\{\\s*number\\s*\\}\\s*\\)\\s*:\\s*number','Annote moyenne ainsi : moyenne(notes: {number}): number'],['decrire\\s*\\(\\s*j\\s*:\\s*Joueur\\s*\\)\\s*:\\s*string','Annote decrire ainsi : decrire(j: Joueur): string']],
+ind:`Une ligne <code>type Joueur = {nom: string, niveau: number}</code> en haut, puis <code>local function moyenne(notes: {number}): number</code>.`,
+sol:`--!strict
+type Joueur = {nom: string, niveau: number}
+
+local function moyenne(notes: {number}): number
+  if #notes == 0 then return 0 end
+  local total = 0
+  for _, n in notes do
+    total += n
+  end
+  return total / #notes
+end
+
+local function decrire(j: Joueur): string
+  return \`{j.nom} (niveau {j.niveau})\`
+end
+
+print(moyenne({12, 15, 18}))
+print(moyenne({}))
+print(decrire({nom = "Builder", niveau = 7}))`}}
+);
+
+const VOC={
+'programmer':{
+'-':[['Programme',"Une liste d'instructions que l'ordinateur suit à la lettre, dans l'ordre."],['Instruction',"Un ordre simple donné à l'ordinateur, en général une ligne de code."],['Langage de programmation',"Une langue précise que l'ordinateur sait lire : Luau en est une."],['Code',"Le texte d'un programme, écrit par un humain."],['Exécuter',"Faire tourner un programme : l'ordinateur lit et applique les instructions."],['Bug',"Une erreur dans un programme. La chercher et la corriger s'appelle déboguer."]],
+'=':[['Interpréteur',"Programme qui lit et exécute le code ; Luau est d'abord compilé en bytecode, puis exécuté par une machine virtuelle."],['Syntaxe',"Les règles d'écriture d'un langage : une faute de syntaxe empêche le script de démarrer."],['Erreur d\'exécution',"Erreur qui survient pendant que le programme tourne, par exemple en utilisant une valeur qui n'existe pas."],['Script',"Fichier de code attaché au jeu ; Roblox l'exécute quand la partie démarre."]],
+'+':[['Luau',"Dérivé de Lua 5.1 par Roblox : typage graduel, VM optimisée et syntaxe enrichie (+=, interpolation, continue)."],['Sandbox',"Bibliothèques restreintes : pas d'io, os limité ; l'accès au monde passe par l'API Roblox."],['Modèle d\'exécution',"Un thread Lua par script, piloté par un ordonnanceur coopératif et des événements."]]},
+'premier-script':{
+'-':[['Afficher',"Écrire un message dans la fenêtre Sortie avec print."],['Chaîne de caractères',"Du texte, écrit entre guillemets : \"Bonjour\"."],['Commentaire',"Une note pour les humains, après --, que l'ordinateur ignore."],['Fonction',"Un outil qui fait une tâche ; on l'utilise en écrivant son nom suivi de parenthèses, comme print(...)."],['Rappel',"Le code s'exécute de haut en bas, une ligne après l'autre."]],
+'=':[['Appel de fonction',"Exécuter une fonction en lui passant des arguments entre parenthèses."],['Argument',"Valeur donnée à une fonction lors de l'appel : dans print(\"a\"), \"a\" est l'argument."],['Littéral',"Valeur écrite directement dans le code : 42, \"texte\", true."],['Rappel',"Une faute de syntaxe empêche tout le script de démarrer ; une erreur d'exécution l'arrête à la ligne fautive."]],
+'+':[['print',"Variadique : print(a, b) sépare les valeurs par un espace et appelle tostring sur chacune."],['Séparateurs',"Pas de point-virgule obligatoire ; les blocs se ferment par end, pas par des accolades."],['Sortie de diagnostic',"print, warn (orange) et error (rouge, interrompt le thread)."]]},
+'variables':{
+'-':[['Variable',"Une boîte avec un nom, dans laquelle on range une valeur pour la réutiliser."],['Valeur',"Ce qu'on range : un nombre, un texte, vrai ou faux…"],['Affectation',"Ranger une valeur dans une variable avec = (ce n'est pas un « égal » de maths)."],['Type',"La sorte de valeur : number (nombre), string (texte), boolean (vrai/faux), nil (rien)."],['Concaténer',"Coller deux textes bout à bout avec .."],['Rappel',"Une variable doit être créée (local) avant d'être utilisée."]],
+'=':[['Déclaration',"Créer une variable avec local ; sans local, elle devient globale."],['Portée',"Zone du code où une variable existe : une variable locale vit jusqu'au end de son bloc."],['Typage dynamique',"Une variable n'a pas de type fixe : c'est la valeur qui en a un."],['Affectation composée',"x += 1 est un raccourci de x = x + 1."],['Rappel',"Une variable jamais créée vaut nil : une faute de frappe dans un nom ne provoque pas d'erreur immédiate."]],
+'+':[['number',"Un seul type numérique : un flottant double précision (64 bits) ; pas de distinction int/float en Luau."],['nil',"L'équivalent de null / None ; lire une variable non déclarée renvoie nil au lieu de lever une erreur."],['Globales',"Stockées dans la table d'environnement, plus lentes et sources de bugs : déclare toujours avec local."],['Coercition',"Seule la concaténation convertit un nombre en texte ; \"10\" + 1 marche encore mais reste à éviter."]]},
+'conditions':{
+'-':[['Condition',"Une question dont la réponse est vrai ou faux, qui décide quel code s'exécute."],['Booléen',"Une valeur qui vaut true (vrai) ou false (faux)."],['Comparaison',"Comparer deux valeurs : == égal, ~= différent, < plus petit, > plus grand."],['Bloc',"Les lignes entre then et end : elles ne s'exécutent que si la condition est vraie."],['Indentation',"Les espaces en début de ligne : ils montrent ce qui est dans un bloc."]],
+'=':[['Expression booléenne',"Expression qui s'évalue à true ou false, comme vie > 0 and actif."],['Opérateurs logiques',"and (et), or (ou), not (non)."],['Court-circuit',"Avec and/or, la partie droite n'est évaluée que si nécessaire."],['Branchement',"Choisir un chemin d'exécution parmi plusieurs (if / elseif / else)."],['Rappel',"= range une valeur, == compare deux valeurs."]],
+'+':[['Truthiness',"Seuls false et nil sont faux ; 0 et \"\" sont vrais, contrairement à JS ou Python."],['and/or',"Renvoient un opérande : x and a or b sert de ternaire, mais échoue si a est falsy."],['if-expression',"Luau propose local v = if c then a else b, plus sûr que and/or."],['switch',"Il n'existe pas : on chaîne des elseif ou on utilise une table de fonctions."]]},
+'boucles':{
+'-':[['Boucle',"Un bloc de code répété plusieurs fois."],['Itération',"Un passage dans la boucle."],['Compteur',"La variable (souvent i) qui change à chaque tour."],['Boucle infinie',"Une boucle qui ne s'arrête jamais ; sans pause, elle bloque le jeu."],['Rappel',"for sert quand on sait combien de tours faire, while quand on attend une condition."]],
+'=':[['Bornes',"for i = 1, 5 inclut 1 et 5 ; le 3e nombre est le pas."],['Pré/post-condition',"while teste avant chaque tour, repeat … until teste après."],['break',"Quitte immédiatement la boucle en cours."],['Boucles imbriquées',"Une boucle dans une autre, par exemple pour une grille X × Z."]],
+'+':[['Bornes figées',"Les bornes du for numérique sont évaluées une seule fois ; la variable de boucle est locale au bloc."],['continue',"Existe en Luau (non pris en charge par le simulateur de l'atelier)."],['Itération généralisée',"Luau accepte for k, v in t do sans pairs/ipairs, et respecte __iter."]]},
+'fonctions':{
+'-':[['Fonction',"Un morceau de code avec un nom, qu'on peut lancer autant de fois qu'on veut."],['Paramètre',"Une variable qui reçoit une valeur quand on appelle la fonction."],['Appeler',"Lancer la fonction : degats(100, 30)."],['Valeur de retour',"Le résultat que la fonction renvoie avec return."],['Rappel',"Une fonction doit être écrite avant la ligne qui l'appelle."]],
+'=':[['Signature',"Le nom de la fonction et la liste de ses paramètres."],['Fonction pure',"Ne dépend que de ses paramètres et ne modifie rien d'autre ; à l'inverse, on parle d'effet de bord."],['Récursivité',"Une fonction qui s'appelle elle-même ; local function le permet."],['Bibliothèque',"Ensemble de fonctions toutes prêtes : math, string, table, task…"]],
+'+':[['Fonctions de première classe',"Des valeurs comme les autres : stockables, passables en argument, renvoyables."],['Retours multiples',"return a, b ; local x, y = f() ; les valeurs en trop sont ignorées, celles qui manquent valent nil."],['Arité souple',"Les arguments en trop sont ignorés, ceux qui manquent valent nil, sans erreur."],['Méthodes',"obj:m(x) équivaut à obj.m(obj, x) : le self est implicite."]]},
+'tables':{
+'-':[['Liste (tableau)',"Une suite de valeurs rangées dans l'ordre : {\"a\", \"b\"}."],['Index',"La position d'un élément, en commençant à 1."],['Élément',"Une valeur rangée dans la table."],['Dictionnaire',"Une table où l'on range des valeurs sous des noms (clés)."],['Clé / valeur',"Dans {vie = 100}, vie est la clé et 100 la valeur."]],
+'=':[['Structure de données',"Façon d'organiser des données ; en Lua, la table sert à tout."],['Tableau associatif',"Autre nom du dictionnaire : une clé donne accès à une valeur."],['Référence',"Deux variables peuvent désigner la même table : modifier l'une modifie l'autre."],['Parcours',"ipairs suit l'ordre 1, 2, 3… ; pairs visite toutes les clés dans un ordre quelconque."]],
+'+':[['Implémentation',"Hash map avec une partie tableau optimisée ; 1-indexé par convention."],['Opérateur #',"Indéfini s'il y a des trous (nil au milieu) : ne stocke pas nil dans une liste."],['Ordre de pairs',"Non déterministe : trie les clés si l'ordre compte."],['Luau',"table.clone (copie superficielle), table.freeze (lecture seule), table.find, table.clear."]]},
+'arbre':{
+'-':[['Objet',"Un élément du jeu : une pièce, un dossier, un joueur…"],['Propriété',"Une caractéristique d'un objet, comme son nom, sa taille ou sa couleur."],['Méthode',"Une action qu'un objet sait faire, appelée avec deux-points : objet:Destroy()."],['Parent / enfant',"Un objet rangé dans un autre en est l'enfant ; le contenant est le parent."],['Service',"Un grand dossier spécial de Roblox, comme Workspace ou Players."]],
+'=':[['Instance',"Classe de base de tous les objets Roblox (Part, Folder, Player…)."],['Arbre',"Structure hiérarchique où chaque nœud a un parent et des enfants."],['Chemin d\'accès',"Suite de noms pour atteindre un objet : game.Workspace.Baseplate."],['Valeur nil',"FindFirstChild renvoie nil au lieu de planter : teste-le avant de l'utiliser."]],
+'+':[['DataModel',"Arbre d'objets comparable au DOM d'une page web ; game en est la racine."],['. et :',"Le point lit un membre ; les deux-points appellent une méthode en passant self."],['GetService',"Plus sûr que game.Nom : les services peuvent être renommés, et certains sont créés à la demande."],['WaitForChild',"Indispensable côté client, où les objets arrivent par réplication réseau, sans ordre garanti."]]},
+'creer-pieces':{
+'-':[['Créer',"Fabriquer un nouvel objet avec Instance.new(\"Part\")."],['Coordonnées',"X (gauche-droite), Y (hauteur), Z (avant-arrière) situent un point en 3D."],['Stud',"L'unité de distance de Roblox."],['Ancrer',"Anchored = true : la pièce reste fixe au lieu de tomber."],['Rappel',"On règle les propriétés d'abord, puis on donne le Parent."]],
+'=':[['Constructeur',"Fonction qui crée et renvoie un nouvel objet : Instance.new, Vector3.new."],['Vecteur',"Un trio de nombres (X, Y, Z) qui représente une position, une taille ou une direction."],['RGB',"Une couleur décrite par ses quantités de rouge, vert et bleu, de 0 à 255."],['Type valeur',"Vector3 et Color3 ne se modifient pas : on en crée de nouveaux."]],
+'+':[['Datatypes',"Vector3, Color3 et CFrame sont des valeurs immuables avec surcharge d'opérateurs."],['CFrame',"Position plus orientation ; on l'utilise pour la rotation et le placement relatif."],['Parent en dernier',"Évite de déclencher la réplication et les listeners à chaque propriété modifiée."],['Physique',"Une pièce non ancrée est simulée ; le serveur peut en confier le calcul à un client (network ownership)."]]},
+'touched':{
+'-':[['Événement',"Un signal envoyé quand quelque chose se passe : un contact, une arrivée, un clic."],['Connecter',"Brancher une fonction sur un événement pour qu'elle s'exécute à chaque fois."],['Fonction anonyme',"Une fonction sans nom, écrite directement dans :Connect(function() ... end)."],['Debounce',"Une variable qui empêche une action de se répéter trop vite."]],
+'=':[['Programmation événementielle',"Le code réagit à des événements au lieu de tout vérifier en boucle."],['Callback',"Fonction passée à un autre code, qui l'appellera plus tard."],['Connexion',"Objet renvoyé par Connect ; :Disconnect() coupe l'écoute."],['Anti-rebond',"Autre nom du debounce : ignorer les déclenchements répétés pendant un délai."]],
+'+':[['RBXScriptSignal',"Implémentation du pattern observateur ; chaque gestionnaire s'exécute dans son propre thread."],['Fiabilité de Touched',"Dépend de la physique ; pour les zones, préfère GetPartsInPart ou des vérifications de distance."],['Fuites',"Une connexion jamais coupée garde ses upvalues en mémoire ; Destroy() déconnecte tout."],['Once',"signal:Once(f) se déconnecte automatiquement après le premier déclenchement."]]},
+'leaderstats':{
+'-':[['Joueur',"L'objet Player qui représente une personne connectée."],['Classement',"Le tableau des scores affiché en haut à droite."],['IntValue',"Un objet qui contient un nombre entier, dans sa propriété Value."],['Dossier',"Un Folder : un objet qui sert juste à ranger d'autres objets."]],
+'=':[['ValueBase',"Famille des objets valeur : IntValue, NumberValue, StringValue, BoolValue."],['Conteneur',"Objet dont le rôle est de regrouper des enfants."],['État du joueur',"Les données propres à chaque joueur : points, niveau, inventaire."],['Convention',"Une règle partagée : le dossier doit s'appeler exactement leaderstats."]],
+'+':[['Réplication',"Les objets placés dans le Player sont répliqués vers les clients ; le client les voit sans pouvoir les modifier pour les autres."],['Attributs',"player:SetAttribute(\"Niveau\", 3) : alternative légère aux objets Value."],['Source de vérité',"Sur un gros projet, l'état vit dans des tables côté serveur ; leaderstats n'en est qu'un affichage."]]},
+'temps':{
+'-':[['Pause',"task.wait(2) attend 2 secondes avant de continuer."],['Boucle de jeu',"Une boucle while true qui tourne pendant toute la partie."],['En parallèle',"Faire avancer deux tâches en même temps, avec task.spawn."],['Délai',"task.delay(5, f) lance f dans 5 secondes."],['Rappel',"Une boucle infinie doit contenir une pause, sinon tout se bloque."]],
+'=':[['Asynchrone',"Du code qui se termine plus tard, sans bloquer le reste."],['Thread',"Un fil d'exécution ; chaque script et chaque task.spawn en a un."],['Ordonnanceur',"Le système de Roblox qui décide quand reprendre chaque thread."],['Minuteur',"Mesurer ou attendre un temps donné : compte à rebours, manche…"]],
+'+':[['Coopératif',"Un seul thread tourne à la fois et rend la main sur task.wait ou yield ; pas de vrai parallélisme ni de verrous."],['Précision',"task.wait(n) attend au moins n secondes, arrondi à la frame ; il renvoie le temps réellement écoulé."],['Par frame',"RunService.Heartbeat:Connect(function(dt) ... end) avec le temps delta."],['Déprécié',"wait(), spawn() et delay() : utilise la bibliothèque task."]]},
+'mini-jeu':{
+'-':[['Détruire',"Supprimer un objet du jeu avec :Destroy()."],['Logique de jeu',"Les règles du jeu écrites en code : qui gagne des points, quand, combien."],['Condition de garde',"Un if au début qui arrête tout si les conditions ne sont pas réunies."],['Rappel',"Une fonction peut créer des objets et y brancher des événements : on l'appelle autant de fois que nécessaire."]],
+'=':[['Fonction fabrique',"Fonction qui crée et configure un objet prêt à l'emploi : creerPiece(position)."],['État capturé',"Chaque appel de creerPiece a sa propre variable ramassee."],['Cycle de vie',"Création, utilisation puis destruction d'un objet."]],
+'+':[['Closures par instance',"Chaque pièce garde son état dans les upvalues de son gestionnaire."],['Destroy',"Déconnecte les signaux, verrouille Parent et libère les descendants."],['À grande échelle',"CollectionService (tags) gère des centaines d'objets ; Debris:AddItem planifie une destruction."]]},
+'remote-events':{
+'-':[['Serveur',"L'ordinateur de Roblox qui fait tourner la partie pour tout le monde."],['Client',"L'appareil de chaque joueur (PC, téléphone, console)."],['RemoteEvent',"Une boîte aux lettres pour envoyer un message entre client et serveur."],['Vérifier',"Le serveur contrôle chaque demande, car un tricheur peut envoyer n'importe quoi."]],
+'=':[['Architecture client-serveur',"Le serveur fait autorité ; les clients affichent et envoient des demandes."],['Réplication',"Copie automatique de l'état du serveur vers les clients."],['Requête',"Message envoyé pour demander une action : FireServer."],['Validation',"Contrôle côté serveur des données reçues : types, montants, distances, fréquence."]],
+'+':[['Autorité serveur',"FilteringEnabled : les changements du client ne se répliquent pas ; toute logique sensible vit sur le serveur."],['RemoteFunction',"Requête avec réponse (InvokeServer) ; évite InvokeClient, qui peut bloquer le serveur."],['Sérialisation',"Les arguments sont copiés : pas de fonctions, et les métatables sont perdues."],['Limitation',"Rate limiting et sanity checks contre le spam d'appels."]]},
+'rappel-bases':{
+'-':[['Variable',"Une boîte nommée qui contient une valeur ; on la crée avec local."],['Condition',"if … then … end exécute du code seulement si c'est vrai."],['Boucle',"for et while répètent du code."],['Fonction',"Un bloc de code réutilisable, qui peut recevoir des valeurs et en renvoyer une."],['Table',"Une liste ou un dictionnaire de valeurs."]],
+'=':[['Portée',"Une variable locale n'existe que dans son bloc (jusqu'au end)."],['Typage dynamique',"C'est la valeur qui porte le type, pas la variable."],['Référence',"Une table n'est jamais copiée quand on l'affecte ou la passe à une fonction."],['Rappel',"ipairs pour une liste dans l'ordre, pairs pour un dictionnaire."]],
+'+':[['Spécificités Lua',"1-indexé, ~= pour « différent », .. pour concaténer, seuls nil et false sont faux."],['Tables',"La seule structure de données : listes, dictionnaires, objets et modules."],['Fonctions',"De première classe, closures, retours multiples, varargs (...)."]]},
+'rappel-roblox':{
+'-':[['Instance',"Tout objet du jeu : pièce, dossier, joueur…"],['Événement',"Un signal auquel on branche une fonction avec :Connect."],['Client / serveur',"L'appareil du joueur et l'ordinateur qui fait tourner la partie."],['Module',"Un script qui partage des fonctions avec les autres via require."]],
+'=':[['Événementiel',"Réagir à des signaux plutôt que tout vérifier en boucle."],['Réplication',"L'état du serveur est copié vers les clients."],['Closure',"Fonction qui garde l'accès aux variables locales de l'endroit où elle a été créée."],['Clé objet',"Une table peut utiliser un Player comme clé : dejaPris[player] = true."]],
+'+':[['DataModel',"Arbre d'instances répliqué ; les services sont ses enfants directs."],['Signaux',"Pattern observateur ; un thread par gestionnaire."],['Autorité',"Serveur seul juge ; RemoteEvents validés côté serveur."],['require',"Résultat mis en cache par environnement (serveur, chaque client) : un module se comporte comme un singleton."]]},
+'tables-avancees':{
+'-':[['Table imbriquée',"Une table rangée dans une autre, comme une liste d'armes avec chacune un nom et des dégâts."],['Trier',"Ranger des éléments dans un ordre (croissant, décroissant)."],['Comparateur',"Une petite fonction qui dit si a doit passer avant b."],['Copie',"Un double indépendant d'une table ; b = a ne copie pas !"]],
+'=':[['Fonction de comparaison',"Doit renvoyer true si a doit passer avant b, et rester cohérente."],['Référence vs copie',"Affecter une table partage la même table ; table.clone en crée une nouvelle."],['Suppression sûre',"Parcourir à l'envers pour que table.remove ne décale pas les éléments restant à visiter."]],
+'+':[['table.sort',"Non stable ; un comparateur incohérent provoque « invalid order function »."],['Copie superficielle',"table.clone ne copie que le premier niveau ; les sous-tables restent partagées."],['Complexité',"table.insert(t, 1, x) et table.remove(t, 1) sont en O(n) ; table.move pour copier des plages."]]},
+'fonctions-avancees':{
+'-':[['Fonction comme valeur',"Une fonction peut être rangée dans une variable ou donnée à une autre fonction."],['Callback',"Une fonction qu'on donne à un autre code pour qu'il l'appelle plus tard."],['Closure',"Une fonction qui se souvient des variables de l'endroit où elle a été créée."],['...',"Trois points qui reçoivent un nombre quelconque d'arguments."]],
+'=':[['Fonction d\'ordre supérieur',"Fonction qui reçoit ou renvoie une autre fonction."],['Upvalue',"Variable extérieure capturée par une closure."],['Fonction variadique',"Fonction qui accepte un nombre variable d'arguments."],['Retours multiples',"return a, b renvoie deux valeurs à la fois."]],
+'+':[['Upvalues partagées',"Deux closures créées dans le même appel partagent les mêmes variables, par référence."],['Boucles',"Chaque itération crée une nouvelle variable de boucle : pas le piège du var de JS."],['Varargs',"select(\"#\", ...) compte aussi les nil, contrairement à #{...} ; table.pack donne n."],['Coût',"Créer une closure alloue de la mémoire : évite d'en fabriquer dans une boucle très fréquente."]]},
+'chaines':{
+'-':[['Chaîne',"Un texte (string)."],['Caractère',"Une lettre, un chiffre, un espace ou un symbole."],['Rechercher / remplacer',"Trouver un morceau de texte (find) ou le remplacer (gsub)."],['Découper',"Séparer un texte en morceaux, par exemple en mots (split)."]],
+'=':[['Immuabilité',"Une chaîne ne se modifie pas : chaque opération en crée une nouvelle."],['Méthodes',"s:upper() équivaut à string.upper(s)."],['Format',"string.format remplace %d, %s, %.2f par des valeurs."],['Motif',"Modèle de recherche : %d chiffre, %a lettre, %s espace, + un ou plusieurs."]],
+'+':[['Motifs Lua',"Ce ne sont pas des regex : pas d'alternance |, - est le quantificateur paresseux, %b() équilibre, %f frontière."],['Indices',"1-based et inclusifs ; les indices négatifs partent de la fin."],['UTF-8',"# compte des octets, pas des caractères : utilise utf8.len et utf8.codes."],['find',"Le 4e argument true désactive les motifs (recherche littérale)."]]},
+'modules':{
+'-':[['Module',"Un script qui contient des outils partagés avec les autres scripts."],['Réutiliser',"Écrire une fois, utiliser partout, au lieu de copier-coller."],['require',"La fonction qui charge un module et donne accès à ce qu'il renvoie."],['Organiser',"Ranger son code en plusieurs fichiers, chacun avec un rôle clair."]],
+'=':[['Modularité',"Découper un programme en parties indépendantes."],['Interface publique',"Ce que le module expose dans la table renvoyée ; le reste reste local et privé."],['Dépendance',"Un module qui en utilise un autre en dépend."],['Mise en cache',"Un module n'est exécuté qu'une fois ; les require suivants renvoient la même valeur."]],
+'+':[['Singleton',"Un cache par environnement : le serveur et chaque client ont leur propre instance du module."],['Cycles',"Deux modules qui se requièrent mutuellement provoquent une erreur : injecte la dépendance ou crée un troisième module."],['Architecture',"Pattern services (serveur) / contrôleurs (client), comme dans les frameworks de type Knit."],['Contrat',"Un module doit renvoyer exactement une valeur."]]},
+'metatables':{
+'-':[['Métatable',"Une table cachée qui change le comportement d'une autre table."],['Métaméthode',"Une fonction spéciale de la métatable, comme __add ou __tostring."],['Valeur par défaut',"Avec __index, une table peut donner une valeur quand une clé manque."]],
+'=':[['Surcharge d\'opérateurs',"Faire fonctionner +, == ou < avec ses propres tables."],['Repli',"__index indique où chercher une clé absente."],['Lecture seule',"__newindex permet de refuser toute nouvelle clé."],['Accès brut',"rawget / rawset ignorent les métaméthodes."]],
+'+':[['Chaîne de prototypes',"__index peut pointer vers une table qui a elle-même une métatable, comme le prototype en JS."],['Métaméthodes',"__call, __len, __concat, __lt/__le, __unm, __mode (tables faibles), __metatable (verrou)."],['Coût',"__index fonction est plus lent qu'une table ; garde les chemins chauds simples."],['Roblox',"setmetatable est impossible sur les Instances ; on enveloppe plutôt l'Instance dans un objet."]]},
+'poo':{
+'-':[['Classe',"Un modèle pour fabriquer des objets du même genre."],['Objet',"Un exemplaire fabriqué à partir d'une classe, avec ses propres valeurs."],['Méthode',"Une fonction qui appartient à une classe, appelée avec :."],['self',"Dans une méthode, désigne l'objet sur lequel on l'a appelée."],['Héritage',"Une classe enfant reprend tout ce que sait faire sa classe parente."]],
+'=':[['Constructeur',"La fonction new qui crée et initialise un objet."],['Encapsulation',"Regrouper données et comportements dans un même objet."],['Redéfinition',"Une classe enfant remplace une méthode de son parent."],['Polymorphisme',"Appeler attaquer() sur une Arme ou un Arc fait la bonne chose dans chaque cas."]],
+'+':[['Prototypes',"Héritage prototypal via __index ; pas de classes natives."],['super',"Appel explicite : Parent.methode(self, ...)."],['Composition',"Souvent préférable à de longues chaînes d'héritage."],['Privé',"Pas de membres privés : convention _champ, ou closures."],['Types',"export type Classe = typeof(setmetatable({} :: {...}, Classe)) pour typer ses objets."]]},
+'erreurs':{
+'-':[['Erreur',"Un problème qui arrête le script, avec un message rouge."],['pcall',"Lancer une fonction en mode protégé : si elle plante, on récupère l'erreur au lieu d'arrêter le script."],['Réessayer',"Recommencer une action qui a échoué, après une petite pause."],['Sauvegarde',"Garder les données d'un joueur entre deux parties."]],
+'=':[['Exception',"Erreur levée par error() et propagée jusqu'à un pcall."],['Appel protégé',"pcall renvoie ok (true ou false) puis le résultat ou le message d'erreur."],['Assertion',"assert(cond, msg) : vérification qui lève une erreur si la condition est fausse."],['Persistance',"Stocker des données durablement : le DataStore sur Roblox."]],
+'+':[['Niveau d\'erreur',"error(msg, 2) attribue l'erreur à l'appelant ; xpcall(f, debug.traceback) donne la pile."],['Concurrence',"UpdateAsync est atomique ; SetAsync écrase : préfère UpdateAsync."],['Robustesse',"Session locking, BindToClose, backoff exponentiel et respect des quotas de requêtes."],['Yield',"pcall autorise le yield dans la fonction protégée (Lua 5.3 et Luau)."]]},
+'coroutines':{
+'-':[['Coroutine',"Une fonction qui peut faire une pause au milieu, puis reprendre plus tard."],['Reprendre',"Relancer une coroutine en pause avec resume."],['Générateur',"Une fonction qui fournit des valeurs une par une, à la demande."]],
+'=':[['yield',"Mettre en pause en renvoyant éventuellement des valeurs."],['État',"suspended (en pause), running (en cours), dead (terminée)."],['Concurrence coopérative',"Chaque coroutine rend la main volontairement."],['wrap',"Crée une coroutine utilisable comme une simple fonction."]],
+'+':[['Coroutines asymétriques',"Stackful : un yield peut venir d'une fonction appelée en profondeur."],['task',"La bibliothèque task repose sur les coroutines et l'ordonnanceur du moteur."],['Erreurs',"resume renvoie false et le message ; wrap propage l'erreur à l'appelant."],['Nettoyage',"coroutine.close libère une coroutine suspendue ; task.cancel annule un thread planifié."]]},
+'types':{
+'-':[['Type',"La sorte d'une valeur : number, string, boolean…"],['Annotation',"Une indication écrite dans le code, comme vie: number, pour dire quel type on attend."],['Vérification',"Studio prévient d'une erreur de type avant même de lancer le jeu."]],
+'=':[['Typage statique vs dynamique',"Vérifier les types avant l'exécution, ou seulement pendant."],['Alias de type',"type Arme = {...} donne un nom à une forme de table."],['Type optionnel',"string? signifie : une chaîne ou nil."],['Mode strict',"--!strict active toutes les vérifications."]],
+'+':[['Typage graduel',"Modes nocheck, nonstrict et strict ; inférence locale."],['Types avancés',"Unions, intersections, génériques <T>, types fonction, typeof(expr)."],['Cast',"expr :: Type force le type vu par l'analyseur, sans conversion à l'exécution."],['Unions taguées',"{kind: \"a\", ...} | {kind: \"b\", ...} : affinage selon la valeur de kind."]]}
+};
+
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L_=id=>LESSONS.find(l=>l.id===id);
+const ids=m=>LESSONS.filter(l=>l.mod===m).map(l=>l.id);
+const BASES=ids('Les bases du Lua'),ROBLOX=ids('Scripter dans Roblox'),INTER=ids('Lua intermédiaire'),AVANCE=ids('Lua avancé');
+const LEVELS=[
+ {id:'deb-',g:'deb',s:'−',v:'-',t:'Débutant −',d:"Je n'ai jamais programmé de ma vie."},
+ {id:'deb=',g:'deb',s:'=',v:'=',t:'Débutant =',d:"Je connais quelques notions de programmation ou j'ai déjà un peu codé, mais je ne connais rien au Lua."},
+ {id:'deb+',g:'deb',s:'+',v:'+',t:'Débutant +',d:"Je connais déjà un langage de programmation ou plus, mais je ne connais rien au Lua."},
+ {id:'int-',g:'int',s:'−',v:'-',t:'Intermédiaire −',d:"Je connais un peu le Lua, mais peu la programmation en général."},
+ {id:'int=',g:'int',s:'=',v:'=',t:'Intermédiaire =',d:"Je connais un peu le Lua et quelques bases de programmation."},
+ {id:'int+',g:'int',s:'+',v:'+',t:'Intermédiaire +',d:"Je connais un peu le Lua et au moins un autre langage de programmation."},
+ {id:'avance',g:'adv',s:'A',v:'=',t:'Avancé',d:"Je connais déjà bien le Lua."},
+ {id:'expert',g:'adv',s:'E',v:'+',t:'Expert',d:"Je connais bien le Lua et au moins un autre langage de programmation."}];
+const GROUPS={deb:['Débutant',"Toutes les bases du Lua, pas à pas, puis le scripting Roblox."],int:['Intermédiaire',"Un rappel rapide des bases, puis le Lua pour Roblox et le Lua intermédiaire."],adv:['Avancé et expert',"Un rappel rapide du reste, puis les concepts avancés du Lua."]};
+const VTITLE={'-':'Vocabulaire et rappels','=':'Vocabulaire du programmeur','+':'Pour les développeurs'};
+const VDESC={'-':'Vocabulaire de base de la programmation, avec des rappels à chaque leçon.','=':'Vocabulaire de programmation plus poussé, et quelques rappels.','+':'Vocabulaire avancé et comparaisons avec les autres langages.'};
+function pathOf(lv){
+  if(!lv)return[];
+  if(lv.g==='deb')return(lv.v==='-'?['programmer']:[]).concat(BASES,ROBLOX);
+  if(lv.g==='int')return['rappel-bases'].concat(ROBLOX,INTER);
+  return['rappel-bases','rappel-roblox'].concat(AVANCE);
+}
+const KEY='atelierLuau.v1';
+let st={done:{},drafts:{},level:null,last:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st={done:s.done||{},drafts:s.drafts||{},level:s.level||null,last:s.last||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const level=()=>LEVELS.find(l=>l.id===st.level)||null;
+let cur=null,E=null,ran=false;
+const ed=$('#code'),gut=$('#gut'),out=$('#out'),app=$('.app');
+
+try{E=Engine(window.fengari,$('#prelude').textContent)}catch(e){E=null}
+
+const HINTS=[
+ [/attempt to index a nil value(?: \((\w+) '([^']+)'\))?/,m=>`« ${m[2]||'cette valeur'} » vaut nil : l'objet n'existe pas (encore), ou son nom est mal écrit.`],
+ [/attempt to call a nil value(?: \((\w+) '([^']+)'\))?/,m=>`« ${m[2]||'cette fonction'} » n'existe pas : vérifie l'orthographe et les majuscules.`],
+ [/attempt to call a table value/,()=>`Tu appelles une table comme une fonction : il lui faudrait une métaméthode __call.`],
+ [/attempt to perform arithmetic on a (\w+) value/,m=>`Calcul impossible avec une valeur de type ${m[1]}${m[1]==='table'?' (il manque peut-être une métaméthode comme __add)':''}.`],
+ [/attempt to concatenate a (\w+) value/,m=>`Impossible de coller (..) une valeur ${m[1]} : la variable existe-t-elle ?`],
+ [/attempt to compare/,()=>`Comparaison impossible entre ces deux types (un nombre et un texte, par exemple).`],
+ [/'end' expected/,()=>`Il manque un « end » pour fermer un if, une boucle ou une fonction.`],
+ [/'then' expected/,()=>`Après la condition d'un if, il faut écrire « then ».`],
+ [/'do' expected/,()=>`Après un for ou un while, il faut écrire « do ».`],
+ [/'\)' expected/,()=>`Il manque une parenthèse fermante.`],
+ [/unfinished string/,()=>`Un texte n'est pas fermé : il manque un guillemet.`],
+ [/'=' expected/,()=>`Lua attendait un « = » : cette ligne n'est pas une instruction valide.`],
+ [/impossible de parcourir/,()=>`La boucle for … in attend une table ou une fonction (un générateur).`],
+ [/unexpected symbol|syntax error/,()=>`Erreur de syntaxe : un caractère est en trop ou manquant (guillemet, parenthèse, virgule…).`]];
+const fmtT=t=>t==null?'':(Math.round(t*10)/10).toFixed(1)+'s';
+let nLines=0;
+function line(k,t,s){
+  if(nLines===0)out.innerHTML='';
+  if(++nLines>600){if(nLines===601)line2('w','','Sortie limitée à 600 lignes.');return}
+  line2(k,fmtT(t),s);
+  if(k==='e'){for(const [re,f] of HINTS){const m=s.match(re);if(m){line2('h','','→ '+f(m));break}}}
+}
+function line2(k,t,s){const d=document.createElement('div');d.className=k==='p'?'':k;const i=document.createElement('i');i.textContent=t;const sp=document.createElement('span');sp.textContent=s;d.append(i,sp);out.append(d);out.scrollTop=out.scrollHeight}
+function clearOut(msg){nLines=0;out.innerHTML=`<div class="empty">${msg||'Clique sur Exécuter pour lancer ton script.'}</div>`}
+if(E)E.onOut=line;
+
+function syncGut(){const n=ed.value.split('\n').length;let s='';for(let i=1;i<=n;i++)s+=i+'\n';gut.textContent=s;gut.scrollTop=ed.scrollTop}
+ed.addEventListener('scroll',()=>{gut.scrollTop=ed.scrollTop});
+ed.addEventListener('input',()=>{syncGut();if(cur){st.drafts[cur.id]=ed.value;save()}});
+ed.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run(!!(cur&&cur.x));return}
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();document.execCommand('insertText',false,'  ')||ins('  ')}
+  if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.isComposing){const b=ed.value.slice(0,ed.selectionStart);const ln=b.slice(b.lastIndexOf('\n')+1);let ind=ln.match(/^\s*/)[0];if(/^\s*(if|for|while|local function|function|elseif|else|repeat)\b.*$|(\bthen|\bdo|function\s*\([^)]*\))\s*$/.test(ln)&&!/\bend\s*\)?\s*$/.test(ln))ind+='  ';e.preventDefault();document.execCommand('insertText',false,'\n'+ind)||ins('\n'+ind)}
+});
+function ins(t){const a=ed.selectionStart,b=ed.selectionEnd;ed.value=ed.value.slice(0,a)+t+ed.value.slice(b);ed.selectionStart=ed.selectionEnd=a+t.length;ed.dispatchEvent(new Event('input'))}
+function setCode(c){ed.value=c;syncGut();if(cur){st.drafts[cur.id]=c;save()}}
+
+function renderTop(){
+  const lv=level(),path=pathOf(lv).map(L_).filter(l=>l&&l.x);
+  const n=path.filter(l=>st.done[l.id]).length;
+  $('#lvl').textContent=lv?`Niveau : ${lv.t} · changer`:'Choisir mon niveau';
+  $('#prog').textContent=lv?`${n} / ${path.length} leçons`:'';
+  $('#studs').innerHTML=path.map(l=>`<li class="${st.done[l.id]?'on':''}" title="${esc(l.t)}"></li>`).join('');
+  const p=pathOf(lv);
+  let mod='',h='';
+  p.forEach((id,i)=>{const l=L_(id);if(l.mod!==mod)h+=`<h3>${esc(mod=l.mod)}</h3>`;h+=item(l,i+1,'')});
+  const rest=LESSONS.filter(l=>!p.includes(l.id)&&l.x);
+  if(lv&&rest.length)h+=`<details${rest.includes(cur)?' open':''}><summary>Autres leçons (facultatives)</summary>${rest.map(l=>item(l,'•','opt')).join('')}</details>`;
+  h+=`<h3>Outils</h3>`+item(L_('bac-a-sable'),'∞','')+`<button data-id="lexique" ${cur==='lexique'?'aria-current="page"':''}><span class="n">Az</span>Lexique</button><button data-id="niveau" ${cur==='niveau'?'aria-current="page"':''}><span class="n">⚙</span>Changer de niveau</button>`;
+  $('#toc').innerHTML=h;
+}
+const item=(l,n,cls)=>`<button data-id="${l.id}" class="${st.done[l.id]?'done ':''}${cls}" ${l===cur?'aria-current="page"':''}><span class="n">${n}</span>${esc(l.t)}</button>`;
+
+function resetBench(){clearOut();ran=false;simOn(false);$('#tree').innerHTML='<em>L\'explorateur s\'affiche après l\'exécution.</em>';$('#lb').style.display='none';parts=[];draw();$('#clock').textContent=''}
+function setHash(h){if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
+
+function showLevels(){
+  cur='niveau';app.classList.add('solo');
+  const lv=level();
+  $('#lesson').innerHTML=`<p class="mod">Ton parcours</p><h2>Quel est ton niveau ?</h2>
+  <p>Choisis la description qui te ressemble le plus. Ton niveau décide des leçons de ton parcours et du vocabulaire qui les accompagne. Tu peux en changer à tout moment, et tes exercices réussis sont conservés.</p>
+  <div class="groups">${Object.entries(GROUPS).map(([g,[t,d]])=>`<section class="group"><h3>${t}</h3><p>${d}</p><div class="cards">${LEVELS.filter(l=>l.g===g).map(l=>{const p=pathOf(l);return`<button class="card" data-level="${l.id}" aria-pressed="${lv&&lv.id===l.id}"><b><span class="sig">${l.s}</span>${esc(l.t)}</b><span class="sub">${esc(l.d)}</span><span class="plan">${p.length} leçons · ${esc(VTITLE[l.v].toLowerCase())}</span></button>`}).join('')}</div></section>`).join('')}</div>
+  <div class="voc" style="margin-top:28px"><h3>Comment lire les niveaux</h3><dl><dt>− , = , +</dt><dd>Ton expérience de la programmation en général. ${esc(VDESC['-'])} ${esc(VDESC['='])} ${esc(VDESC['+'])}</dd><dt>Débutant, Intermédiaire, Avancé</dt><dd>Ta connaissance du Lua : toutes les bases, le Lua sans les bases avec un rappel, ou directement les concepts avancés avec un rappel du reste.</dd></dl></div>`;
+  renderTop();setHash('niveau');window.scrollTo({top:0});
+}
+function showLexique(){
+  cur='lexique';app.classList.add('solo');
+  const lv=level()||LEVELS[1],v=lv.v,seen=new Set(),rows=[];
+  const order=pathOf(lv).concat(LESSONS.map(l=>l.id).filter(id=>!pathOf(lv).includes(id)));
+  for(const id of order){const tier=VOC[id]&&VOC[id][v];if(!tier)continue;for(const [t,d] of tier){if(t.startsWith('Rappel')||seen.has(t.toLowerCase()))continue;seen.add(t.toLowerCase());rows.push({t,d,l:L_(id),inPath:pathOf(lv).includes(id)})}}
+  rows.sort((a,b)=>a.t.localeCompare(b.t,'fr',{sensitivity:'base'}));
+  $('#lesson').innerHTML=`<p class="mod">Outils · ${esc(lv.t)}</p><h2>Lexique</h2><p>Tous les mots du parcours ${esc(lv.t)}, de A à Z, au niveau « ${esc(VTITLE[v])} ». Les mots des leçons facultatives sont marqués d'un rond.</p>
+  <dl class="lex">${rows.map(r=>`<div><dt>${esc(r.t)}${r.inPath?'':' ◦'}</dt><dd>${esc(r.d)} <small>— <a href="#${r.l.id}">${esc(r.l.t)}</a></small></dd></div>`).join('')}</dl>`;
+  renderTop();setHash('lexique');window.scrollTo({top:0});
+}
+function show(id,scroll){
+  if(id==='niveau')return showLevels();
+  if(id==='lexique')return showLexique();
+  app.classList.remove('solo');
+  cur=L_(id)||L_(pathOf(level())[0])||LESSONS[0];
+  st.last=cur.id;save();
+  const lv=level(),path=pathOf(lv),pi=path.indexOf(cur.id);
+  const seq=pi>=0?path:LESSONS.map(l=>l.id);const si=seq.indexOf(cur.id);
+  const prev=L_(seq[si-1]),next=L_(seq[si+1]);
+  const x=cur.x,v=(lv||LEVELS[1]).v,vt=VOC[cur.id]&&VOC[cur.id][v];
+  $('#lesson').innerHTML=`<p class="mod">${esc(cur.mod)}${pi>=0?' · leçon '+(pi+1)+' sur '+path.length:x?' · leçon facultative':''}</p><h2>${esc(cur.t)}</h2>${cur.h}
+  ${vt?`<aside class="voc"><h3>${VTITLE[v]}</h3><dl>${vt.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></aside>`:''}
+  <div class="ex"><div class="hd">Exemple<button class="btn sm" id="loadEx">Charger dans l'éditeur</button></div><pre>${esc(cur.ex)}</pre></div>
+  ${x?`<div class="exo"><h3>À toi de jouer</h3><p>${x.c}</p>
+   <div class="row"><button class="btn go" id="check">Vérifier mon code</button><button class="btn" id="hint">Indice</button><button class="btn" id="showSol">Solution</button></div>
+   <div class="tip" id="tipBox" hidden>${x.ind}</div>
+   <div id="solBox" hidden><div class="ex"><div class="hd">Solution<button class="btn sm" id="loadSol">Mettre dans l'éditeur</button></div><pre>${esc(x.sol)}</pre></div></div>
+   <div class="res" id="res" role="status"></div></div>`:''}
+  <div class="pager">${prev?`<button class="btn" data-id="${prev.id}">← ${esc(prev.t)}</button>`:'<span></span>'}${next?`<button class="btn go" data-id="${next.id}">${esc(next.t)} →</button>`:''}</div>`;
+  ed.value=st.drafts[cur.id]??(x?x.code:cur.ex);syncGut();
+  resetBench();renderTop();setHash(cur.id);
+  if(scroll)window.scrollTo({top:0});
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.level){st.level=b.dataset.level;save();const p=pathOf(level());show(p.find(id=>!st.done[id])||p[0],true);return}
+  if(b.dataset.id){show(b.dataset.id,true);return}
+  switch(b.id){
+    case 'loadEx':setCode(cur.ex);ed.focus();break;
+    case 'loadSol':setCode(cur.x.sol);break;
+    case 'hint':$('#tipBox').hidden=!$('#tipBox').hidden;break;
+    case 'showSol':$('#solBox').hidden=!$('#solBox').hidden;break;
+    case 'check':run(true);break;
+    case 'run':run(false);break;
+    case 'reset':if(cur&&cur.id)setCode(cur.x?cur.x.code:cur.ex);break;
+    case 'clear':clearOut(' ');break;
+  }
+  if(b.dataset.sim&&E&&ran){E.exec(b.dataset.sim,'=Partie');refreshWorld()}
+});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&id!==(cur&&cur.id||cur))show(id,true)});
+function simOn(v){document.querySelectorAll('.sim').forEach(b=>b.disabled=!v)}
+
+function run(check){
+  if(!cur||!cur.id)return;
+  if(!E){clearOut();line2('e','',"L'interpréteur Lua n'a pas pu se charger. Vérifie ta connexion puis recharge la page.");return}
+  nLines=0;out.innerHTML='';
+  let ok=false;
+  try{E.reset();ok=E.start(ed.value)}catch(err){line2('e','',String(err&&err.message||err))}
+  ran=true;simOn(true);
+  if(E.get('__stopped'))line2('i',fmtT(E.get('__now')),'Partie en pause : tes boucles continuent. Utilise « +10 s » pour avancer.');
+  if(!out.children.length)line2('empty','','(aucun message)');
+  refreshWorld();
+  if(!check||!cur.x)return;
+  const r=$('#res'),x=cur.x;
+  const fail=m=>{r.className='res ko';r.textContent=m};
+  if(!ok||E.errs)return fail('Ton script produit une erreur : lis le message rouge dans la Sortie et corrige-la.');
+  const lines=E.out.filter(o=>o.k==='p').map(o=>o.s);let pos=0;
+  for(const s of x.out||[]){const re=new RegExp(s,'i');let f=-1;for(let i=pos;i<lines.length;i++)if(re.test(lines[i])){f=i;break}
+    if(f<0)return fail(`Il manque un message attendu dans la Sortie${s.length>2?' ('+s.replace(/[\^$\\]/g,'')+')':''}, ou les messages ne sont pas dans le bon ordre.`);pos=f+1}
+  for(const [re,msg] of x.src||[])if(!new RegExp(re).test(ed.value))return fail(msg);
+  if(x.lua){const e=E.exec(x.lua,'=Vérification');refreshWorld();if(e)return fail(e.replace(/^Vérification:\d+: /,''));if(E.errs)return fail('Une erreur est apparue pendant le test : regarde la Sortie.')}
+  const first=!st.done[cur.id];st.done[cur.id]=true;save();renderTop();
+  r.className='res ok';
+  const p=pathOf(level()),i=p.indexOf(cur.id),nx=L_(i>=0?p[i+1]:null);
+  r.innerHTML=(first?'Bravo, exercice réussi ! ':'Toujours réussi ! ')+(nx?`<button class="btn sm go" data-id="${nx.id}" style="margin-left:8px">Leçon suivante →</button>`:i===p.length-1?' C\'était la dernière leçon de ton parcours.':'');
+}
+
+/* Monde : scène isométrique, explorateur, classement */
+let parts=[];
+function refreshWorld(){
+  const rows=E.dump();
+  $('#clock').textContent='temps de jeu : '+fmtT(E.get('__now'));
+  parts=rows.filter(r=>r.g).map(r=>{const g=r.g.map((v,i)=>i<10?+v:v);return{n:r.n,x:g[0],y:g[1],z:g[2],sx:g[3],sy:g[4],sz:g[5],r:g[6],gg:g[7],b:g[8],t:g[9],m:g[10]}});
+  draw();
+  $('#tree').innerHTML=rows.slice(0,250).map(r=>{const v=/Value$/.test(r.c)?'v':r.c;return`<div style="padding-left:${r.d*14}px"><s class="${esc(v)}"></s><span class="${r.d?'':'svc'}">${esc(r.n)}</span>${r.v!==''?`<em>= ${esc(r.v)}</em>`:''}</div>`}).join('')+(rows.length>250?'<em>…</em>':'');
+  const pl=[];let p=null,ls=false;
+  for(const r of rows){if(r.d===1&&r.c==='Player'){p={n:r.n,s:{}};pl.push(p);ls=false}else if(p&&r.d===2){ls=r.n==='leaderstats'}else if(p&&r.d===3&&ls&&r.v!=='')p.s[r.n]=r.v;else if(r.d<=1)p=null}
+  const cols=[...new Set(pl.flatMap(q=>Object.keys(q.s)))];
+  const lb=$('#lb');
+  if(cols.length){lb.style.display='block';lb.innerHTML=`<table><tr><th>Joueur</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${pl.map(q=>`<tr><td>${esc(q.n)}</td>${cols.map(c=>`<td>${esc(q.s[c]??'')}</td>`).join('')}</tr>`).join('')}</table>`}else lb.style.display='none';
+}
+const sv=$('#scene');
+function shade(p,f){const c=v=>Math.max(0,Math.min(255,Math.round(v*255*f)));return`rgb(${c(p.r)},${c(p.gg)},${c(p.b)})`}
+function draw(){
+  const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(!parts.length){sv.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#b9c3d6" font-size="14" text-anchor="middle" font-family="Nunito,sans-serif">Exécute ton script pour voir le monde</text>`;return}
+  const C=Math.cos(Math.PI/6),Sn=.5;
+  const P=(x,y,z)=>[(x-z)*C,(x+z)*Sn-y];
+  let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+  const vis=parts.filter(p=>p.t<1);
+  for(const p of vis)for(const dx of[-1,1])for(const dy of[-1,1])for(const dz of[-1,1]){const[a,b]=P(p.x+dx*p.sx/2,p.y+dy*p.sy/2,p.z+dz*p.sz/2);mnx=Math.min(mnx,a);mxx=Math.max(mxx,a);mny=Math.min(mny,b);mxy=Math.max(mxy,b)}
+  const k=Math.min((W-30)/(mxx-mnx||1),(H-30)/(mxy-mny||1),16);
+  const ox=W/2-(mnx+mxx)/2*k,oy=H/2-(mny+mxy)/2*k;
+  const Q=(x,y,z)=>{const[a,b]=P(x,y,z);return(ox+a*k).toFixed(1)+','+(oy+b*k).toFixed(1)};
+  const ground=p=>p.sx*p.sz>=400&&p.sy<=2;
+  vis.sort((a,b)=>(ground(b)-ground(a))||((a.x+a.z+a.y)-(b.x+b.z+b.y)));
+  let s='<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  for(const p of vis){
+    const x0=p.x-p.sx/2,x1=p.x+p.sx/2,y0=p.y-p.sy/2,y1=p.y+p.sy/2,z0=p.z-p.sz/2,z1=p.z+p.sz/2;
+    const neon=p.m==='Neon',f=neon?1.15:1,op=(1-p.t).toFixed(2);
+    s+=`<g opacity="${op}"${neon?' filter="url(#glow)"':''} stroke="rgba(0,0,0,.25)" stroke-width=".6" stroke-linejoin="round"><title>${esc(p.n)}</title>`+
+    `<polygon fill="${shade(p,1.12*f)}" points="${Q(x0,y1,z0)} ${Q(x1,y1,z0)} ${Q(x1,y1,z1)} ${Q(x0,y1,z1)}"/>`+
+    `<polygon fill="${shade(p,.9*f)}" points="${Q(x1,y0,z0)} ${Q(x1,y1,z0)} ${Q(x1,y1,z1)} ${Q(x1,y0,z1)}"/>`+
+    `<polygon fill="${shade(p,.7*f)}" points="${Q(x0,y0,z1)} ${Q(x1,y0,z1)} ${Q(x1,y1,z1)} ${Q(x0,y1,z1)}"/></g>`;
+  }
+  sv.innerHTML=s;
+}
+const ro=new ResizeObserver(draw);ro.observe(sv);
+
+if(!E){clearOut();line2('e','',"L'interpréteur Lua n'a pas pu se charger. Vérifie ta connexion puis recharge la page.")}
+const h0=location.hash.slice(1);
+if(!level()&&!L_(h0)&&h0!=='lexique')showLevels();
+else show(h0||st.last||pathOf(level())[0]);
+}
+
+</script>
+</body>
+</html>

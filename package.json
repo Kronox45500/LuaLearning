@@ -1,0 +1,14 @@
+{
+  "name": "lualearning",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Atelier Luau : apprendre le Lua pour créer des jeux Roblox",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/solutions.test.js"
+  },
+  "devDependencies": {
+    "fengari": "0.1.4",
+    "fengari-web": "0.1.4"
+  }
+}
