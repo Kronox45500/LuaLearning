@@ -48,8 +48,19 @@ function luau(src){
   });
   return src.split('\n').map(l=>l
     .replace(/^(\s*for\s+[\w\s,]+?\s+in\s+)(.+?)(\s+do\b)/,'$1__iter($2)$3')
-    .replace(/^(\s*)([A-Za-z_][\w.]*(?:\[[^\]]+\])?)\s*(\+|-|\*|\/\/|\/|%|\^|\.\.)=\s*(.+)$/,(m,i,v,op,e)=>{const c=e.match(/^(.*?)(\s*--.*)?$/);return `${i}${v} = ${v} ${op} (${c[1]})${c[2]||''}`})
-  ).join('\n');
+  ).map(compound).join('\n');
+}
+function compound(line){
+  const re=/(^\s*|\b(?:do|then|else|repeat)\s+|;\s*)([A-Za-z_][\w.]*(?:\[[^\]]+\])?)\s*(\+|-|\*|\/\/|\/|%|\^|\.\.)=(?!=)\s*/g;
+  let out='',pos=0,m;
+  while((m=re.exec(line))){
+    const start=m.index+m[0].length;
+    const e=line.slice(start).match(/^(.*?)(?=\s+end\b|\s+else\b|\s+elseif\b|\s*;|\s*--|$)/)[1];
+    if(!e)break;
+    out+=line.slice(pos,m.index)+m[1]+`${m[2]} = ${m[2]} ${m[3]} (${e})`;
+    pos=start+e.length;re.lastIndex=pos;
+  }
+  return out+line.slice(pos);
 }
 function splitModules(code){
   const segs=code.split(/^--!module[ \t]+([A-Za-z_]\w*)[ \t]*$/m),mods=[];

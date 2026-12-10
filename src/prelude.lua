@@ -54,6 +54,7 @@ function task.delay(t, f, ...) local co = coroutine.create(f) schedule(co, clock
 function task.cancel(co) for i = #threads, 1, -1 do if threads[i].co == co then table.remove(threads, i) end end end
 wait, spawn, delay = task.wait, task.spawn, task.delay
 function time() return clock end
+os.clock = function() return clock end
 function tick() return os.time() + clock end
 
 -- Affichage façon Luau (2.0 -> 2)
@@ -172,6 +173,48 @@ Enum = setmetatable({}, { __index = function(s, k)
   rawset(s, k, t) return t
 end })
 
+-- Random
+local RMT = {}
+RMT.__index = RMT
+local function rnext(r)
+  local x = r._s
+  x = x ~ ((x << 13) & 0xffffffff)
+  x = x ~ (x >> 17)
+  x = x ~ ((x << 5) & 0xffffffff)
+  r._s = x
+  return x / 4294967296
+end
+function RMT:NextNumber(a, b) a, b = a or 0, b or 1 return a + (b - a) * rnext(self) end
+function RMT:NextInteger(a, b) return a + math.floor(rnext(self) * (b - a + 1)) end
+Random = { new = function(seed)
+  local s = math.floor(tonumber(seed) or (os.time() * 7919)) % 4294967291 + 1
+  local r = setmetatable({ _s = s }, RMT)
+  for _ = 1, 4 do rnext(r) end
+  return r
+end }
+
+-- CFrame (translations seulement : les rotations ne sont pas simulées)
+local CF = {}
+CF.__index = function(c, k)
+  if k == "Position" or k == "p" then return V3.new(c.X, c.Y, c.Z) end
+  return rawget(CF, k)
+end
+local function cf(x, y, z) return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, CF) end
+CF.__add = function(a, b) return cf(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
+CF.__sub = function(a, b) return cf(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end
+CF.__mul = function(a, b)
+  if getmetatable(b) == V3 then return V3.new(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
+  return cf(a.X + b.X, a.Y + b.Y, a.Z + b.Z)
+end
+CF.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
+CF.__tostring = function(c) return tostring(c.X) .. ", " .. tostring(c.Y) .. ", " .. tostring(c.Z) .. " (rotation non simulée)" end
+CFrame = {
+  new = function(x, y, z) if getmetatable(x) == V3 then return cf(x.X, x.Y, x.Z) end return cf(x, y, z) end,
+  Angles = function() return cf(0, 0, 0) end,
+  fromEulerAnglesXYZ = function() return cf(0, 0, 0) end,
+  identity = cf(0, 0, 0),
+}
+
 -- Signaux (événements)
 local SG = {}
 SG.__index = SG
@@ -207,7 +250,8 @@ function typeof(v)
     local mt = getmetatable(v)
     if mt == V3 then return "Vector3" elseif mt == C3 then return "Color3"
     elseif mt == EIMT then return "EnumItem" elseif mt == BCMT then return "BrickColor"
-    elseif mt == SG then return "RBXScriptSignal" end
+    elseif mt == SG then return "RBXScriptSignal" elseif mt == CF then return "CFrame"
+    elseif mt == RMT then return "Random" end
   end
   return type(v)
 end
@@ -347,6 +391,7 @@ function M.Clone(self)
   local n = newInstance(d.ClassName)
   local nd = D[n]
   for k, v in pairs(d) do if k:sub(1, 1) ~= "_" then nd[k] = v end end
+  if d._attr then nd._attr = {} for k, v in pairs(d._attr) do nd._attr[k] = v end end
   for _, c in ipairs(d._children) do setParent(M.Clone(c), n) end
   return n
 end
@@ -369,6 +414,45 @@ function M.GetPlayerFromCharacter(self, ch)
   if ch == nil then return nil end
   for _, p in ipairs(M.GetPlayers(game.Players)) do if D[p].Character == ch then return p end end
   return nil
+end
+function M.SetAttribute(self, k, v)
+  local d = D[self]
+  d._attr = d._attr or {}
+  d._attr[k] = v
+  if d._as and d._as[k] then d._as[k]:Fire() end
+end
+function M.GetAttribute(self, k) local a = D[self]._attr return a and a[k] end
+function M.GetAttributes(self) local r = {} for k, v in pairs(D[self]._attr or {}) do r[k] = v end return r end
+function M.GetAttributeChangedSignal(self, k)
+  local d = D[self]
+  d._as = d._as or {}
+  d._as[k] = d._as[k] or signal()
+  return d._as[k]
+end
+local function pivotPart(o)
+  local d = D[o]
+  if PARTS[d.ClassName] then return o end
+  return d.PrimaryPart or M.FindFirstChild(o, "HumanoidRootPart") or M.FindFirstChildWhichIsA(o, "BasePart")
+end
+function M.GetPivot(self)
+  local p = pivotPart(self)
+  if not p then return CFrame.new(0, 0, 0) end
+  return CFrame.new(D[p].Position)
+end
+function M.PivotTo(self, c)
+  local ref = pivotPart(self)
+  if not ref then return end
+  local off = c.Position - D[ref].Position
+  local list = PARTS[D[self].ClassName] and { self } or M.GetDescendants(self)
+  if PARTS[D[self].ClassName] then for _, x in ipairs(M.GetDescendants(self)) do list[#list + 1] = x end end
+  for _, o in ipairs(list) do
+    local d = D[o]
+    if PARTS[d.ClassName] then d.Position = d.Position + off d._ev.Changed:Fire("Position") end
+  end
+end
+function M.LoadCharacter(self)
+  if D[self].ClassName ~= "Player" then error("LoadCharacter n'existe que sur un Player", 2) end
+  __spawnChar(self)
 end
 function M.TakeDamage(self, n) self.Health = self.Health - n end
 function M.FireServer(self, ...)
@@ -465,6 +549,7 @@ end
 IMT.__index = function(o, k)
   local d = D[o]
   if k == "Parent" then return d._parent end
+  if k == "CFrame" and PARTS[d.ClassName] then return CFrame.new(d.Position) end
   local e = d._ev[k]
   if e then return e end
   if M[k] then return M[k] end
@@ -485,6 +570,10 @@ IMT.__newindex = function(o, k, v)
     if typeof(v) ~= "BrickColor" then error("BrickColor attend BrickColor.new(...)", 2) end
     d.BrickColor = v
     k, v = "Color", v.Color
+  end
+  if k == "CFrame" and PARTS[d.ClassName] then
+    if typeof(v) ~= "CFrame" then error("Valeur invalide pour CFrame : CFrame attendu, reçu " .. typeof(v), 2) end
+    k, v = "Position", v.Position
   end
   if k == "Material" and type(v) == "string" then v = Enum.Material[v] end
   if k == "Name" then v = tostring(v) end
@@ -537,18 +626,12 @@ do
 end
 
 local nbJoueurs = 0
-function __ajouterJoueur(name)
-  nbJoueurs = nbJoueurs + 1
-  local Players = game.Players
-  local p = newInstance("Player")
+function __spawnChar(p)
   local d = D[p]
-  d.Name, d.DisplayName, d.UserId = name, name, 1000 + nbJoueurs
-  setParent(p, Players)
-  info(name .. " a rejoint la partie")
-  D[Players]._ev.PlayerAdded:Fire(p)
+  if d.Character then M.Destroy(d.Character) end
   local ch = newInstance("Model")
-  D[ch].Name = name
-  local x = 4 + nbJoueurs * 5
+  D[ch].Name = d.Name
+  local x = d._x
   local function bp(nm, s, pos, col)
     local b = newInstance("Part")
     local bd = D[b]
@@ -559,10 +642,32 @@ function __ajouterJoueur(name)
   bp("RightFoot", V3.new(1, 2, 1), V3.new(x + 0.5, 1, 8), Color3.fromRGB(52, 142, 64))
   bp("HumanoidRootPart", V3.new(2, 2, 1), V3.new(x, 3, 8), Color3.fromRGB(13, 105, 172))
   bp("Head", V3.new(1.2, 1.2, 1.2), V3.new(x, 4.6, 8), Color3.fromRGB(245, 205, 48))
-  setParent(newInstance("Humanoid"), ch)
+  local h = newInstance("Humanoid")
+  setParent(h, ch)
+  D[ch].PrimaryPart = M.FindFirstChild(ch, "HumanoidRootPart")
   d.Character = ch
   setParent(ch, workspace)
+  D[h]._ev.Died:Connect(function()
+    task.wait(5)
+    if d._parent and d.Character == ch then
+      info(d.Name .. " réapparaît")
+      __spawnChar(p)
+    end
+  end)
   d._ev.CharacterAdded:Fire(ch)
+  return ch
+end
+function __ajouterJoueur(name)
+  nbJoueurs = nbJoueurs + 1
+  local Players = game.Players
+  local p = newInstance("Player")
+  local d = D[p]
+  d.Name, d.DisplayName, d.UserId = name, name, 1000 + nbJoueurs
+  d._x = 4 + nbJoueurs * 5
+  setParent(p, Players)
+  info(name .. " a rejoint la partie")
+  D[Players]._ev.PlayerAdded:Fire(p)
+  __spawnChar(p)
   return p
 end
 

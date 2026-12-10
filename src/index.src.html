@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier Luau</title>
-<meta name="claude:search" content="Application web pour apprendre le langage Lua (Luau) et scripter ses propres jeux Roblox. On choisit son niveau parmi huit parcours, du grand débutant à l'expert, avec un vocabulaire adapté et un lexique, puis on suit des leçons progressives des variables aux métatables, on écrit du code dans un éditeur et on l'exécute dans un mini-simulateur avec sortie console, scène 3D isométrique, explorateur et classement. Ressemble à un Roblox Studio simplifié pour débutants, avec exercices corrigés automatiquement.">
+<meta name="claude:search" content="Application web pour apprendre le langage Lua (Luau) et scripter ses propres jeux Roblox. On choisit son niveau parmi huit parcours, du grand débutant à l'expert, avec un vocabulaire adapté et un lexique, puis on suit des leçons progressives des variables aux métatables, jusqu'à des projets de jeu (gacha, obby, manches, combat), on écrit du code dans un éditeur et on l'exécute dans un mini-simulateur avec sortie console, scène 3D isométrique, explorateur et classement. Ressemble à un Roblox Studio simplifié pour débutants, avec exercices corrigés automatiquement.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -33,9 +33,10 @@ button{font:inherit;cursor:pointer}
 .brand p{margin:0;font-size:14px;opacity:.9}
 .lvl{margin-left:auto;color:#fff;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;gap:6px}
 .lvl:hover{background:rgba(0,0,0,.32)}
-.studs{white-space:nowrap;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
-.studs ol{display:flex;gap:5px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
-.studs li{width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.22);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.studs{flex-wrap:wrap;max-width:100%;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.studs ol{display:flex;gap:3px;max-width:460px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+#prog{white-space:nowrap}
+.studs li{flex:none;width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.22);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .studs li.on{background:var(--yel);box-shadow:inset 0 -3px 0 #d99a00,0 1px 0 rgba(255,255,255,.4);animation:pop .4s}
 @keyframes pop{50%{transform:scale(1.35)}}
 </style>
@@ -91,6 +92,8 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
 .res{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
 .res.ok{display:block;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);animation:pop .35s}
 .res.ko{display:block;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.idee{margin:0 0 20px;padding:14px 18px;border-radius:14px;background:color-mix(in srgb,var(--yel) 18%,var(--bg));border-left:6px solid var(--yel)}
+.idee b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}.idee p{margin:4px 0 0}
 .voc{margin:24px 0;border-radius:14px;padding:16px 18px 6px;background:color-mix(in srgb,var(--blue) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--blue) 30%,transparent)}
 .voc h3{font-size:19px;margin-bottom:8px;color:var(--blue)}
 .voc dl{margin:0}.voc dt{font-weight:800}.voc dd{margin:0 0 10px}
@@ -178,6 +181,8 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
 {{ENGINE}}
 {{LESSONS}}
 {{MORE}}
+{{PROJETS}}
+{{EXPL}}
 {{VOC}}
 {{UI}}
 </script>

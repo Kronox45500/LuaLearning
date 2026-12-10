@@ -21,6 +21,8 @@ for key, value in [
     ("{{ENGINE}}", engine),
     ("{{LESSONS}}", read("lessons.js")),
     ("{{MORE}}", read("more.js")),
+    ("{{PROJETS}}", read("projets.js")),
+    ("{{EXPL}}", read("expl.js")),
     ("{{VOC}}", read("voc.js")),
     ("{{UI}}", read("ui.js")),
 ]:

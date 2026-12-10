@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier Luau</title>
-<meta name="claude:search" content="Application web pour apprendre le langage Lua (Luau) et scripter ses propres jeux Roblox. On choisit son niveau parmi huit parcours, du grand débutant à l'expert, avec un vocabulaire adapté et un lexique, puis on suit des leçons progressives des variables aux métatables, on écrit du code dans un éditeur et on l'exécute dans un mini-simulateur avec sortie console, scène 3D isométrique, explorateur et classement. Ressemble à un Roblox Studio simplifié pour débutants, avec exercices corrigés automatiquement.">
+<meta name="claude:search" content="Application web pour apprendre le langage Lua (Luau) et scripter ses propres jeux Roblox. On choisit son niveau parmi huit parcours, du grand débutant à l'expert, avec un vocabulaire adapté et un lexique, puis on suit des leçons progressives des variables aux métatables, jusqu'à des projets de jeu (gacha, obby, manches, combat), on écrit du code dans un éditeur et on l'exécute dans un mini-simulateur avec sortie console, scène 3D isométrique, explorateur et classement. Ressemble à un Roblox Studio simplifié pour débutants, avec exercices corrigés automatiquement.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -33,9 +33,10 @@ button{font:inherit;cursor:pointer}
 .brand p{margin:0;font-size:14px;opacity:.9}
 .lvl{margin-left:auto;color:#fff;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;gap:6px}
 .lvl:hover{background:rgba(0,0,0,.32)}
-.studs{white-space:nowrap;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
-.studs ol{display:flex;gap:5px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
-.studs li{width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.22);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.studs{flex-wrap:wrap;max-width:100%;display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.studs ol{display:flex;gap:3px;max-width:460px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+#prog{white-space:nowrap}
+.studs li{flex:none;width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.22);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .studs li.on{background:var(--yel);box-shadow:inset 0 -3px 0 #d99a00,0 1px 0 rgba(255,255,255,.4);animation:pop .4s}
 @keyframes pop{50%{transform:scale(1.35)}}
 </style>
@@ -91,6 +92,8 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
 .res{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
 .res.ok{display:block;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);animation:pop .35s}
 .res.ko{display:block;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.idee{margin:0 0 20px;padding:14px 18px;border-radius:14px;background:color-mix(in srgb,var(--yel) 18%,var(--bg));border-left:6px solid var(--yel)}
+.idee b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}.idee p{margin:4px 0 0}
 .voc{margin:24px 0;border-radius:14px;padding:16px 18px 6px;background:color-mix(in srgb,var(--blue) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--blue) 30%,transparent)}
 .voc h3{font-size:19px;margin-bottom:8px;color:var(--blue)}
 .voc dl{margin:0}.voc dt{font-weight:800}.voc dd{margin:0 0 10px}
@@ -229,6 +232,7 @@ function task.delay(t, f, ...) local co = coroutine.create(f) schedule(co, clock
 function task.cancel(co) for i = #threads, 1, -1 do if threads[i].co == co then table.remove(threads, i) end end end
 wait, spawn, delay = task.wait, task.spawn, task.delay
 function time() return clock end
+os.clock = function() return clock end
 function tick() return os.time() + clock end
 
 -- Affichage façon Luau (2.0 -> 2)
@@ -347,6 +351,48 @@ Enum = setmetatable({}, { __index = function(s, k)
   rawset(s, k, t) return t
 end })
 
+-- Random
+local RMT = {}
+RMT.__index = RMT
+local function rnext(r)
+  local x = r._s
+  x = x ~ ((x << 13) & 0xffffffff)
+  x = x ~ (x >> 17)
+  x = x ~ ((x << 5) & 0xffffffff)
+  r._s = x
+  return x / 4294967296
+end
+function RMT:NextNumber(a, b) a, b = a or 0, b or 1 return a + (b - a) * rnext(self) end
+function RMT:NextInteger(a, b) return a + math.floor(rnext(self) * (b - a + 1)) end
+Random = { new = function(seed)
+  local s = math.floor(tonumber(seed) or (os.time() * 7919)) % 4294967291 + 1
+  local r = setmetatable({ _s = s }, RMT)
+  for _ = 1, 4 do rnext(r) end
+  return r
+end }
+
+-- CFrame (translations seulement : les rotations ne sont pas simulées)
+local CF = {}
+CF.__index = function(c, k)
+  if k == "Position" or k == "p" then return V3.new(c.X, c.Y, c.Z) end
+  return rawget(CF, k)
+end
+local function cf(x, y, z) return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0 }, CF) end
+CF.__add = function(a, b) return cf(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
+CF.__sub = function(a, b) return cf(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end
+CF.__mul = function(a, b)
+  if getmetatable(b) == V3 then return V3.new(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
+  return cf(a.X + b.X, a.Y + b.Y, a.Z + b.Z)
+end
+CF.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
+CF.__tostring = function(c) return tostring(c.X) .. ", " .. tostring(c.Y) .. ", " .. tostring(c.Z) .. " (rotation non simulée)" end
+CFrame = {
+  new = function(x, y, z) if getmetatable(x) == V3 then return cf(x.X, x.Y, x.Z) end return cf(x, y, z) end,
+  Angles = function() return cf(0, 0, 0) end,
+  fromEulerAnglesXYZ = function() return cf(0, 0, 0) end,
+  identity = cf(0, 0, 0),
+}
+
 -- Signaux (événements)
 local SG = {}
 SG.__index = SG
@@ -382,7 +428,8 @@ function typeof(v)
     local mt = getmetatable(v)
     if mt == V3 then return "Vector3" elseif mt == C3 then return "Color3"
     elseif mt == EIMT then return "EnumItem" elseif mt == BCMT then return "BrickColor"
-    elseif mt == SG then return "RBXScriptSignal" end
+    elseif mt == SG then return "RBXScriptSignal" elseif mt == CF then return "CFrame"
+    elseif mt == RMT then return "Random" end
   end
   return type(v)
 end
@@ -522,6 +569,7 @@ function M.Clone(self)
   local n = newInstance(d.ClassName)
   local nd = D[n]
   for k, v in pairs(d) do if k:sub(1, 1) ~= "_" then nd[k] = v end end
+  if d._attr then nd._attr = {} for k, v in pairs(d._attr) do nd._attr[k] = v end end
   for _, c in ipairs(d._children) do setParent(M.Clone(c), n) end
   return n
 end
@@ -544,6 +592,45 @@ function M.GetPlayerFromCharacter(self, ch)
   if ch == nil then return nil end
   for _, p in ipairs(M.GetPlayers(game.Players)) do if D[p].Character == ch then return p end end
   return nil
+end
+function M.SetAttribute(self, k, v)
+  local d = D[self]
+  d._attr = d._attr or {}
+  d._attr[k] = v
+  if d._as and d._as[k] then d._as[k]:Fire() end
+end
+function M.GetAttribute(self, k) local a = D[self]._attr return a and a[k] end
+function M.GetAttributes(self) local r = {} for k, v in pairs(D[self]._attr or {}) do r[k] = v end return r end
+function M.GetAttributeChangedSignal(self, k)
+  local d = D[self]
+  d._as = d._as or {}
+  d._as[k] = d._as[k] or signal()
+  return d._as[k]
+end
+local function pivotPart(o)
+  local d = D[o]
+  if PARTS[d.ClassName] then return o end
+  return d.PrimaryPart or M.FindFirstChild(o, "HumanoidRootPart") or M.FindFirstChildWhichIsA(o, "BasePart")
+end
+function M.GetPivot(self)
+  local p = pivotPart(self)
+  if not p then return CFrame.new(0, 0, 0) end
+  return CFrame.new(D[p].Position)
+end
+function M.PivotTo(self, c)
+  local ref = pivotPart(self)
+  if not ref then return end
+  local off = c.Position - D[ref].Position
+  local list = PARTS[D[self].ClassName] and { self } or M.GetDescendants(self)
+  if PARTS[D[self].ClassName] then for _, x in ipairs(M.GetDescendants(self)) do list[#list + 1] = x end end
+  for _, o in ipairs(list) do
+    local d = D[o]
+    if PARTS[d.ClassName] then d.Position = d.Position + off d._ev.Changed:Fire("Position") end
+  end
+end
+function M.LoadCharacter(self)
+  if D[self].ClassName ~= "Player" then error("LoadCharacter n'existe que sur un Player", 2) end
+  __spawnChar(self)
 end
 function M.TakeDamage(self, n) self.Health = self.Health - n end
 function M.FireServer(self, ...)
@@ -640,6 +727,7 @@ end
 IMT.__index = function(o, k)
   local d = D[o]
   if k == "Parent" then return d._parent end
+  if k == "CFrame" and PARTS[d.ClassName] then return CFrame.new(d.Position) end
   local e = d._ev[k]
   if e then return e end
   if M[k] then return M[k] end
@@ -660,6 +748,10 @@ IMT.__newindex = function(o, k, v)
     if typeof(v) ~= "BrickColor" then error("BrickColor attend BrickColor.new(...)", 2) end
     d.BrickColor = v
     k, v = "Color", v.Color
+  end
+  if k == "CFrame" and PARTS[d.ClassName] then
+    if typeof(v) ~= "CFrame" then error("Valeur invalide pour CFrame : CFrame attendu, reçu " .. typeof(v), 2) end
+    k, v = "Position", v.Position
   end
   if k == "Material" and type(v) == "string" then v = Enum.Material[v] end
   if k == "Name" then v = tostring(v) end
@@ -712,18 +804,12 @@ do
 end
 
 local nbJoueurs = 0
-function __ajouterJoueur(name)
-  nbJoueurs = nbJoueurs + 1
-  local Players = game.Players
-  local p = newInstance("Player")
+function __spawnChar(p)
   local d = D[p]
-  d.Name, d.DisplayName, d.UserId = name, name, 1000 + nbJoueurs
-  setParent(p, Players)
-  info(name .. " a rejoint la partie")
-  D[Players]._ev.PlayerAdded:Fire(p)
+  if d.Character then M.Destroy(d.Character) end
   local ch = newInstance("Model")
-  D[ch].Name = name
-  local x = 4 + nbJoueurs * 5
+  D[ch].Name = d.Name
+  local x = d._x
   local function bp(nm, s, pos, col)
     local b = newInstance("Part")
     local bd = D[b]
@@ -734,10 +820,32 @@ function __ajouterJoueur(name)
   bp("RightFoot", V3.new(1, 2, 1), V3.new(x + 0.5, 1, 8), Color3.fromRGB(52, 142, 64))
   bp("HumanoidRootPart", V3.new(2, 2, 1), V3.new(x, 3, 8), Color3.fromRGB(13, 105, 172))
   bp("Head", V3.new(1.2, 1.2, 1.2), V3.new(x, 4.6, 8), Color3.fromRGB(245, 205, 48))
-  setParent(newInstance("Humanoid"), ch)
+  local h = newInstance("Humanoid")
+  setParent(h, ch)
+  D[ch].PrimaryPart = M.FindFirstChild(ch, "HumanoidRootPart")
   d.Character = ch
   setParent(ch, workspace)
+  D[h]._ev.Died:Connect(function()
+    task.wait(5)
+    if d._parent and d.Character == ch then
+      info(d.Name .. " réapparaît")
+      __spawnChar(p)
+    end
+  end)
   d._ev.CharacterAdded:Fire(ch)
+  return ch
+end
+function __ajouterJoueur(name)
+  nbJoueurs = nbJoueurs + 1
+  local Players = game.Players
+  local p = newInstance("Player")
+  local d = D[p]
+  d.Name, d.DisplayName, d.UserId = name, name, 1000 + nbJoueurs
+  d._x = 4 + nbJoueurs * 5
+  setParent(p, Players)
+  info(name .. " a rejoint la partie")
+  D[Players]._ev.PlayerAdded:Fire(p)
+  __spawnChar(p)
   return p
 end
 
@@ -860,8 +968,19 @@ function luau(src){
   });
   return src.split('\n').map(l=>l
     .replace(/^(\s*for\s+[\w\s,]+?\s+in\s+)(.+?)(\s+do\b)/,'$1__iter($2)$3')
-    .replace(/^(\s*)([A-Za-z_][\w.]*(?:\[[^\]]+\])?)\s*(\+|-|\*|\/\/|\/|%|\^|\.\.)=\s*(.+)$/,(m,i,v,op,e)=>{const c=e.match(/^(.*?)(\s*--.*)?$/);return `${i}${v} = ${v} ${op} (${c[1]})${c[2]||''}`})
-  ).join('\n');
+  ).map(compound).join('\n');
+}
+function compound(line){
+  const re=/(^\s*|\b(?:do|then|else|repeat)\s+|;\s*)([A-Za-z_][\w.]*(?:\[[^\]]+\])?)\s*(\+|-|\*|\/\/|\/|%|\^|\.\.)=(?!=)\s*/g;
+  let out='',pos=0,m;
+  while((m=re.exec(line))){
+    const start=m.index+m[0].length;
+    const e=line.slice(start).match(/^(.*?)(?=\s+end\b|\s+else\b|\s+elseif\b|\s*;|\s*--|$)/)[1];
+    if(!e)break;
+    out+=line.slice(pos,m.index)+m[1]+`${m[2]} = ${m[2]} ${m[3]} (${e})`;
+    pos=start+e.length;re.lastIndex=pos;
+  }
+  return out+line.slice(pos);
 }
 function splitModules(code){
   const segs=code.split(/^--!module[ \t]+([A-Za-z_]\w*)[ \t]*$/m),mods=[];
@@ -2483,6 +2602,930 @@ print(moyenne({}))
 print(decrire({nom = "Builder", niveau = 7}))`}}
 );
 
+{
+const _i=LESSONS.findIndex(l=>l.id==='bac-a-sable');
+LESSONS.splice(_i,0,
+{id:'projet-gacha',mod:'Projets de jeu',t:'Projet : un gacha',
+h:`<p>Un <b>gacha</b> est un tirage au sort : le joueur dépense une monnaie et reçoit un objet au hasard, plus ou moins rare (un œuf qui éclot en familier, un coffre, une roue…). Le cœur du système est un <b>tirage pondéré</b> : chaque objet a un <b>poids</b>, et plus son poids est grand, plus il sort souvent.</p>
+<pre>Commun 60 | Rare 30 | Épique 9 | Légendaire 1      → total 100
+tirage = math.random() * 100   -- un nombre entre 0 et 100
+
+0 ─────────────── 60 ──────── 90 ── 99 ─ 100
+     Commun           Rare     Épique  Légendaire</pre>
+<p>On parcourt la liste en additionnant les poids. Le premier objet dont le total cumulé dépasse le tirage est le gagnant. Avec cette méthode, il suffit de changer un poids pour rééquilibrer le jeu.</p>
+<p>La <b>pitié</b> (pity) protège les joueurs malchanceux : après un certain nombre de tirages sans objet Épique ou mieux, le suivant est garanti. Il suffit de tirer un nombre dans la zone des objets rares (ici de 90 à 100).</p>
+<p>Le tirage se fait <b>toujours sur le serveur</b> : le client demande un tirage par un RemoteEvent, le serveur vérifie les pièces, tire, puis enregistre l'objet. Un client qui tirerait lui-même pourrait choisir son résultat.</p>
+<p>Règle Roblox à connaître : si le tirage s'achète avec des Robux, ou avec une monnaie du jeu achetée avec des Robux, il faut afficher les probabilités exactes de chaque objet avant l'achat. Les systèmes de pitié et les bonus de chance sont concernés, et le service PolicyService indique si un joueur a le droit d'y accéder.</p>`,
+ex:`local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Gacha = require(RS.Gacha)
+
+local PRIX = 100
+local tirage = Instance.new("RemoteEvent")
+tirage.Name = "Tirage"
+tirage.Parent = RS
+
+local etats = {}   -- compteur de pitié par joueur
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local pieces = Instance.new("IntValue")
+  pieces.Name = "Pieces"
+  pieces.Value = 500
+  pieces.Parent = stats
+
+  local inventaire = Instance.new("Folder")
+  inventaire.Name = "Inventaire"
+  inventaire.Parent = player
+  etats[player] = {sansEpique = 0}
+end)
+
+tirage.OnServerEvent:Connect(function(player)
+  local pieces = player.leaderstats.Pieces
+  if pieces.Value < PRIX then
+    print(player.Name .. " n'a pas assez de pièces")
+    return
+  end
+  pieces.Value -= PRIX
+  local objet = Gacha.tirer(etats[player])
+  local v = Instance.new("StringValue")
+  v.Name = objet.nom
+  v.Value = objet.rarete
+  v.Parent = player.Inventaire
+  print(\`{player.Name} obtient {objet.nom} ({objet.rarete})\`)
+end)
+
+-- Client simulé : 6 tirages
+task.wait(2)
+for i = 1, 6 do
+  tirage:FireServer()
+end
+
+--!module Gacha
+local Gacha = {}
+
+Gacha.OBJETS = {
+  {nom = "Épée en bois", rarete = "Commun", poids = 60},
+  {nom = "Arc elfique", rarete = "Rare", poids = 30},
+  {nom = "Lame du dragon", rarete = "Épique", poids = 9},
+  {nom = "Couronne céleste", rarete = "Légendaire", poids = 1},
+}
+
+local TOTAL = 0
+for _, o in ipairs(Gacha.OBJETS) do
+  TOTAL += o.poids
+end
+
+function Gacha.choisir(tirage)
+  local cumul = 0
+  for _, o in ipairs(Gacha.OBJETS) do
+    cumul += o.poids
+    if tirage < cumul then return o end
+  end
+  return Gacha.OBJETS[#Gacha.OBJETS]
+end
+
+function Gacha.tirer(etat)
+  local t = math.random() * TOTAL
+  if etat.sansEpique >= 9 then t = 90 + math.random() * 10 end
+  local o = Gacha.choisir(t)
+  if o.rarete == "Épique" or o.rarete == "Légendaire" then
+    etat.sansEpique = 0
+  else
+    etat.sansEpique += 1
+  end
+  return o
+end
+
+return Gacha`,
+x:{c:`Dans le module <code>Gacha</code>, écris <code>Gacha.choisir(tirage)</code>, qui renvoie l'objet correspondant à un nombre entre 0 et 100. Écris aussi <code>Gacha.tirer(etat)</code> : il tire au hasard, garantit un Épique ou mieux quand <code>etat.sansEpique</code> atteint 9, et met ce compteur à jour.`,
+code:`local Gacha = require(game.ReplicatedStorage.Gacha)
+local etat = {sansEpique = 0}
+for i = 1, 12 do
+  local o = Gacha.tirer(etat)
+  print(i, o.nom, o.rarete)
+end
+
+--!module Gacha
+local Gacha = {}
+
+Gacha.OBJETS = {
+  {nom = "Épée en bois", rarete = "Commun", poids = 60},
+  {nom = "Arc elfique", rarete = "Rare", poids = 30},
+  {nom = "Lame du dragon", rarete = "Épique", poids = 9},
+  {nom = "Couronne céleste", rarete = "Légendaire", poids = 1},
+}
+
+function Gacha.choisir(tirage)
+  -- additionne les poids jusqu'à dépasser tirage
+end
+
+function Gacha.tirer(etat)
+  -- 1. tirage au hasard entre 0 et 100 (ou entre 90 et 100 si pitié)
+  -- 2. choisir l'objet
+  -- 3. mettre à jour etat.sansEpique
+end
+
+return Gacha
+`,lua:`local G = require(game.ReplicatedStorage.Gacha)
+local function r(t) local o = G.choisir(t) return o and o.rarete end
+verifier(r(0) == "Commun" and r(59.9) == "Commun", "choisir : un tirage de 0 à 60 doit donner un objet Commun")
+verifier(r(60) == "Rare" and r(89.9) == "Rare", "choisir : un tirage de 60 à 90 doit donner un objet Rare")
+verifier(r(90) == "Épique" and r(98.9) == "Épique", "choisir : un tirage de 90 à 99 doit donner un objet Épique")
+verifier(r(99.5) == "Légendaire", "choisir : un tirage de 99 à 100 doit donner l'objet Légendaire")
+local e = {sansEpique = 9}
+local o = G.tirer(e)
+verifier(o.rarete == "Épique" or o.rarete == "Légendaire", "Pitié : avec sansEpique = 9, le tirage doit donner Épique ou Légendaire")
+verifier(e.sansEpique == 0, "Après un Épique ou mieux, sansEpique doit revenir à 0")
+local e2, communs = {sansEpique = 0}, 0
+for i = 1, 2000 do
+  local avant = e2.sansEpique
+  local x = G.tirer(e2)
+  if x.rarete == "Commun" then communs = communs + 1 end
+  if x.rarete == "Commun" or x.rarete == "Rare" then
+    verifier(e2.sansEpique == avant + 1, "Après un Commun ou un Rare, sansEpique doit augmenter de 1")
+  end
+end
+verifier(communs > 800 and communs < 1400, "Sur 2000 tirages, il devrait y avoir environ 55 % de Communs (trouvé " .. communs .. ")")`,
+ind:`Dans <code>choisir</code> : <code>local cumul = 0</code>, puis pour chaque objet <code>cumul += o.poids</code> et <code>if tirage &lt; cumul then return o end</code>. Dans <code>tirer</code> : <code>local t = math.random() * 100</code>, remplacé par <code>90 + math.random() * 10</code> si <code>etat.sansEpique >= 9</code>.`,
+sol:`local Gacha = require(game.ReplicatedStorage.Gacha)
+local etat = {sansEpique = 0}
+for i = 1, 12 do
+  local o = Gacha.tirer(etat)
+  print(i, o.nom, o.rarete)
+end
+
+--!module Gacha
+local Gacha = {}
+
+Gacha.OBJETS = {
+  {nom = "Épée en bois", rarete = "Commun", poids = 60},
+  {nom = "Arc elfique", rarete = "Rare", poids = 30},
+  {nom = "Lame du dragon", rarete = "Épique", poids = 9},
+  {nom = "Couronne céleste", rarete = "Légendaire", poids = 1},
+}
+
+function Gacha.choisir(tirage)
+  local cumul = 0
+  for _, o in ipairs(Gacha.OBJETS) do
+    cumul += o.poids
+    if tirage < cumul then
+      return o
+    end
+  end
+  return Gacha.OBJETS[#Gacha.OBJETS]
+end
+
+function Gacha.tirer(etat)
+  local t = math.random() * 100
+  if etat.sansEpique >= 9 then
+    t = 90 + math.random() * 10
+  end
+  local o = Gacha.choisir(t)
+  if o.rarete == "Épique" or o.rarete == "Légendaire" then
+    etat.sansEpique = 0
+  else
+    etat.sansEpique += 1
+  end
+  return o
+end
+
+return Gacha`}},
+
+{id:'projet-obby',mod:'Projets de jeu',t:'Projet : un obby avec checkpoints',
+h:`<p>Un <b>obby</b> (parcours d'obstacles) est l'un des genres les plus joués sur Roblox. Trois mécaniques suffisent pour en faire un : des <b>checkpoints</b> qui enregistrent la progression, un compteur d'<b>étape</b> dans le classement, et une <b>réapparition</b> au dernier checkpoint après une chute dans la lave.</p>
+<p>Les checkpoints sont rangés dans un dossier et numérotés par leur nom (<code>"1"</code>, <code>"2"</code>…) ; <code>tonumber(part.Name)</code> retrouve le numéro. On peut aussi le stocker dans un <b>attribut</b> : <code>part:SetAttribute("Etape", 2)</code> et <code>part:GetAttribute("Etape")</code>.</p>
+<p>Pour éviter la triche, un checkpoint ne compte que s'il est le <b>suivant</b> : on ne saute pas de l'étape 1 à l'étape 5.</p>
+<p>À chaque apparition du personnage, l'événement <code>player.CharacterAdded</code> se déclenche. On y déplace le personnage entier avec <code>character:PivotTo(checkpoint.CFrame + Vector3.new(0, 3, 0))</code>. Déplacer une seule pièce casserait le personnage. Dans l'atelier, les CFrame ne gèrent que la position, pas la rotation.</p>
+<p>Le bouton <b>Toucher les pièces</b> fait toucher tous les checkpoints d'un coup : pour tester l'ordre, utilise plutôt le bouton <b>Vérifier</b>. Après la mort d'un joueur, il réapparaît au bout de 5 secondes, comme dans Roblox.</p>`,
+ex:`local Players = game:GetService("Players")
+
+-- Construction du parcours
+local dossier = Instance.new("Folder")
+dossier.Name = "Checkpoints"
+dossier.Parent = workspace
+for i = 1, 4 do
+  local cp = Instance.new("Part")
+  cp.Name = tostring(i)
+  cp.Size = Vector3.new(6, 1, 6)
+  cp.Position = Vector3.new(i * 9 - 18, i * 2, -14)
+  cp.Anchored = true
+  cp.Color = Color3.fromRGB(60, 200, 120)
+  cp.Parent = dossier
+end
+
+local lave = Instance.new("Part")
+lave.Name = "Lave"
+lave.Size = Vector3.new(40, 1, 4)
+lave.Position = Vector3.new(4, 0.5, -8)
+lave.Anchored = true
+lave.Color = Color3.fromRGB(255, 70, 0)
+lave.Material = Enum.Material.Neon
+lave.Parent = workspace
+lave.Touched:Connect(function(hit)
+  local h = hit.Parent:FindFirstChildOfClass("Humanoid")
+  if h then h.Health = 0 end
+end)
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local etape = Instance.new("IntValue")
+  etape.Name = "Etape"
+  etape.Parent = stats
+  player.CharacterAdded:Connect(function(character)
+    print(player.Name .. " apparaît à l'étape " .. etape.Value)
+  end)
+end)`,
+x:{c:`Complète l'obby. Toucher le checkpoint <b>suivant</b> fait passer <code>Etape</code> à son numéro ; les autres checkpoints sont ignorés. À chaque apparition, le personnage est déplacé 3 studs au-dessus de son dernier checkpoint avec <code>PivotTo</code>.`,
+code:`local Players = game:GetService("Players")
+
+local dossier = Instance.new("Folder")
+dossier.Name = "Checkpoints"
+dossier.Parent = workspace
+for i = 1, 4 do
+  local cp = Instance.new("Part")
+  cp.Name = tostring(i)
+  cp.Size = Vector3.new(6, 1, 6)
+  cp.Position = Vector3.new(i * 9 - 18, i * 2, -14)
+  cp.Anchored = true
+  cp.Color = Color3.fromRGB(60, 200, 120)
+  cp.Parent = dossier
+
+  -- 1. Touched : si c'est un joueur et que i est l'étape suivante, Etape = i
+end
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local etape = Instance.new("IntValue")
+  etape.Name = "Etape"
+  etape.Parent = stats
+
+  player.CharacterAdded:Connect(function(character)
+    -- 2. Déplace le personnage au-dessus du checkpoint n° etape.Value (s'il existe)
+  end)
+end)
+`,lua:`local p = game.Players:FindFirstChild("Joueur1")
+local e = p.leaderstats.Etape
+local cps = workspace.Checkpoints
+__toucher(cps["3"])
+verifier(e.Value == 0, "On ne doit pas pouvoir sauter d'étape : toucher le checkpoint 3 au départ ne doit rien faire")
+__toucher(cps["1"]) __toucher(cps["2"])
+verifier(e.Value == 2, "Après les checkpoints 1 puis 2, Etape devrait valoir 2 (vaut " .. e.Value .. ")")
+__toucher(cps["1"])
+verifier(e.Value == 2, "Revenir au checkpoint 1 ne doit pas faire reculer l'étape")
+__toucher(cps["4"], workspace.Baseplate)
+verifier(__errs == 0, "Ton code plante quand une pièce qui n'est pas un joueur touche un checkpoint")
+p:LoadCharacter()
+__runAll(__clock() + 1)
+local d = (p.Character.HumanoidRootPart.Position - cps["2"].Position).Magnitude
+verifier(d < 6, "À sa réapparition, le joueur doit être au-dessus du checkpoint 2 (il est à " .. math.floor(d) .. " studs)")`,
+ind:`Dans la boucle : <code>cp.Touched:Connect(function(hit) local player = Players:GetPlayerFromCharacter(hit.Parent) ... end)</code> avec <code>if player and player.leaderstats.Etape.Value == i - 1 then</code>. Dans CharacterAdded : <code>local cp = dossier:FindFirstChild(tostring(etape.Value))</code>, puis <code>character:PivotTo(cp.CFrame + Vector3.new(0, 3, 0))</code>.`,
+sol:`local Players = game:GetService("Players")
+
+local dossier = Instance.new("Folder")
+dossier.Name = "Checkpoints"
+dossier.Parent = workspace
+for i = 1, 4 do
+  local cp = Instance.new("Part")
+  cp.Name = tostring(i)
+  cp.Size = Vector3.new(6, 1, 6)
+  cp.Position = Vector3.new(i * 9 - 18, i * 2, -14)
+  cp.Anchored = true
+  cp.Color = Color3.fromRGB(60, 200, 120)
+  cp.Parent = dossier
+
+  cp.Touched:Connect(function(hit)
+    local player = Players:GetPlayerFromCharacter(hit.Parent)
+    if not player then return end
+    local etape = player.leaderstats.Etape
+    if etape.Value == i - 1 then
+      etape.Value = i
+      print(player.Name .. " atteint l'étape " .. i)
+    end
+  end)
+end
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local etape = Instance.new("IntValue")
+  etape.Name = "Etape"
+  etape.Parent = stats
+
+  player.CharacterAdded:Connect(function(character)
+    local cp = dossier:FindFirstChild(tostring(etape.Value))
+    if cp then
+      character:PivotTo(cp.CFrame + Vector3.new(0, 3, 0))
+    end
+  end)
+end)`}},
+
+{id:'projet-xp',mod:'Projets de jeu',t:'Projet : niveaux et expérience',
+h:`<p>Presque tous les jeux Roblox ont un système de <b>progression</b> : on gagne de l'<b>expérience</b> (XP) en jouant, et assez d'XP fait monter d'un <b>niveau</b>. Le point délicat : un gros gain d'XP peut faire monter de <b>plusieurs niveaux d'un coup</b>, et l'XP en trop doit être conservée.</p>
+<pre>XP nécessaire pour passer du niveau n au niveau n + 1 = 100 × n
+niveau 1 → 2 : 100 XP     niveau 2 → 3 : 200 XP     niveau 3 → 4 : 300 XP</pre>
+<p>On utilise donc une boucle <code>while</code> : tant que l'XP accumulée dépasse le coût du niveau actuel, on retire ce coût et on monte d'un niveau.</p>
+<p>La <b>courbe</b> d'XP règle le rythme du jeu. Une courbe linéaire (100 × n) reste régulière ; une courbe exponentielle (<code>math.floor(100 * 1.5 ^ n)</code>) ralentit fortement les hauts niveaux. On range ces règles dans un ModuleScript pour pouvoir les réutiliser (quêtes, ennemis, bonus) et les tester facilement.</p>`,
+ex:`local Players = game:GetService("Players")
+local Niveaux = require(game.ReplicatedStorage.Niveaux)
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local niv = Instance.new("IntValue")
+  niv.Name = "Niveau"
+  niv.Value = 1
+  niv.Parent = stats
+  local xp = Instance.new("IntValue")
+  xp.Name = "XP"
+  xp.Parent = stats
+end)
+
+local cible = Instance.new("Part")
+cible.Name = "Cible"
+cible.Size = Vector3.new(4, 4, 4)
+cible.Position = Vector3.new(-10, 2, -4)
+cible.Anchored = true
+cible.Color = Color3.fromRGB(230, 60, 60)
+cible.Parent = workspace
+
+cible.Touched:Connect(function(hit)
+  local player = Players:GetPlayerFromCharacter(hit.Parent)
+  if not player then return end
+  local s = player.leaderstats
+  local donnees = {niveau = s.Niveau.Value, xp = s.XP.Value}
+  local gagnes = Niveaux.ajouterXP(donnees, 150)
+  s.Niveau.Value = donnees.niveau
+  s.XP.Value = donnees.xp
+  if gagnes > 0 then
+    print(\`{player.Name} passe niveau {donnees.niveau} !\`)
+  end
+end)
+-- Clique plusieurs fois sur « Toucher les pièces »
+
+--!module Niveaux
+local Niveaux = {}
+
+function Niveaux.xpPour(niveau)
+  return 100 * niveau
+end
+
+function Niveaux.ajouterXP(donnees, montant)
+  donnees.xp += montant
+  local gagnes = 0
+  while donnees.xp >= Niveaux.xpPour(donnees.niveau) do
+    donnees.xp -= Niveaux.xpPour(donnees.niveau)
+    donnees.niveau += 1
+    gagnes += 1
+  end
+  return gagnes
+end
+
+return Niveaux`,
+x:{c:`Écris le module <code>Niveaux</code>. <code>xpPour(niveau)</code> renvoie <code>100 × niveau</code>. <code>ajouterXP(donnees, montant)</code> ajoute l'XP, fait monter d'autant de niveaux que nécessaire en gardant l'XP restante, et renvoie le nombre de niveaux gagnés.`,
+code:`local Niveaux = require(game.ReplicatedStorage.Niveaux)
+local d = {niveau = 1, xp = 0}
+print(Niveaux.ajouterXP(d, 50), d.niveau, d.xp)    -- 0 1 50
+print(Niveaux.ajouterXP(d, 60), d.niveau, d.xp)    -- 1 2 10
+print(Niveaux.ajouterXP(d, 1000), d.niveau, d.xp)  -- 3 5 110
+
+--!module Niveaux
+local Niveaux = {}
+
+function Niveaux.xpPour(niveau)
+  -- XP nécessaire pour passer au niveau suivant
+end
+
+function Niveaux.ajouterXP(donnees, montant)
+  -- ajoute, monte de niveau tant que c'est possible, renvoie le nombre de niveaux gagnés
+end
+
+return Niveaux
+`,out:['^0 1 50$','^1 2 10$','^3 5 110$'],lua:`local N = require(game.ReplicatedStorage.Niveaux)
+verifier(N.xpPour(1) == 100 and N.xpPour(4) == 400, "xpPour(n) doit renvoyer 100 × n")
+local d = {niveau = 3, xp = 0}
+verifier(N.ajouterXP(d, 299) == 0 and d.niveau == 3 and d.xp == 299, "Avec 299 XP au niveau 3, on ne monte pas encore")
+verifier(N.ajouterXP(d, 1) == 1 and d.niveau == 4 and d.xp == 0, "Avec exactement 300 XP au niveau 3, on passe niveau 4 avec 0 XP")`,
+ind:`Dans <code>ajouterXP</code> : <code>donnees.xp += montant</code>, puis <code>while donnees.xp >= Niveaux.xpPour(donnees.niveau) do</code> … retire le coût, ajoute 1 au niveau et au compteur.`,
+sol:`local Niveaux = require(game.ReplicatedStorage.Niveaux)
+local d = {niveau = 1, xp = 0}
+print(Niveaux.ajouterXP(d, 50), d.niveau, d.xp)
+print(Niveaux.ajouterXP(d, 60), d.niveau, d.xp)
+print(Niveaux.ajouterXP(d, 1000), d.niveau, d.xp)
+
+--!module Niveaux
+local Niveaux = {}
+
+function Niveaux.xpPour(niveau)
+  return 100 * niveau
+end
+
+function Niveaux.ajouterXP(donnees, montant)
+  donnees.xp += montant
+  local gagnes = 0
+  while donnees.xp >= Niveaux.xpPour(donnees.niveau) do
+    donnees.xp -= Niveaux.xpPour(donnees.niveau)
+    donnees.niveau += 1
+    gagnes += 1
+  end
+  return gagnes
+end
+
+return Niveaux`}},
+
+{id:'projet-manches',mod:'Projets de jeu',t:'Projet : un système de manches',
+h:`<p>Les jeux de survie, de course ou de type « dernier debout » tournent en <b>manches</b> : une <b>intermission</b> (pause entre deux parties), une manche chronométrée, puis le décompte des gagnants. Tout cela tient dans une boucle de jeu <code>while true do</code>.</p>
+<pre>┌─ intermission (5 s) ─┐┌──── manche (15 s) ────┐┌─ intermission ─┐ …
+                       début : liste des vivants   fin : +1 victoire aux survivants</pre>
+<p>Au début de la manche, on note les participants dans une table <code>vivants[player] = true</code>. Quand le Humanoid d'un participant meurt (<code>Died</code>), on le retire de la table. À la fin, chaque joueur encore dans la table gagne une victoire.</p>
+<p>Deux détails font la différence. D'abord, chaque manche crée de nouvelles connexions <code>Died</code> : il faut les couper (<code>:Disconnect()</code>) à la fin, sinon elles s'accumulent. Ensuite, un joueur peut quitter la partie pendant la manche : vérifie que <code>player.Parent</code> existe encore avant de le récompenser.</p>
+<p>Dans l'atelier, la partie dure 30 secondes par exécution : la première manche se termine à 20 s. Le bouton <b>+10 s</b> fait avancer la partie.</p>`,
+ex:`local Players = game:GetService("Players")
+
+local etat = Instance.new("StringValue")
+etat.Name = "EtatPartie"
+etat.Parent = game.ReplicatedStorage   -- les clients l'affichent dans leur interface
+
+local function attendre(secondes, texte)
+  for s = secondes, 1, -1 do
+    etat.Value = texte .. " : " .. s
+    task.wait(1)
+  end
+end
+
+while true do
+  repeat task.wait(1) until #Players:GetPlayers() > 0   -- attendre au moins un joueur
+  attendre(5, "Intermission")
+  print("Manche !")
+  attendre(10, "Manche en cours")
+  print("Manche terminée")
+end`,
+x:{c:`Complète la boucle de jeu : au début de la manche, note les joueurs vivants et retire ceux dont le Humanoid meurt. À la fin, donne +1 <code>Victoires</code> à chaque survivant encore connecté, coupe les connexions et affiche <code>Fin de la manche : X survivant(s)</code>.`,
+code:`local Players = game:GetService("Players")
+local INTERMISSION = 5
+local DUREE = 15
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local victoires = Instance.new("IntValue")
+  victoires.Name = "Victoires"
+  victoires.Parent = stats
+end)
+
+while true do
+  print("Intermission...")
+  task.wait(INTERMISSION)
+
+  -- 1. Note les joueurs vivants et écoute la mort de leur Humanoid
+
+  print("La manche commence !")
+  task.wait(DUREE)
+
+  -- 2. Coupe les connexions, récompense les survivants, affiche le résultat
+end
+`,out:['La manche commence','^Fin de la manche : 1 survivant'],lua:`local p = game.Players:FindFirstChild("Joueur1")
+local v = p.leaderstats.Victoires
+verifier(v.Value == 1, "Après la première manche (fin à 20 s), Joueur1 a survécu : il devrait avoir 1 victoire (il en a " .. v.Value .. ")")
+local h = p.Character:FindFirstChildOfClass("Humanoid")
+h.Health = 0
+__runAll(__clock() + 12)
+verifier(v.Value == 1, "Joueur1 est mort pendant la 2e manche : il ne doit pas gagner de victoire")`,
+ind:`<code>local vivants, connexions = {}, {}</code>. Pour chaque joueur avec un Humanoid : <code>vivants[player] = true</code> et <code>table.insert(connexions, humanoid.Died:Connect(function() vivants[player] = nil end))</code>. À la fin : <code>for player in pairs(vivants) do</code>.`,
+sol:`local Players = game:GetService("Players")
+local INTERMISSION = 5
+local DUREE = 15
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local victoires = Instance.new("IntValue")
+  victoires.Name = "Victoires"
+  victoires.Parent = stats
+end)
+
+while true do
+  print("Intermission...")
+  task.wait(INTERMISSION)
+
+  local vivants, connexions = {}, {}
+  for _, player in ipairs(Players:GetPlayers()) do
+    local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid and humanoid.Health > 0 then
+      vivants[player] = true
+      table.insert(connexions, humanoid.Died:Connect(function()
+        vivants[player] = nil
+      end))
+    end
+  end
+
+  print("La manche commence !")
+  task.wait(DUREE)
+
+  for _, c in ipairs(connexions) do
+    c:Disconnect()
+  end
+  local n = 0
+  for player in pairs(vivants) do
+    if player.Parent then
+      player.leaderstats.Victoires.Value += 1
+      n += 1
+    end
+  end
+  print("Fin de la manche : " .. n .. " survivant(s)")
+end`}},
+
+{id:'projet-quotidien',mod:'Projets de jeu',t:'Projet : récompense quotidienne',
+h:`<p>La <b>récompense quotidienne</b> donne envie de revenir chaque jour : un cadeau toutes les 24 heures, de plus en plus gros si le joueur revient plusieurs jours de suite (une <b>série</b>, ou streak).</p>
+<p>On mesure le temps avec <code>os.time()</code> : le nombre de secondes écoulées depuis le 1<sup>er</sup> janvier 1970, identique sur tous les serveurs. Un jour dure 86 400 secondes. On garde dans le DataStore la date du dernier passage (<code>derniere</code>) et la série en cours (<code>serie</code>).</p>
+<pre>écart = maintenant - derniere
+écart &lt; 24 h          → trop tôt : on indique le temps restant
+24 h ≤ écart &lt; 48 h   → série + 1
+écart ≥ 48 h          → la série repart à 1</pre>
+<p>Pour pouvoir <b>tester</b> cette logique sans attendre de vrais jours, on écrit une fonction qui reçoit l'heure en paramètre (<code>maintenant</code>) au lieu d'appeler <code>os.time()</code> à l'intérieur. Le script appelle ensuite <code>Recompense.reclamer(donnees, os.time())</code>. Cette technique, appelée injection de dépendance, rend le code testable.</p>
+<p>Pour afficher un temps restant lisible : <code>string.format("%02d:%02d:%02d", h, m, s)</code>, avec <code>h = reste // 3600</code>.</p>`,
+ex:`local Players = game:GetService("Players")
+local store = game:GetService("DataStoreService"):GetDataStore("Quotidien")
+local Recompense = require(game.ReplicatedStorage.Recompense)
+
+local function formater(s)
+  return string.format("%02d:%02d:%02d", s // 3600, s % 3600 // 60, s % 60)
+end
+
+Players.PlayerAdded:Connect(function(player)
+  local stats = Instance.new("Folder")
+  stats.Name = "leaderstats"
+  stats.Parent = player
+  local pieces = Instance.new("IntValue")
+  pieces.Name = "Pieces"
+  pieces.Parent = stats
+
+  local cle = "joueur_" .. player.UserId
+  local ok, donnees = pcall(function() return store:GetAsync(cle) end)
+  donnees = (ok and donnees) or {derniere = 0, serie = 0}
+
+  local reussi, valeur = Recompense.reclamer(donnees, os.time())
+  if reussi then
+    pieces.Value += valeur
+    print(\`{player.Name} reçoit {valeur} pièces (série de {donnees.serie} jour(s))\`)
+    pcall(function() store:SetAsync(cle, donnees) end)
+  else
+    print("Prochaine récompense dans " .. formater(valeur))
+  end
+end)
+
+--!module Recompense
+local Recompense = {}
+local JOUR = 86400
+
+function Recompense.reclamer(donnees, maintenant)
+  local ecart = maintenant - donnees.derniere
+  if ecart < JOUR then
+    return false, JOUR - ecart
+  end
+  if ecart < 2 * JOUR then
+    donnees.serie = math.min(donnees.serie + 1, 7)
+  else
+    donnees.serie = 1
+  end
+  donnees.derniere = maintenant
+  return true, 50 * donnees.serie
+end
+
+return Recompense`,
+x:{c:`Écris <code>Recompense.reclamer(donnees, maintenant)</code>. Moins de 24 h après le dernier passage, elle renvoie <code>false</code> et les secondes restantes. Sinon, elle met à jour la série (+1 entre 24 h et 48 h, sinon retour à 1, au maximum 7) et la date, puis renvoie <code>true</code> et <code>50 × série</code>.`,
+code:`local Recompense = require(game.ReplicatedStorage.Recompense)
+local d = {derniere = 0, serie = 0}
+local t = 1000000
+print(Recompense.reclamer(d, t))               -- true 50
+print(Recompense.reclamer(d, t + 3600))        -- false 82800
+print(Recompense.reclamer(d, t + 90000))       -- true 100
+
+--!module Recompense
+local Recompense = {}
+local JOUR = 86400
+
+function Recompense.reclamer(donnees, maintenant)
+  -- ton code ici
+end
+
+return Recompense
+`,out:['^true 50$','^false 82800$','^true 100$'],lua:`local R = require(game.ReplicatedStorage.Recompense)
+local d = {derniere = 0, serie = 0}
+R.reclamer(d, 1000000)
+local ok, v = R.reclamer(d, 1000000 + 86400 * 5)
+verifier(ok and d.serie == 1 and v == 50, "Après plus de 48 h d'absence, la série doit repartir à 1 (récompense 50)")
+verifier(d.derniere == 1000000 + 86400 * 5, "Après une récompense, derniere doit prendre la valeur de maintenant")
+local d2 = {derniere = 1, serie = 6}
+ok, v = R.reclamer(d2, 1 + 86400)
+verifier(ok and d2.serie == 7 and v == 350, "Au 7e jour de suite, la récompense vaut 350")
+ok, v = R.reclamer(d2, 1 + 86400 * 2)
+verifier(ok and d2.serie == 7 and v == 350, "La série plafonne à 7 jours")`,
+ind:`<code>local ecart = maintenant - donnees.derniere</code>. Si <code>ecart &lt; JOUR</code> : <code>return false, JOUR - ecart</code>. Sinon <code>math.min(donnees.serie + 1, 7)</code> si <code>ecart &lt; 2 * JOUR</code>, ou 1.`,
+sol:`local Recompense = require(game.ReplicatedStorage.Recompense)
+local d = {derniere = 0, serie = 0}
+local t = 1000000
+print(Recompense.reclamer(d, t))
+print(Recompense.reclamer(d, t + 3600))
+print(Recompense.reclamer(d, t + 90000))
+
+--!module Recompense
+local Recompense = {}
+local JOUR = 86400
+
+function Recompense.reclamer(donnees, maintenant)
+  local ecart = maintenant - donnees.derniere
+  if ecart < JOUR then
+    return false, JOUR - ecart
+  end
+  if ecart < 2 * JOUR then
+    donnees.serie = math.min(donnees.serie + 1, 7)
+  else
+    donnees.serie = 1
+  end
+  donnees.derniere = maintenant
+  return true, 50 * donnees.serie
+end
+
+return Recompense`}},
+
+{id:'projet-combat',mod:'Projets de jeu',t:'Projet : combat et temps de recharge',
+h:`<p>Un système de combat repose sur deux règles : <b>infliger des dégâts</b> (<code>humanoid:TakeDamage(n)</code>) et empêcher de frapper en boucle grâce à un <b>temps de recharge</b> (cooldown). On note l'instant de la dernière attaque, et on refuse toute nouvelle attaque tant que le délai n'est pas écoulé.</p>
+<pre>if time() - self.derniere &lt; self.recharge then
+  return false            -- encore en recharge
+end
+self.derniere = time()</pre>
+<p><code>time()</code> donne le temps écoulé depuis le début de la partie ; <code>os.clock()</code> convient aussi. Chaque arme est un <b>objet</b> (programmation orientée objet) : elle a ses propres dégâts, son propre délai et sa propre dernière attaque.</p>
+<p>Dans un vrai jeu, le client envoie « j'attaque » par un RemoteEvent, et le <b>serveur</b> vérifie tout : le temps de recharge, la <b>distance</b> entre l'attaquant et la cible (<code>(a.Position - b.Position).Magnitude</code>), et que la cible est encore vivante. Un client tricheur pourrait sinon frapper à distance ou cent fois par seconde.</p>
+<p>Pour les coups critiques, on tire au sort : <code>if math.random() &lt; 0.1 then degats *= 2 end</code> (10 % de chance).</p>`,
+ex:`local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Arme = require(RS.Arme)
+
+-- Un mannequin d'entraînement
+local mannequin = Instance.new("Model")
+mannequin.Name = "Mannequin"
+local corps = Instance.new("Part")
+corps.Name = "HumanoidRootPart"
+corps.Size = Vector3.new(2, 5, 2)
+corps.Position = Vector3.new(10, 2.5, 6)
+corps.Anchored = true
+corps.Color = Color3.fromRGB(200, 170, 120)
+corps.Parent = mannequin
+local humanoid = Instance.new("Humanoid")
+humanoid.Parent = mannequin
+mannequin.Parent = workspace
+
+local armes = {}
+local attaquer = Instance.new("RemoteEvent")
+attaquer.Name = "Attaquer"
+attaquer.Parent = RS
+
+attaquer.OnServerEvent:Connect(function(player, cible)
+  local arme = armes[player]
+  if not arme then
+    arme = Arme.new("Épée", 15, 0.8)
+    armes[player] = arme
+  end
+  local racine = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+  if not racine or typeof(cible) ~= "Instance" then return end
+  local h = cible:FindFirstChildOfClass("Humanoid")
+  if not h then return end
+  if (racine.Position - cible.HumanoidRootPart.Position).Magnitude > 10 then
+    print("Trop loin !")
+    return
+  end
+  if arme:attaquer(h) then
+    print(\`Touché ! Mannequin : {h.Health} PV\`)
+  else
+    print("Arme en recharge…")
+  end
+end)
+
+-- Client simulé : clique 3 fois très vite, puis attend
+task.wait(2)
+for i = 1, 3 do attaquer:FireServer(mannequin) end
+task.wait(1)
+attaquer:FireServer(mannequin)
+
+--!module Arme
+local Arme = {}
+Arme.__index = Arme
+
+function Arme.new(nom, degats, recharge)
+  local self = setmetatable({}, Arme)
+  self.nom, self.degats, self.recharge = nom, degats, recharge
+  self.derniere = -math.huge
+  return self
+end
+
+function Arme:attaquer(humanoid)
+  if time() - self.derniere < self.recharge then return false end
+  self.derniere = time()
+  humanoid:TakeDamage(self.degats)
+  return true
+end
+
+return Arme`,
+x:{c:`Écris la classe <code>Arme</code> dans son module : <code>Arme.new(nom, degats, recharge)</code>, et <code>arme:attaquer(humanoid)</code>. Cette méthode inflige les dégâts et renvoie <code>true</code>, ou renvoie <code>false</code> sans rien faire si la recharge n'est pas terminée. Chaque arme a sa propre recharge.`,
+code:`local Arme = require(game.ReplicatedStorage.Arme)
+local cible = Instance.new("Humanoid")
+local epee = Arme.new("Épée", 20, 1)
+
+print(epee:attaquer(cible), cible.Health)  -- true 80
+print(epee:attaquer(cible), cible.Health)  -- false 80
+task.wait(1.5)
+print(epee:attaquer(cible), cible.Health)  -- true 60
+
+--!module Arme
+local Arme = {}
+Arme.__index = Arme
+
+-- Arme.new et Arme:attaquer ici
+
+return Arme
+`,out:['^true 80$','^false 80$','^true 60$'],lua:`local Arme = require(game.ReplicatedStorage.Arme)
+local h = Instance.new("Humanoid")
+local a = Arme.new("Hache", 30, 2)
+local b = Arme.new("Dague", 5, 0.5)
+verifier(a:attaquer(h) == true and h.Health == 70, "Premier coup de hache : 30 dégâts")
+verifier(b:attaquer(h) == true and h.Health == 65, "Chaque arme a sa propre recharge : la dague doit pouvoir frapper")
+__runAll(__clock() + 1)
+verifier(a:attaquer(h) == false and h.Health == 65, "La hache recharge pendant 2 secondes")
+verifier(b:attaquer(h) == true and h.Health == 60, "La dague est rechargée après 0,5 seconde")`,
+ind:`Dans <code>new</code> : <code>self.derniere = -math.huge</code> pour que le premier coup passe. Dans <code>attaquer</code> : <code>if time() - self.derniere &lt; self.recharge then return false end</code>, puis <code>self.derniere = time()</code> et <code>humanoid:TakeDamage(self.degats)</code>.`,
+sol:`local Arme = require(game.ReplicatedStorage.Arme)
+local cible = Instance.new("Humanoid")
+local epee = Arme.new("Épée", 20, 1)
+
+print(epee:attaquer(cible), cible.Health)
+print(epee:attaquer(cible), cible.Health)
+task.wait(1.5)
+print(epee:attaquer(cible), cible.Health)
+
+--!module Arme
+local Arme = {}
+Arme.__index = Arme
+
+function Arme.new(nom, degats, recharge)
+  local self = setmetatable({}, Arme)
+  self.nom = nom
+  self.degats = degats
+  self.recharge = recharge
+  self.derniere = -math.huge
+  return self
+end
+
+function Arme:attaquer(humanoid)
+  if time() - self.derniere < self.recharge then
+    return false
+  end
+  self.derniere = time()
+  humanoid:TakeDamage(self.degats)
+  return true
+end
+
+return Arme`}}
+);
+}
+
+const EXPL={
+'programmer':{
+'-':`Imagine une recette de cuisine : chaque étape est une instruction, et si tu sautes une étape ou l'écris mal, le gâteau rate. Un programme est une recette pour l'ordinateur. Il la suit sans jamais improviser, et c'est pour ça qu'il faut écrire précisément.`,
+'=':`Un script Roblox est un programme exécuté par le moteur du jeu, ligne par ligne, du haut vers le bas. Le jeu réagit ensuite à ce qui se passe (contacts, arrivées de joueurs) grâce aux fonctions que ton script a préparées.`,
+'+':`Les scripts Luau sont compilés en bytecode puis exécutés par la VM de Roblox, chacun dans son propre thread coopératif. Côté serveur, ils démarrent au chargement de la place ; côté client, à l'arrivée du joueur. Le reste est piloté par des événements.`},
+'premier-script':{
+'-':`<code>print</code> est comme un haut-parleur : tout ce que tu mets entre ses parenthèses est annoncé dans la fenêtre Sortie. Les guillemets disent à Lua « ceci est du texte, recopie-le tel quel ».`,
+'=':`<code>print</code> est une fonction intégrée qui écrit dans la console (la Sortie). Elle accepte plusieurs arguments séparés par des virgules. Les commentaires (<code>--</code>) servent à documenter ou à désactiver temporairement une ligne.`,
+'+':`<code>print(...)</code> est variadique et appelle <code>tostring</code> sur chaque argument, séparé par un espace. Pas de point-virgule ni d'accolades : les blocs se ferment par <code>end</code>, et <code>--[[ ]]</code> sert de commentaire multiligne.`},
+'variables':{
+'-':`Une variable, c'est une boîte avec une étiquette. <code>local vie = 100</code> veut dire : « prends une boîte, écris <i>vie</i> dessus, et mets 100 dedans ». Tu peux ensuite regarder dans la boîte ou changer son contenu.`,
+'=':`Une variable associe un nom à une valeur. En Lua, le type est porté par la valeur, pas par la variable (typage dynamique). Déclare toujours avec <code>local</code> pour limiter la portée au bloc courant.`,
+'+':`Typage dynamique et fort : <code>number</code> (double 64 bits), <code>string</code> immuable, <code>boolean</code>, <code>nil</code>. Une globale non déclarée vaut <code>nil</code> sans erreur, donc <code>local</code> partout. Luau ajoute <code>+=</code> et l'interpolation <code>\`{x}\`</code>.`},
+'conditions':{
+'-':`Une condition, c'est un carrefour avec un panneau : « si la vie est à zéro, va par là ; sinon, va par ici ». L'ordinateur pose la question, regarde si la réponse est vraie, et prend le bon chemin.`,
+'=':`<code>if</code> évalue une expression booléenne et exécute le premier bloc dont la condition est vraie. <code>elseif</code> chaîne les cas, <code>else</code> attrape tout le reste. <code>and</code>/<code>or</code> s'évaluent en court-circuit.`,
+'+':`Seuls <code>nil</code> et <code>false</code> sont falsy (0 et "" sont truthy). <code>and</code>/<code>or</code> renvoient un opérande, d'où l'idiome <code>x or defaut</code>. Pas de <code>switch</code> ; Luau propose l'if-expression <code>if c then a else b</code>.`},
+'boucles':{
+'-':`Une boucle, c'est comme dire « fais 10 pompes » au lieu d'écrire « fais une pompe » dix fois. Le compteur <code>i</code> te dit à quelle pompe tu en es.`,
+'=':`<code>for</code> numérique pour un nombre de tours connu (bornes incluses, pas optionnel), <code>while</code> pour une condition testée avant chaque tour, <code>repeat … until</code> pour une condition testée après. <code>break</code> sort de la boucle.`,
+'+':`Bornes et pas évalués une seule fois ; la variable de contrôle est locale et neuve à chaque itération. Luau accepte <code>for k, v in t do</code> (itération généralisée) et <code>continue</code>. Sur Roblox, une boucle sans yield gèle le thread du moteur.`},
+'fonctions':{
+'-':`Une fonction, c'est comme une machine : tu mets des ingrédients d'un côté (les paramètres), elle travaille, et elle te rend un résultat de l'autre côté (<code>return</code>). Tu peux la réutiliser autant que tu veux.`,
+'=':`Une fonction encapsule un traitement réutilisable : paramètres en entrée, valeur(s) de retour en sortie. Préfère <code>local function</code> ; une fonction qui ne dépend que de ses paramètres (fonction pure) est plus facile à tester.`,
+'+':`Fonctions de première classe et closures lexicales. Arité souple (les arguments manquants valent <code>nil</code>), retours multiples, varargs <code>...</code>. <code>obj:m(x)</code> équivaut à <code>obj.m(obj, x)</code>.`},
+'tables':{
+'-':`Une table est comme un classeur. En mode liste, les pages sont numérotées 1, 2, 3… En mode dictionnaire, chaque page a un nom (« vie », « nom ») au lieu d'un numéro.`,
+'=':`La table est la seule structure de données de Lua : tableau indexé à partir de 1, dictionnaire clé/valeur, ou les deux à la fois. Elle est manipulée par référence : l'affecter à une autre variable ne la copie pas.`,
+'+':`Table = partie tableau + partie hash ; 1-indexée par convention. <code>#</code> est indéfini avec des trous, l'ordre de <code>pairs</code> n'est pas garanti. Luau : <code>table.clone</code>, <code>table.freeze</code>, <code>table.find</code>.`},
+'arbre':{
+'-':`Le jeu est rangé comme un arbre généalogique ou des dossiers dans un ordinateur : <code>game</code> est le grand dossier, Workspace un sous-dossier, et chaque pièce un fichier dedans. Le point (<code>workspace.Baseplate</code>) sert à ouvrir un dossier.`,
+'=':`Toutes les entités du jeu sont des Instances organisées en arbre (parent/enfants), sous des services. On navigue par chemin (<code>game.Workspace.X</code>) ou par recherche sûre (<code>FindFirstChild</code>, qui renvoie nil au lieu de lever une erreur).`,
+'+':`Le DataModel est l'équivalent du DOM : un arbre d'Instances typées avec propriétés, méthodes et signaux. Préfère <code>GetService</code> à l'indexation directe, et <code>WaitForChild</code> côté client, où la réplication arrive de façon asynchrone.`},
+'creer-pieces':{
+'-':`Créer une pièce, c'est comme sortir une brique neuve de la boîte : d'abord tu choisis sa taille, sa couleur et sa place, puis tu la poses dans le monde (<code>Parent = workspace</code>). Les trois nombres de Vector3 disent : droite-gauche, haut-bas, avant-arrière.`,
+'=':`<code>Instance.new</code> construit l'objet ; on configure ses propriétés avant de l'insérer dans l'arbre avec Parent. <code>Vector3</code> et <code>Color3</code> sont des types valeur qu'on remplace plutôt que modifier.`,
+'+':`Les datatypes (<code>Vector3</code>, <code>Color3</code>, <code>CFrame</code>) sont immuables, avec opérateurs surchargés. Définir Parent en dernier évite les réplications et les déclenchements de signaux intermédiaires. <code>CFrame</code> combine position et rotation (rotation non simulée ici).`},
+'touched':{
+'-':`Un événement, c'est une sonnette : quand quelqu'un appuie (touche la pièce), la sonnette sonne et la fonction que tu as branchée avec <code>:Connect</code> se lance. <code>hit</code> est la partie du corps qui a appuyé.`,
+'=':`Modèle événementiel : on enregistre un callback sur un signal (<code>Touched</code>), et le moteur l'appelle avec la pièce en contact. Le debounce évite les déclenchements multiples d'un même contact.`,
+'+':`<code>RBXScriptSignal</code> implémente le pattern observateur ; chaque handler s'exécute dans un nouveau thread. <code>Connect</code> renvoie une connexion à couper (<code>Disconnect</code>, ou <code>Once</code>). Touched dépend de la physique et reste approximatif.`},
+'leaderstats':{
+'-':`Le classement, c'est le tableau des scores en haut de l'écran. Roblox le dessine tout seul si tu ranges, dans chaque joueur, un dossier nommé <code>leaderstats</code> avec des compteurs dedans.`,
+'=':`<code>PlayerAdded</code> sert de point d'initialisation par joueur. Le dossier <code>leaderstats</code> est une convention : chaque <code>ValueBase</code> enfant devient une colonne affichée et répliquée.`,
+'+':`Hook d'initialisation par session joueur. leaderstats est lu par la CoreGui ; pour l'état métier, garde une source de vérité côté serveur (tables, attributs) et considère leaderstats comme une vue.`},
+'temps':{
+'-':`<code>task.wait(1)</code>, c'est dire au script « attends une seconde avant de continuer », comme un minuteur. Pendant ce temps, le reste du jeu continue de tourner normalement.`,
+'=':`<code>task.wait</code> suspend le thread courant et rend la main à l'ordonnanceur. <code>task.spawn</code> lance une fonction en parallèle (concurrence), <code>task.delay</code> la planifie plus tard.`,
+'+':`Ordonnanceur coopératif mono-thread : <code>task.wait</code> yield jusqu'à une frame au moins égale au délai. <code>task.spawn</code> reprend immédiatement, <code>task.defer</code> en fin de cycle. Pour du code exécuté à chaque frame : <code>RunService.Heartbeat</code>.`},
+'mini-jeu':{
+'-':`On assemble les briques déjà vues : une fonction fabrique chaque pièce d'or et lui branche sa sonnette (Touched). Quand un joueur la touche, on ajoute 1 à son score et on fait disparaître la pièce.`,
+'=':`Une fonction fabrique (<code>creerPiece</code>) crée chaque objet avec son propre état local (<code>ramassee</code>) capturé par le handler. <code>GetPlayerFromCharacter</code> filtre les contacts qui ne viennent pas d'un joueur.`,
+'+':`Chaque handler ferme sur ses propres upvalues : un état par instance, sans table globale. <code>Destroy</code> déconnecte les signaux. À grande échelle, CollectionService et un seul handler par tag sont plus efficaces.`},
+'remote-events':{
+'-':`Le serveur, c'est l'arbitre de la partie ; chaque joueur a son propre écran (le client). Un RemoteEvent, c'est une boîte aux lettres : le joueur y glisse une demande (« je veux acheter »), et l'arbitre décide s'il a le droit.`,
+'=':`Architecture client-serveur : le serveur fait autorité et réplique l'état vers les clients. Les clients envoient des requêtes par RemoteEvent ; le serveur valide chaque requête avant d'agir.`,
+'+':`Avec FilteringEnabled, les modifications faites par le client ne se répliquent pas. Les RemoteEvents sérialisent les arguments (pas de fonctions, métatables perdues). Il faut une validation stricte côté serveur, du rate limiting, et éviter <code>InvokeClient</code>.`},
+'rappel-bases':{
+'-':`Petit tour de toute la boîte à outils : les boîtes (variables), les carrefours (conditions), les répétitions (boucles), les machines (fonctions) et les classeurs (tables). Si un mot te semble flou, ouvre la leçon détaillée correspondante.`,
+'=':`Synthèse de la syntaxe Lua : déclarations locales, structures de contrôle, fonctions et tables. Vérifie surtout les spécificités de Lua par rapport à ce que tu connais : <code>~=</code>, index à partir de 1, <code>..</code> pour concaténer.`,
+'+':`Lua en une page : typage dynamique, truthiness (nil/false), tables 1-indexées comme seule structure, fonctions de première classe. Les pièges viennent souvent d'autres langages : <code>~=</code>, <code>#</code> avec trous, globales implicites.`},
+'rappel-roblox':{
+'-':`Tout le scripting Roblox en résumé : l'arbre du jeu, créer des pièces, réagir aux contacts, le classement, le temps, et les messages entre joueur et serveur. Chaque bloc renvoie à une leçon complète si tu veux plus de détails.`,
+'=':`Synthèse de l'API : services, Instances, signaux, leaderstats, bibliothèque task et RemoteEvents, plus le Lua intermédiaire (closures, tri, chaînes, modules). Le point clé : le serveur décide, le client demande.`,
+'+':`API Roblox condensée : DataModel, signaux, ordonnanceur task, modèle de réplication et d'autorité serveur, modules mis en cache par environnement. Le Lua intermédiaire (closures, comparateurs, motifs) est supposé connu.`},
+'tables-avancees':{
+'-':`Une table peut contenir d'autres tables, comme un classeur qui contient des fiches. Trier, c'est ranger les fiches dans un ordre, et c'est toi qui dis à Lua comment comparer deux fiches.`,
+'=':`Structures imbriquées, tri avec fonction de comparaison, et différence entre référence et copie. Pour supprimer pendant un parcours, itère à l'envers afin que les décalages de <code>table.remove</code> ne sautent aucun élément.`,
+'+':`<code>table.sort</code> n'est pas stable et exige un ordre strict faible. <code>table.clone</code> fait une copie superficielle. Les insertions et suppressions en tête sont en O(n) ; <code>table.move</code> sert aux copies de plages.`},
+'fonctions-avancees':{
+'-':`Une fonction peut se ranger dans une boîte comme un nombre, et se donner à une autre fonction. Une closure, c'est une fonction avec une petite mémoire : elle se souvient des boîtes qui existaient autour d'elle quand elle a été créée.`,
+'=':`Fonctions d'ordre supérieur (callbacks), closures qui capturent des upvalues, fonctions variadiques (<code>...</code>) et retours multiples. Ces outils permettent d'écrire du code générique et de garder un état privé.`,
+'+':`Closures lexicales à upvalues partagées par référence ; une nouvelle variable de boucle à chaque itération. <code>select("#", ...)</code> compte aussi les nil, <code>table.pack</code> fournit le champ n. Évite d'allouer des closures dans les chemins chauds.`},
+'chaines':{
+'-':`Une chaîne, c'est un collier de lettres. Tu peux le mettre en majuscules, en couper un morceau, chercher un mot dedans, ou le découper en plusieurs colliers. Les motifs sont des « gabarits » pour reconnaître des formes, comme « des chiffres ».`,
+'=':`Les chaînes sont immuables ; leurs méthodes (<code>s:upper()</code>, <code>s:sub()</code>…) renvoient de nouvelles chaînes. <code>string.format</code> formate, et les motifs (<code>%d</code>, <code>%a</code>, captures) analysent le texte.`,
+'+':`Les motifs Lua ne sont pas des regex : pas d'alternance, <code>-</code> est paresseux, <code>%b()</code> et <code>%f</code> existent. Indices 1-based, négatifs depuis la fin. <code>#</code> compte des octets : utilise <code>utf8.len</code> pour les accents.`},
+'modules':{
+'-':`Un ModuleScript, c'est une boîte à outils partagée : tu ranges tes fonctions dedans une seule fois, et chaque script qui en a besoin va la chercher avec <code>require</code>, au lieu de tout recopier.`,
+'=':`Un ModuleScript renvoie une valeur (souvent une table) que <code>require</code> récupère. Il n'est exécuté qu'une fois : les appels suivants renvoient la même table. Il sert à découper le code et à partager configuration et état.`,
+'+':`Système de modules à cache par environnement (serveur, chaque client), donc un singleton. Il doit renvoyer exactement une valeur ; évite les dépendances circulaires. Pattern courant : services côté serveur, contrôleurs côté client.`},
+'metatables':{
+'-':`Une métatable, c'est comme un mode d'emploi secret collé sur une table. Il dit quoi faire dans des cas spéciaux : « si on te demande une case vide, va voir là-bas », ou « si on t'additionne, fais comme ça ».`,
+'=':`La métatable définit des métaméthodes qui modifient le comportement d'une table : accès à une clé absente (<code>__index</code>), écriture (<code>__newindex</code>), opérateurs (<code>__add</code>, <code>__eq</code>), affichage (<code>__tostring</code>).`,
+'+':`Mécanisme de méta-programmation : chaîne de prototypes via <code>__index</code>, surcharge d'opérateurs, <code>__call</code>, <code>__mode</code> (tables faibles), <code>__metatable</code> (verrou). <code>rawget</code>/<code>rawset</code> les contournent. Interdit sur les Instances Roblox.`},
+'poo':{
+'-':`Une classe, c'est un moule à gâteaux ; chaque objet est un gâteau sorti du moule, avec ses propres décorations (ses valeurs). L'héritage, c'est un nouveau moule qui reprend l'ancien en ajoutant des détails.`,
+'=':`Orienté objet en Lua : une table-classe contient les méthodes, chaque objet est une table de données dont la métatable pointe vers la classe. Constructeur <code>new</code>, méthodes avec <code>:</code> et <code>self</code>, héritage par chaîne <code>__index</code>.`,
+'+':`Héritage prototypal : la classe enfant a pour <code>__index</code> le parent. L'appel au parent se fait explicitement : <code>Parent.methode(self, ...)</code>. Pas de membres privés natifs (convention <code>_</code> ou closures). Privilégie la composition.`},
+'erreurs':{
+'-':`Une erreur, c'est quand le script trébuche et s'arrête. <code>pcall</code> est un filet de sécurité : si la fonction trébuche, le script ne tombe pas, il récupère juste le message et peut réessayer.`,
+'=':`<code>error</code> lève une exception, et <code>pcall</code> l'attrape en renvoyant un statut et un message. Les opérations réseau comme les DataStores peuvent échouer : protège-les toujours et réessaie quelques fois avec un délai.`,
+'+':`<code>pcall</code>/<code>xpcall</code> sont la gestion d'exceptions de Lua (le yield est autorisé à l'intérieur). DataStores : quotas de requêtes, <code>UpdateAsync</code> pour l'atomicité, session locking, <code>BindToClose</code>, retries avec backoff exponentiel.`},
+'coroutines':{
+'-':`Une coroutine, c'est un lecteur de musique avec un bouton pause : elle joue un morceau de code, se met en pause (<code>yield</code>), et reprend exactement au même endroit quand on appuie sur play (<code>resume</code>).`,
+'=':`Les coroutines permettent une concurrence coopérative : une fonction suspend son exécution avec <code>yield</code> et la reprend avec <code>resume</code>, en échangeant des valeurs. <code>coroutine.wrap</code> sert à écrire des générateurs.`,
+'+':`Coroutines asymétriques stackful (on peut yield depuis une fonction appelée en profondeur). La bibliothèque <code>task</code> s'appuie dessus. <code>resume</code> renvoie le statut ; <code>wrap</code> propage les erreurs ; <code>coroutine.close</code> libère une coroutine suspendue.`},
+'types':{
+'-':`Les types, c'est comme des étiquettes sur des boîtes de rangement : « ici, uniquement des nombres ». Roblox Studio lit les étiquettes et te prévient si tu essaies de mettre du texte dans la boîte à nombres, avant même de lancer le jeu.`,
+'=':`Luau a un typage graduel : on annote variables et fonctions (<code>x: number</code>), on déclare des alias (<code>type Arme = {...}</code>), et Studio vérifie la cohérence avant l'exécution, de façon complète en <code>--!strict</code>.`,
+'+':`Système de types structurel graduel : inférence, unions et intersections, génériques, types de tables scellées, unions taguées, casts <code>::</code>, <code>typeof()</code>. Les modes nocheck, nonstrict et strict se choisissent par fichier.`},
+'projet-gacha':{
+'-':`Imagine une roue de fortune où la case « Commun » est immense et la case « Légendaire » minuscule : la flèche tombe plus souvent sur la grande case. Les poids, ce sont les tailles des cases, et la pitié est un bonus qui garantit un gros lot après beaucoup de malchance.`,
+'=':`Tirage pondéré par somme cumulée : on tire un nombre dans [0, total), puis on parcourt les objets en cumulant les poids. Un compteur de pitié force un tirage dans la zone rare après N échecs. Tout se passe côté serveur.`,
+'+':`Échantillonnage par distribution cumulative en O(n), ou par recherche binaire sur les cumuls pré-calculés. La pitié est un état par joueur à persister. Le résultat doit être tiré côté serveur, et Roblox impose d'afficher les probabilités pour les tirages payants.`},
+'projet-obby':{
+'-':`Dans un obby, les checkpoints sont comme des sauvegardes dans un jeu vidéo : quand tu en touches un, le jeu retient ta progression. Si tu tombes, tu réapparais au dernier checkpoint au lieu de tout recommencer.`,
+'=':`Progression par étapes stockée dans leaderstats, validée séquentiellement (étape suivante uniquement). Au respawn, <code>CharacterAdded</code> repositionne le modèle entier avec <code>PivotTo</code> sur le CFrame du checkpoint.`,
+'+':`Machine à états simple par joueur ; validation monotone et séquentielle contre le saut d'étapes. <code>PivotTo</code> déplace l'assemblage entier sans casser les joints. Les numéros peuvent passer par les attributs, et la progression par un DataStore.`},
+'projet-xp':{
+'-':`L'expérience, c'est comme remplir un seau : quand il déborde, tu montes d'un niveau, et ce qui a débordé reste dans un nouveau seau, plus grand. Si tu verses beaucoup d'un coup, tu peux remplir plusieurs seaux à la suite.`,
+'=':`Courbe d'XP (coût par niveau), et boucle <code>while</code> qui consomme l'XP tant qu'elle dépasse le coût du niveau courant, ce qui gère les gains multiples. La logique est isolée dans un module pour être testée.`,
+'+':`Fonction de coût paramétrable (linéaire, polynomiale, exponentielle) et boucle de consommation en O(niveaux gagnés). Pour des montants énormes, inverse la courbe en forme close. Module pur sans effet de bord, donc testable unitairement.`},
+'projet-manches':{
+'-':`Une manche, c'est comme une partie de chaises musicales : une pause, puis le jeu commence. Ceux qui sont éliminés sortent de la liste, et à la fin, ceux qui restent dans la liste ont gagné.`,
+'=':`Boucle de jeu à états (intermission, manche, résultat). Une table <code>vivants</code> indexée par joueur est mise à jour par les connexions <code>Died</code>, qu'on coupe à la fin de chaque manche pour éviter les fuites.`,
+'+':`Game loop séquentielle avec yields, état de manche local à l'itération. Les connexions sont scopées à la manche (<code>Disconnect</code>), et les joueurs déconnectés sont gérés via <code>player.Parent</code>. Pour l'interface, réplique l'état par une ValueBase ou un attribut.`},
+'projet-quotidien':{
+'-':`C'est comme un calendrier de l'Avent : une case par jour. Si tu viens tous les jours, les cadeaux grossissent ; si tu oublies un jour, tu recommences au début de la série.`,
+'=':`On compare <code>os.time()</code> à la date du dernier passage stockée dans un DataStore : moins de 24 h, refus ; entre 24 et 48 h, la série continue ; au-delà, elle repart à 1. L'heure est passée en paramètre pour pouvoir tester.`,
+'+':`Logique pure dépendant d'un horodatage injecté (testabilité), persistance DataStore. <code>os.time()</code> est en UTC et commun à tous les serveurs. Pense aux réclamations concurrentes : <code>UpdateAsync</code> rend l'opération atomique.`},
+'projet-combat':{
+'-':`Le temps de recharge, c'est comme reprendre son souffle entre deux coups : l'épée retient l'heure de son dernier coup et refuse de frapper tant que le délai n'est pas passé.`,
+'=':`Chaque arme est un objet avec ses dégâts, son délai et l'horodatage de sa dernière attaque. Le serveur valide la recharge, la distance et l'état de la cible avant d'appliquer <code>TakeDamage</code>.`,
+'+':`Encapsulation du cooldown par instance (horloge <code>time()</code> ou <code>os.clock()</code>). Validation autoritaire côté serveur : distance, rate limiting, état de la cible. Les dégâts aléatoires (critiques) sont tirés côté serveur.`}
+};
+
 const VOC={
 'programmer':{
 '-':[['Programme',"Une liste d'instructions que l'ordinateur suit à la lettre, dans l'ordre."],['Instruction',"Un ordre simple donné à l'ordinateur, en général une ligne de code."],['Langage de programmation',"Une langue précise que l'ordinateur sait lire : Luau en est une."],['Code',"Le texte d'un programme, écrit par un humain."],['Exécuter',"Faire tourner un programme : l'ordinateur lit et applique les instructions."],['Bug',"Une erreur dans un programme. La chercher et la corriger s'appelle déboguer."]],
@@ -2583,7 +3626,31 @@ const VOC={
 'types':{
 '-':[['Type',"La sorte d'une valeur : number, string, boolean…"],['Annotation',"Une indication écrite dans le code, comme vie: number, pour dire quel type on attend."],['Vérification',"Studio prévient d'une erreur de type avant même de lancer le jeu."]],
 '=':[['Typage statique vs dynamique',"Vérifier les types avant l'exécution, ou seulement pendant."],['Alias de type',"type Arme = {...} donne un nom à une forme de table."],['Type optionnel',"string? signifie : une chaîne ou nil."],['Mode strict',"--!strict active toutes les vérifications."]],
-'+':[['Typage graduel',"Modes nocheck, nonstrict et strict ; inférence locale."],['Types avancés',"Unions, intersections, génériques <T>, types fonction, typeof(expr)."],['Cast',"expr :: Type force le type vu par l'analyseur, sans conversion à l'exécution."],['Unions taguées',"{kind: \"a\", ...} | {kind: \"b\", ...} : affinage selon la valeur de kind."]]}
+'+':[['Typage graduel',"Modes nocheck, nonstrict et strict ; inférence locale."],['Types avancés',"Unions, intersections, génériques <T>, types fonction, typeof(expr)."],['Cast',"expr :: Type force le type vu par l'analyseur, sans conversion à l'exécution."],['Unions taguées',"{kind: \"a\", ...} | {kind: \"b\", ...} : affinage selon la valeur de kind."]]},
+'projet-gacha':{
+'-':[['Gacha',"Un tirage au sort payant qui donne un objet au hasard."],['Rareté',"Le niveau de rareté d'un objet : Commun, Rare, Épique, Légendaire."],['Poids',"Un nombre qui dit à quel point un objet sort souvent : plus il est grand, plus l'objet est fréquent."],['Pitié',"Une garantie : après beaucoup de tirages sans chance, le prochain donne un objet rare."]],
+'=':[['Tirage pondéré',"Choix aléatoire où chaque élément a une probabilité proportionnelle à son poids."],['Somme cumulée',"Total des poids additionnés au fur et à mesure ; sert à trouver l'objet tiré."],['Probabilité',"Poids de l'objet divisé par le total : 9 / 100 = 9 %."],['Autorité serveur',"Le tirage se fait sur le serveur pour empêcher la triche."]],
+'+':[['CDF',"Échantillonnage par fonction de répartition : recherche linéaire ou binaire dans les cumuls."],['Pity timer',"Compteur persistant par joueur ; considéré par Roblox comme un modificateur de probabilité."],['Divulgation',"Les tirages payants (Robux ou monnaie achetée en Robux) doivent afficher les probabilités exactes."],['RNG',"Random.new(seed) donne un générateur reproductible, utile pour les tests."]]},
+'projet-obby':{
+'-':[['Obby',"Un parcours d'obstacles qu'on traverse en sautant."],['Checkpoint',"Un point de sauvegarde où l'on réapparaît après une chute."],['Réapparition',"Le retour du personnage dans le jeu après sa mort (respawn)."],['Étape',"Le numéro du dernier checkpoint atteint."]],
+'=':[['CharacterAdded',"Événement du Player déclenché à chaque apparition de son personnage."],['PivotTo',"Déplace un modèle entier vers un CFrame."],['Attribut',"Donnée personnalisée attachée à une Instance : SetAttribute / GetAttribute."],['Validation séquentielle',"N'accepter que l'étape suivante pour empêcher les raccourcis."]],
+'+':[['Machine à états',"La progression est un état monotone par joueur, avec des transitions validées."],['Assemblage',"PivotTo déplace toutes les pièces reliées sans casser les joints."],['Persistance',"L'étape se sauvegarde dans un DataStore pour reprendre plus tard."]]},
+'projet-xp':{
+'-':[['XP',"Points d'expérience gagnés en jouant."],['Niveau',"Le rang du joueur, qui monte quand il a assez d'XP."],['Monter de niveau',"Passer au niveau suivant en dépensant l'XP nécessaire."]],
+'=':[['Courbe de progression',"La formule qui donne l'XP nécessaire à chaque niveau."],['Reste',"L'XP en trop après une montée de niveau, conservée pour la suite."],['Module testable',"Logique isolée dans un ModuleScript, vérifiable sans lancer tout le jeu."]],
+'+':[['Croissance',"Linéaire (100n), quadratique (50n²) ou exponentielle (100·1.5ⁿ) selon le rythme voulu."],['Forme close',"Inverser la courbe permet de calculer le niveau directement, sans boucle."],['Fonction pure',"ajouterXP ne modifie que les données reçues : facile à tester."]]},
+'projet-manches':{
+'-':[['Manche',"Une partie chronométrée qui se répète."],['Intermission',"La pause entre deux manches."],['Survivant',"Un joueur encore en vie à la fin de la manche."]],
+'=':[['Boucle de jeu',"Le while true qui enchaîne intermission, manche et résultat."],['État de partie',"Où en est la partie : attente, en cours, terminée."],['Nettoyage',"Couper les connexions d'une manche avant la suivante."]],
+'+':[['Scope de connexions',"Durée de vie des connexions liée à la manche, coupées explicitement."],['Clés faibles',"Une table indexée par Player garde le joueur en mémoire : vide-la à chaque manche."],['Réplication d\'état',"Publier l'état dans une ValueBase ou un attribut pour l'interface des clients."]]},
+'projet-quotidien':{
+'-':[['Récompense quotidienne',"Un cadeau que l'on peut récupérer une fois par jour."],['Série',"Le nombre de jours de suite où le joueur est revenu."],['Horodatage',"Une date écrite sous forme de nombre de secondes."]],
+'=':[['os.time()',"Nombre de secondes depuis le 1er janvier 1970 (UTC)."],['Durée',"Différence entre deux horodatages, en secondes."],['Testabilité',"Passer l'heure en paramètre permet de tester sans attendre."]],
+'+':[['Injection de dépendance',"L'horloge est fournie par l'appelant au lieu d'être lue à l'intérieur."],['Atomicité',"UpdateAsync évite qu'un joueur réclame deux fois sur deux serveurs."],['Fuseaux',"os.time() est en UTC ; pour un reset à minuit local, il faudrait os.date(\"!*t\")."]]},
+'projet-combat':{
+'-':[['Dégâts',"Les points de vie retirés par une attaque."],['Temps de recharge',"Le délai à attendre entre deux attaques (cooldown)."],['Coup critique',"Une attaque chanceuse qui fait plus de dégâts."]],
+'=':[['Horodatage',"Instant noté avec time() pour mesurer le délai écoulé."],['Validation serveur',"Le serveur vérifie distance, recharge et cible avant d'appliquer les dégâts."],['Objet arme',"Chaque arme garde ses propres valeurs et sa propre recharge."]],
+'+':[['Horloge monotone',"time() ou os.clock() pour mesurer des délais, jamais os.time() (résolution d'une seconde)."],['Anti-triche',"Contrôles de distance, rate limiting, état vivant de la cible."],['Hitbox',"En production, détection par raycast ou GetPartBoundsInBox plutôt que Touched."]]}
 };
 
 {
@@ -2591,7 +3658,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L_=id=>LESSONS.find(l=>l.id===id);
 const ids=m=>LESSONS.filter(l=>l.mod===m).map(l=>l.id);
-const BASES=ids('Les bases du Lua'),ROBLOX=ids('Scripter dans Roblox'),INTER=ids('Lua intermédiaire'),AVANCE=ids('Lua avancé');
+const BASES=ids('Les bases du Lua'),ROBLOX=ids('Scripter dans Roblox'),INTER=ids('Lua intermédiaire'),AVANCE=ids('Lua avancé'),PROJETS=ids('Projets de jeu');
 const LEVELS=[
  {id:'deb-',g:'deb',s:'−',v:'-',t:'Débutant −',d:"Je n'ai jamais programmé de ma vie."},
  {id:'deb=',g:'deb',s:'=',v:'=',t:'Débutant =',d:"Je connais quelques notions de programmation ou j'ai déjà un peu codé, mais je ne connais rien au Lua."},
@@ -2601,14 +3668,15 @@ const LEVELS=[
  {id:'int+',g:'int',s:'+',v:'+',t:'Intermédiaire +',d:"Je connais un peu le Lua et au moins un autre langage de programmation."},
  {id:'avance',g:'adv',s:'A',v:'=',t:'Avancé',d:"Je connais déjà bien le Lua."},
  {id:'expert',g:'adv',s:'E',v:'+',t:'Expert',d:"Je connais bien le Lua et au moins un autre langage de programmation."}];
-const GROUPS={deb:['Débutant',"Toutes les bases du Lua, pas à pas, puis le scripting Roblox."],int:['Intermédiaire',"Un rappel rapide des bases, puis le Lua pour Roblox et le Lua intermédiaire."],adv:['Avancé et expert',"Un rappel rapide du reste, puis les concepts avancés du Lua."]};
+const GROUPS={deb:['Débutant',"Toutes les bases du Lua pas à pas, puis Roblox, le Lua intermédiaire et avancé, et les projets de jeu."],int:['Intermédiaire',"Un rappel rapide des bases, puis Roblox, le Lua intermédiaire et avancé, et les projets de jeu."],adv:['Avancé et expert',"Un rappel rapide de tout le reste, puis les concepts avancés du Lua et les projets de jeu."]};
+const ETITLE={'-':'En clair','=':"L'essentiel",'+':'En bref'};
 const VTITLE={'-':'Vocabulaire et rappels','=':'Vocabulaire du programmeur','+':'Pour les développeurs'};
 const VDESC={'-':'Vocabulaire de base de la programmation, avec des rappels à chaque leçon.','=':'Vocabulaire de programmation plus poussé, et quelques rappels.','+':'Vocabulaire avancé et comparaisons avec les autres langages.'};
 function pathOf(lv){
   if(!lv)return[];
-  if(lv.g==='deb')return(lv.v==='-'?['programmer']:[]).concat(BASES,ROBLOX);
-  if(lv.g==='int')return['rappel-bases'].concat(ROBLOX,INTER);
-  return['rappel-bases','rappel-roblox'].concat(AVANCE);
+  if(lv.g==='deb')return(lv.v==='-'?['programmer']:[]).concat(BASES,ROBLOX,INTER,AVANCE,PROJETS);
+  if(lv.g==='int')return['rappel-bases'].concat(ROBLOX,INTER,AVANCE,PROJETS);
+  return['rappel-bases','rappel-roblox'].concat(AVANCE,PROJETS);
 }
 const KEY='atelierLuau.v1';
 let st={done:{},drafts:{},level:null,last:null};
@@ -2683,7 +3751,7 @@ function showLevels(){
   $('#lesson').innerHTML=`<p class="mod">Ton parcours</p><h2>Quel est ton niveau ?</h2>
   <p>Choisis la description qui te ressemble le plus. Ton niveau décide des leçons de ton parcours et du vocabulaire qui les accompagne. Tu peux en changer à tout moment, et tes exercices réussis sont conservés.</p>
   <div class="groups">${Object.entries(GROUPS).map(([g,[t,d]])=>`<section class="group"><h3>${t}</h3><p>${d}</p><div class="cards">${LEVELS.filter(l=>l.g===g).map(l=>{const p=pathOf(l);return`<button class="card" data-level="${l.id}" aria-pressed="${lv&&lv.id===l.id}"><b><span class="sig">${l.s}</span>${esc(l.t)}</b><span class="sub">${esc(l.d)}</span><span class="plan">${p.length} leçons · ${esc(VTITLE[l.v].toLowerCase())}</span></button>`}).join('')}</div></section>`).join('')}</div>
-  <div class="voc" style="margin-top:28px"><h3>Comment lire les niveaux</h3><dl><dt>− , = , +</dt><dd>Ton expérience de la programmation en général. ${esc(VDESC['-'])} ${esc(VDESC['='])} ${esc(VDESC['+'])}</dd><dt>Débutant, Intermédiaire, Avancé</dt><dd>Ta connaissance du Lua : toutes les bases, le Lua sans les bases avec un rappel, ou directement les concepts avancés avec un rappel du reste.</dd></dl></div>`;
+  <div class="voc" style="margin-top:28px"><h3>Comment lire les niveaux</h3><dl><dt>− , = , +</dt><dd>Ton expérience de la programmation en général. ${esc(VDESC['-'])} ${esc(VDESC['='])} ${esc(VDESC['+'])}</dd><dt>Débutant, Intermédiaire, Avancé</dt><dd>Ta connaissance du Lua : toutes les bases en détail, les bases en rappel express, ou tout le reste en rappel express. Tous les parcours mènent aux mêmes notions avancées et aux mêmes projets de jeu.</dd><dt>Même contenu, expliqué autrement</dt><dd>Chaque leçon commence par une explication adaptée à ton niveau (« En clair », « L'essentiel » ou « En bref ») et se termine par son vocabulaire. Les leçons hors de ton parcours restent ouvertes dans « Autres leçons ».</dd></dl></div>`;
   renderTop();setHash('niveau');window.scrollTo({top:0});
 }
 function showLexique(){
@@ -2706,7 +3774,9 @@ function show(id,scroll){
   const seq=pi>=0?path:LESSONS.map(l=>l.id);const si=seq.indexOf(cur.id);
   const prev=L_(seq[si-1]),next=L_(seq[si+1]);
   const x=cur.x,v=(lv||LEVELS[1]).v,vt=VOC[cur.id]&&VOC[cur.id][v];
-  $('#lesson').innerHTML=`<p class="mod">${esc(cur.mod)}${pi>=0?' · leçon '+(pi+1)+' sur '+path.length:x?' · leçon facultative':''}</p><h2>${esc(cur.t)}</h2>${cur.h}
+  const ex1=EXPL[cur.id]&&EXPL[cur.id][v];
+  $('#lesson').innerHTML=`<p class="mod">${esc(cur.mod)}${pi>=0?' · leçon '+(pi+1)+' sur '+path.length:x?' · leçon facultative':''}</p><h2>${esc(cur.t)}</h2>
+  ${ex1?`<aside class="idee"><b>${ETITLE[v]}</b><p>${ex1}</p></aside>`:''}${cur.h}
   ${vt?`<aside class="voc"><h3>${VTITLE[v]}</h3><dl>${vt.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></aside>`:''}
   <div class="ex"><div class="hd">Exemple<button class="btn sm" id="loadEx">Charger dans l'éditeur</button></div><pre>${esc(cur.ex)}</pre></div>
   ${x?`<div class="exo"><h3>À toi de jouer</h3><p>${x.c}</p>

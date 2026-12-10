@@ -6,9 +6,13 @@ Application web pour apprendre le **Lua (Luau)** afin de créer des jeux **Roblo
 
 | Niveau | Contenu |
 |---|---|
-| Débutant − / = / + | Toutes les bases du Lua, puis le scripting Roblox (+ « C'est quoi, programmer ? » pour Débutant −) |
-| Intermédiaire − / = / + | Rappel express des bases, scripting Roblox, Lua intermédiaire |
-| Avancé / Expert | Rappels express, puis concepts avancés (métatables, POO, erreurs et DataStore, coroutines, types Luau) |
+| Débutant − / = / + | Toutes les bases en détail, Roblox, Lua intermédiaire, Lua avancé, projets (+ « C'est quoi, programmer ? » pour Débutant −) |
+| Intermédiaire − / = / + | Rappel express des bases, Roblox, Lua intermédiaire, Lua avancé, projets |
+| Avancé / Expert | Rappels express (bases, Roblox et Lua intermédiaire), Lua avancé, projets |
+
+Tous les parcours mènent aux mêmes notions et aux mêmes projets ; seule la manière d'expliquer change. Chaque leçon s'ouvre sur une explication adaptée au niveau (« En clair », « L'essentiel », « En bref ») et se termine par son vocabulaire.
+
+Projets de jeu : gacha (tirage pondéré et pitié), obby avec checkpoints, niveaux et XP, système de manches, récompense quotidienne, combat avec temps de recharge.
 
 Le signe (−, =, +) règle le vocabulaire de programmation affiché dans chaque leçon : bases et rappels, vocabulaire plus poussé, ou vocabulaire avancé pour les développeurs. Avancé utilise le niveau « = », Expert le niveau « + ». Un lexique regroupe tous les termes du parcours.
 
@@ -29,10 +33,13 @@ src/
   engine.js         pont Fengari, transformations Luau → Lua 5.3, ModuleScripts (--!module)
   lessons.js        leçons de base et Roblox
   more.js           introduction, rappels express, leçons intermédiaires et avancées
+  projets.js        projets de jeu (gacha, obby, XP, manches, quotidien, combat)
+  expl.js           explication d'introduction par leçon et par niveau (−, =, +)
   voc.js            vocabulaire par leçon et par niveau (−, =, +)
   ui.js             interface : niveaux, sommaire, exercices, scène, lexique
 tests/
   solutions.test.js vérifie que chaque solution passe et que chaque code de départ échoue
+  ui_check.py       parcourt l'interface dans Chromium (Playwright) : 8 niveaux, encadrés, 31 exercices
 ```
 
 ## Développement
@@ -41,8 +48,9 @@ tests/
 npm install        # fengari pour les tests, fengari-web pour local.html
 python3 build.py   # régénère index.html et local.html
 npm test           # exécute toutes les solutions dans le simulateur
+python3 tests/ui_check.py   # test de l'interface (nécessite Playwright + Chromium)
 ```
 
 ## Limites du simulateur
 
-Pas de physique (rien ne tombe), pas de rotations, d'interface graphique ni de son. Les annotations de type Luau sont acceptées mais pas vérifiées, et `continue` n'est pas pris en charge.
+Pas de physique (rien ne tombe), pas de rotations (les CFrame ne gèrent que la position), d'interface graphique ni de son. Les annotations de type Luau sont acceptées mais pas vérifiées, et `continue` n'est pas pris en charge.

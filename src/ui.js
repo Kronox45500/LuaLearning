@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L_=id=>LESSONS.find(l=>l.id===id);
 const ids=m=>LESSONS.filter(l=>l.mod===m).map(l=>l.id);
-const BASES=ids('Les bases du Lua'),ROBLOX=ids('Scripter dans Roblox'),INTER=ids('Lua intermédiaire'),AVANCE=ids('Lua avancé');
+const BASES=ids('Les bases du Lua'),ROBLOX=ids('Scripter dans Roblox'),INTER=ids('Lua intermédiaire'),AVANCE=ids('Lua avancé'),PROJETS=ids('Projets de jeu');
 const LEVELS=[
  {id:'deb-',g:'deb',s:'−',v:'-',t:'Débutant −',d:"Je n'ai jamais programmé de ma vie."},
  {id:'deb=',g:'deb',s:'=',v:'=',t:'Débutant =',d:"Je connais quelques notions de programmation ou j'ai déjà un peu codé, mais je ne connais rien au Lua."},
@@ -13,14 +13,15 @@ const LEVELS=[
  {id:'int+',g:'int',s:'+',v:'+',t:'Intermédiaire +',d:"Je connais un peu le Lua et au moins un autre langage de programmation."},
  {id:'avance',g:'adv',s:'A',v:'=',t:'Avancé',d:"Je connais déjà bien le Lua."},
  {id:'expert',g:'adv',s:'E',v:'+',t:'Expert',d:"Je connais bien le Lua et au moins un autre langage de programmation."}];
-const GROUPS={deb:['Débutant',"Toutes les bases du Lua, pas à pas, puis le scripting Roblox."],int:['Intermédiaire',"Un rappel rapide des bases, puis le Lua pour Roblox et le Lua intermédiaire."],adv:['Avancé et expert',"Un rappel rapide du reste, puis les concepts avancés du Lua."]};
+const GROUPS={deb:['Débutant',"Toutes les bases du Lua pas à pas, puis Roblox, le Lua intermédiaire et avancé, et les projets de jeu."],int:['Intermédiaire',"Un rappel rapide des bases, puis Roblox, le Lua intermédiaire et avancé, et les projets de jeu."],adv:['Avancé et expert',"Un rappel rapide de tout le reste, puis les concepts avancés du Lua et les projets de jeu."]};
+const ETITLE={'-':'En clair','=':"L'essentiel",'+':'En bref'};
 const VTITLE={'-':'Vocabulaire et rappels','=':'Vocabulaire du programmeur','+':'Pour les développeurs'};
 const VDESC={'-':'Vocabulaire de base de la programmation, avec des rappels à chaque leçon.','=':'Vocabulaire de programmation plus poussé, et quelques rappels.','+':'Vocabulaire avancé et comparaisons avec les autres langages.'};
 function pathOf(lv){
   if(!lv)return[];
-  if(lv.g==='deb')return(lv.v==='-'?['programmer']:[]).concat(BASES,ROBLOX);
-  if(lv.g==='int')return['rappel-bases'].concat(ROBLOX,INTER);
-  return['rappel-bases','rappel-roblox'].concat(AVANCE);
+  if(lv.g==='deb')return(lv.v==='-'?['programmer']:[]).concat(BASES,ROBLOX,INTER,AVANCE,PROJETS);
+  if(lv.g==='int')return['rappel-bases'].concat(ROBLOX,INTER,AVANCE,PROJETS);
+  return['rappel-bases','rappel-roblox'].concat(AVANCE,PROJETS);
 }
 const KEY='atelierLuau.v1';
 let st={done:{},drafts:{},level:null,last:null};
@@ -95,7 +96,7 @@ function showLevels(){
   $('#lesson').innerHTML=`<p class="mod">Ton parcours</p><h2>Quel est ton niveau ?</h2>
   <p>Choisis la description qui te ressemble le plus. Ton niveau décide des leçons de ton parcours et du vocabulaire qui les accompagne. Tu peux en changer à tout moment, et tes exercices réussis sont conservés.</p>
   <div class="groups">${Object.entries(GROUPS).map(([g,[t,d]])=>`<section class="group"><h3>${t}</h3><p>${d}</p><div class="cards">${LEVELS.filter(l=>l.g===g).map(l=>{const p=pathOf(l);return`<button class="card" data-level="${l.id}" aria-pressed="${lv&&lv.id===l.id}"><b><span class="sig">${l.s}</span>${esc(l.t)}</b><span class="sub">${esc(l.d)}</span><span class="plan">${p.length} leçons · ${esc(VTITLE[l.v].toLowerCase())}</span></button>`}).join('')}</div></section>`).join('')}</div>
-  <div class="voc" style="margin-top:28px"><h3>Comment lire les niveaux</h3><dl><dt>− , = , +</dt><dd>Ton expérience de la programmation en général. ${esc(VDESC['-'])} ${esc(VDESC['='])} ${esc(VDESC['+'])}</dd><dt>Débutant, Intermédiaire, Avancé</dt><dd>Ta connaissance du Lua : toutes les bases, le Lua sans les bases avec un rappel, ou directement les concepts avancés avec un rappel du reste.</dd></dl></div>`;
+  <div class="voc" style="margin-top:28px"><h3>Comment lire les niveaux</h3><dl><dt>− , = , +</dt><dd>Ton expérience de la programmation en général. ${esc(VDESC['-'])} ${esc(VDESC['='])} ${esc(VDESC['+'])}</dd><dt>Débutant, Intermédiaire, Avancé</dt><dd>Ta connaissance du Lua : toutes les bases en détail, les bases en rappel express, ou tout le reste en rappel express. Tous les parcours mènent aux mêmes notions avancées et aux mêmes projets de jeu.</dd><dt>Même contenu, expliqué autrement</dt><dd>Chaque leçon commence par une explication adaptée à ton niveau (« En clair », « L'essentiel » ou « En bref ») et se termine par son vocabulaire. Les leçons hors de ton parcours restent ouvertes dans « Autres leçons ».</dd></dl></div>`;
   renderTop();setHash('niveau');window.scrollTo({top:0});
 }
 function showLexique(){
@@ -118,7 +119,9 @@ function show(id,scroll){
   const seq=pi>=0?path:LESSONS.map(l=>l.id);const si=seq.indexOf(cur.id);
   const prev=L_(seq[si-1]),next=L_(seq[si+1]);
   const x=cur.x,v=(lv||LEVELS[1]).v,vt=VOC[cur.id]&&VOC[cur.id][v];
-  $('#lesson').innerHTML=`<p class="mod">${esc(cur.mod)}${pi>=0?' · leçon '+(pi+1)+' sur '+path.length:x?' · leçon facultative':''}</p><h2>${esc(cur.t)}</h2>${cur.h}
+  const ex1=EXPL[cur.id]&&EXPL[cur.id][v];
+  $('#lesson').innerHTML=`<p class="mod">${esc(cur.mod)}${pi>=0?' · leçon '+(pi+1)+' sur '+path.length:x?' · leçon facultative':''}</p><h2>${esc(cur.t)}</h2>
+  ${ex1?`<aside class="idee"><b>${ETITLE[v]}</b><p>${ex1}</p></aside>`:''}${cur.h}
   ${vt?`<aside class="voc"><h3>${VTITLE[v]}</h3><dl>${vt.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></aside>`:''}
   <div class="ex"><div class="hd">Exemple<button class="btn sm" id="loadEx">Charger dans l'éditeur</button></div><pre>${esc(cur.ex)}</pre></div>
   ${x?`<div class="exo"><h3>À toi de jouer</h3><p>${x.c}</p>
