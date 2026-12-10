@@ -24,7 +24,7 @@ async def main():
             total = int(prog.split('/')[1].split()[0])
             print(f'{lv:7} | {head} | {prog} | studs={studs} | sommaire={path}')
             if studs!=total or path!=total: probs.append(f'{lv}: compteurs incohérents')
-            ids = await pg.evaluate("[...document.querySelectorAll('#toc > button[data-id]')].map(b=>b.dataset.id).filter(i=>!['bac-a-sable','lexique','niveau'].includes(i))")
+            ids = await pg.evaluate("[...document.querySelectorAll('#toc > button[data-id]')].map(b=>b.dataset.id).filter(i=>!['bac-a-sable','lexique','niveau','projets'].includes(i))")
             for i in ids:
                 await pg.evaluate(f"location.hash='{i}'"); await pg.wait_for_timeout(60)
                 idee = await pg.locator('.idee b').all_inner_texts(); voc = await pg.locator('.voc h3').all_inner_texts()
@@ -36,7 +36,7 @@ async def main():
             if n<40: probs.append(f'{lv}: lexique trop court ({n})')
         # tous les exercices via l'interface (niveau expert)
         allids = await pg.evaluate("LESSONS.filter(l=>l.x).map(l=>l.id)") if False else None
-        ids = await pg.evaluate("[...document.querySelectorAll('#toc button[data-id]')].map(b=>b.dataset.id).filter(i=>!['bac-a-sable','lexique','niveau'].includes(i))")
+        ids = await pg.evaluate("[...document.querySelectorAll('#toc button[data-id]')].map(b=>b.dataset.id).filter(i=>!['bac-a-sable','lexique','niveau','projets'].includes(i))")
         for i in ids:
             await pg.evaluate(f"location.hash='{i}'"); await pg.wait_for_timeout(80)
             await pg.click('#showSol'); await pg.click('#loadSol'); await pg.click('#check'); await pg.wait_for_timeout(120)
@@ -50,6 +50,27 @@ async def main():
         await pg.click('#lvl'); await pg.click('[data-level="deb-"]'); await pg.wait_for_timeout(150)
         print('après exercices, Débutant − :', await pg.inner_text('#prog'), '| studs allumés :', await pg.locator('#studs li.on').count())
         await pg.screenshot(path='/tmp/after.png')
+        # bibliothèque de projets
+        await pg.goto(URL+'#projets'); await pg.wait_for_timeout(200)
+        nb = await pg.locator('.card').count()
+        if nb != 13: probs.append(f'bibliothèque : {nb} cartes au lieu de 13')
+        await pg.click('[data-filtre="Expert"]'); await pg.wait_for_timeout(100)
+        if await pg.locator('.card').count() != 2: probs.append('filtre Expert')
+        await pg.click('[data-filtre="Tous"]')
+        pids = await pg.evaluate("BIBLIO.map(p=>p.id)")
+        for pid in pids:
+            await pg.evaluate(f"location.hash='proj-{pid}'"); await pg.wait_for_timeout(80)
+            await pg.click('#run'); await pg.wait_for_timeout(150)
+            for _ in range(2):
+                await pg.click('.sim[data-sim="__toucherTout()"]'); await pg.wait_for_timeout(60)
+            errs_out = await pg.locator('#out .e').all_inner_texts()
+            nfiles = await pg.locator('.file').count()
+            if errs_out: probs.append(f'projet {pid}: {errs_out[:2]}')
+            if nfiles < 1: probs.append(f'projet {pid}: aucun fichier affiché')
+        print('projets testés :', len(pids))
+        await pg.evaluate("location.hash='proj-oeufs-familiers'"); await pg.wait_for_timeout(150)
+        await pg.screenshot(path='/tmp/projet.png')
+        await pg.goto(URL+'#projets'); await pg.wait_for_timeout(200); await pg.screenshot(path='/tmp/biblio.png')
         m = await b.new_page(viewport={'width':390,'height':844}); await m.goto(URL+'#projet-gacha'); await m.wait_for_timeout(500)
         w = await m.evaluate('document.documentElement.scrollWidth'); 
         if w>390: probs.append(f'mobile: largeur {w}px')

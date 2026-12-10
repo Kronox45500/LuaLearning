@@ -5,7 +5,7 @@
   "description": "Atelier Luau : apprendre le Lua pour créer des jeux Roblox",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node tests/solutions.test.js"
+    "test": "node tests/solutions.test.js && node tests/bibliotheque.test.js"
   },
   "devDependencies": {
     "fengari": "0.1.4",

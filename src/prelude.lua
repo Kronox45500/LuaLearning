@@ -79,6 +79,9 @@ function math.clamp(x, a, b) return math.max(a, math.min(b, x)) end
 function math.round(x) return math.floor(x + 0.5) end
 function math.sign(x) return x > 0 and 1 or (x < 0 and -1 or 0) end
 function table.find(t, v) for i, x in ipairs(t) do if x == v then return i end end return nil end
+function table.clone(t) local r = {} for k, v in pairs(t) do r[k] = v end return setmetatable(r, getmetatable(t)) end
+function table.freeze(t) return t end
+function table.isfrozen() return false end
 function table.clear(t) for k in pairs(t) do t[k] = nil end end
 function string.split(s, sep)
   sep = sep or ","
@@ -454,6 +457,11 @@ function M.LoadCharacter(self)
   if D[self].ClassName ~= "Player" then error("LoadCharacter n'existe que sur un Player", 2) end
   __spawnChar(self)
 end
+function M.BindToClose(self, f)
+  if D[self].ClassName ~= "DataModel" then error("BindToClose n'existe que sur game", 2) end
+  __fermeture = __fermeture or {}
+  table.insert(__fermeture, f)
+end
 function M.TakeDamage(self, n) self.Health = self.Health - n end
 function M.FireServer(self, ...)
   local p = M.GetPlayers(game.Players)[1]
@@ -697,10 +705,15 @@ function __toucherTout()
   if n == 0 then info("Aucune pièce n'écoute l'événement Touched") end
   __runAll(clock + 3)
 end
-function __defModule(name, src)
+function __defModule(name, src, where)
   local m = newInstance("ModuleScript")
   D[m].Name, D[m]._src = name, src
-  setParent(m, M.FindFirstChild(game, "ReplicatedStorage"))
+  local parent = M.FindFirstChild(game, where or "ReplicatedStorage")
+  if not parent then
+    warn("--!module " .. name .. " : service inconnu « " .. tostring(where) .. " », rangé dans ReplicatedStorage")
+    parent = M.FindFirstChild(game, "ReplicatedStorage")
+  end
+  setParent(m, parent)
 end
 function __quitter(p)
   local d = D[p]

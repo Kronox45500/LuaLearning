@@ -12,7 +12,18 @@ Application web pour apprendre le **Lua (Luau)** afin de créer des jeux **Roblo
 
 Tous les parcours mènent aux mêmes notions et aux mêmes projets ; seule la manière d'expliquer change. Chaque leçon s'ouvre sur une explication adaptée au niveau (« En clair », « L'essentiel », « En bref ») et se termine par son vocabulaire.
 
-Projets de jeu : gacha (tirage pondéré et pitié), obby avec checkpoints, niveaux et XP, système de manches, récompense quotidienne, combat avec temps de recharge.
+Projets guidés (leçons avec exercice) : gacha, obby avec checkpoints, niveaux et XP, système de manches, récompense quotidienne, combat avec temps de recharge.
+
+## Bibliothèque de projets
+
+13 projets complets à reprendre dans un jeu ou à utiliser comme base d'entraînement, chacun avec ses scripts (emplacement exact dans Roblox Studio, bouton Copier), une version exécutable dans l'atelier et trois défis :
+
+| Difficulté | Projets |
+|---|---|
+| Facile | Brique mortelle, plateforme qui disparaît, pièces qui réapparaissent, pad de vitesse |
+| Moyen | Porte payante, téléporteurs reliés, sauvegarde automatique des stats (DataStore), boutique avec RemoteEvent |
+| Difficile | Œufs à familiers (gacha complet), manches avec arène et lobby, vagues d'ennemis |
+| Expert | Inventaire orienté objet et sauvegardé, système de quêtes |
 
 Le signe (−, =, +) règle le vocabulaire de programmation affiché dans chaque leçon : bases et rappels, vocabulaire plus poussé, ou vocabulaire avancé pour les développeurs. Avancé utilise le niveau « = », Expert le niveau « + ». Un lexique regroupe tous les termes du parcours.
 
@@ -36,10 +47,12 @@ src/
   projets.js        projets de jeu (gacha, obby, XP, manches, quotidien, combat)
   expl.js           explication d'introduction par leçon et par niveau (−, =, +)
   voc.js            vocabulaire par leçon et par niveau (−, =, +)
+  bibliotheque.js   bibliothèque de projets (scripts Studio, mise en place, simulation, défis)
   ui.js             interface : niveaux, sommaire, exercices, scène, lexique
 tests/
   solutions.test.js vérifie que chaque solution passe et que chaque code de départ échoue
-  ui_check.py       parcourt l'interface dans Chromium (Playwright) : 8 niveaux, encadrés, 31 exercices
+  bibliotheque.test.js exécute chaque projet de la bibliothèque avec des actions simulées
+  ui_check.py       parcourt l'interface dans Chromium (Playwright) : 8 niveaux, encadrés, 31 exercices, 13 projets
 ```
 
 ## Développement
@@ -47,7 +60,7 @@ tests/
 ```bash
 npm install        # fengari pour les tests, fengari-web pour local.html
 python3 build.py   # régénère index.html et local.html
-npm test           # exécute toutes les solutions dans le simulateur
+npm test           # exécute toutes les solutions et tous les projets dans le simulateur
 python3 tests/ui_check.py   # test de l'interface (nécessite Playwright + Chromium)
 ```
 

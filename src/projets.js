@@ -1,7 +1,7 @@
 {
 const _i=LESSONS.findIndex(l=>l.id==='bac-a-sable');
 LESSONS.splice(_i,0,
-{id:'projet-gacha',mod:'Projets de jeu',t:'Projet : un gacha',
+{id:'projet-gacha',mod:'Projets guidés',t:'Projet : un gacha',
 h:`<p>Un <b>gacha</b> est un tirage au sort : le joueur dépense une monnaie et reçoit un objet au hasard, plus ou moins rare (un œuf qui éclot en familier, un coffre, une roue…). Le cœur du système est un <b>tirage pondéré</b> : chaque objet a un <b>poids</b>, et plus son poids est grand, plus il sort souvent.</p>
 <pre>Commun 60 | Rare 30 | Épique 9 | Légendaire 1      → total 100
 tirage = math.random() * 100   -- un nombre entre 0 et 100
@@ -190,7 +190,7 @@ end
 
 return Gacha`}},
 
-{id:'projet-obby',mod:'Projets de jeu',t:'Projet : un obby avec checkpoints',
+{id:'projet-obby',mod:'Projets guidés',t:'Projet : un obby avec checkpoints',
 h:`<p>Un <b>obby</b> (parcours d'obstacles) est l'un des genres les plus joués sur Roblox. Trois mécaniques suffisent pour en faire un : des <b>checkpoints</b> qui enregistrent la progression, un compteur d'<b>étape</b> dans le classement, et une <b>réapparition</b> au dernier checkpoint après une chute dans la lave.</p>
 <p>Les checkpoints sont rangés dans un dossier et numérotés par leur nom (<code>"1"</code>, <code>"2"</code>…) ; <code>tonumber(part.Name)</code> retrouve le numéro. On peut aussi le stocker dans un <b>attribut</b> : <code>part:SetAttribute("Etape", 2)</code> et <code>part:GetAttribute("Etape")</code>.</p>
 <p>Pour éviter la triche, un checkpoint ne compte que s'il est le <b>suivant</b> : on ne saute pas de l'étape 1 à l'étape 5.</p>
@@ -323,7 +323,7 @@ Players.PlayerAdded:Connect(function(player)
   end)
 end)`}},
 
-{id:'projet-xp',mod:'Projets de jeu',t:'Projet : niveaux et expérience',
+{id:'projet-xp',mod:'Projets guidés',t:'Projet : niveaux et expérience',
 h:`<p>Presque tous les jeux Roblox ont un système de <b>progression</b> : on gagne de l'<b>expérience</b> (XP) en jouant, et assez d'XP fait monter d'un <b>niveau</b>. Le point délicat : un gros gain d'XP peut faire monter de <b>plusieurs niveaux d'un coup</b>, et l'XP en trop doit être conservée.</p>
 <pre>XP nécessaire pour passer du niveau n au niveau n + 1 = 100 × n
 niveau 1 → 2 : 100 XP     niveau 2 → 3 : 200 XP     niveau 3 → 4 : 300 XP</pre>
@@ -437,7 +437,7 @@ end
 
 return Niveaux`}},
 
-{id:'projet-manches',mod:'Projets de jeu',t:'Projet : un système de manches',
+{id:'projet-manches',mod:'Projets guidés',t:'Projet : un système de manches',
 h:`<p>Les jeux de survie, de course ou de type « dernier debout » tournent en <b>manches</b> : une <b>intermission</b> (pause entre deux parties), une manche chronométrée, puis le décompte des gagnants. Tout cela tient dans une boucle de jeu <code>while true do</code>.</p>
 <pre>┌─ intermission (5 s) ─┐┌──── manche (15 s) ────┐┌─ intermission ─┐ …
                        début : liste des vivants   fin : +1 victoire aux survivants</pre>
@@ -541,7 +541,7 @@ while true do
   print("Fin de la manche : " .. n .. " survivant(s)")
 end`}},
 
-{id:'projet-quotidien',mod:'Projets de jeu',t:'Projet : récompense quotidienne',
+{id:'projet-quotidien',mod:'Projets guidés',t:'Projet : récompense quotidienne',
 h:`<p>La <b>récompense quotidienne</b> donne envie de revenir chaque jour : un cadeau toutes les 24 heures, de plus en plus gros si le joueur revient plusieurs jours de suite (une <b>série</b>, ou streak).</p>
 <p>On mesure le temps avec <code>os.time()</code> : le nombre de secondes écoulées depuis le 1<sup>er</sup> janvier 1970, identique sur tous les serveurs. Un jour dure 86 400 secondes. On garde dans le DataStore la date du dernier passage (<code>derniere</code>) et la série en cours (<code>serie</code>).</p>
 <pre>écart = maintenant - derniere
@@ -655,7 +655,7 @@ end
 
 return Recompense`}},
 
-{id:'projet-combat',mod:'Projets de jeu',t:'Projet : combat et temps de recharge',
+{id:'projet-combat',mod:'Projets guidés',t:'Projet : combat et temps de recharge',
 h:`<p>Un système de combat repose sur deux règles : <b>infliger des dégâts</b> (<code>humanoid:TakeDamage(n)</code>) et empêcher de frapper en boucle grâce à un <b>temps de recharge</b> (cooldown). On note l'instant de la dernière attaque, et on refuse toute nouvelle attaque tant que le délai n'est pas écoulé.</p>
 <pre>if time() - self.derniere &lt; self.recharge then
   return false            -- encore en recharge

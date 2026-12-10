@@ -63,8 +63,8 @@ function compound(line){
   return out+line.slice(pos);
 }
 function splitModules(code){
-  const segs=code.split(/^--!module[ \t]+([A-Za-z_]\w*)[ \t]*$/m),mods=[];
-  for(let i=1;i<segs.length;i+=2)mods.push([segs[i],segs[i+1]]);
+  const segs=code.split(/^--!module[ \t]+([A-Za-z_]\w*)(?:[ \t]+([A-Za-z]+))?[ \t]*$/m),mods=[];
+  for(let i=1;i<segs.length;i+=3)mods.push([segs[i],segs[i+2],segs[i+1]||'ReplicatedStorage']);
   return {main:segs[0],mods};
 }
 function Engine(F,prelude){
@@ -90,9 +90,9 @@ function Engine(F,prelude){
   };
   api.start=code=>{
     const sp=splitModules(code);
-    for(const [n,src] of sp.mods){
-      lua.lua_settop(L,0);lua.lua_getglobal(L,S('__defModule'));lua.lua_pushstring(L,S(n));lua.lua_pushstring(L,S(luau(src)));
-      if(lua.lua_pcall(L,2,0,0)!==lua.LUA_OK){push('e',0,str(-1));lua.lua_settop(L,0)}
+    for(const [n,src,where] of sp.mods){
+      lua.lua_settop(L,0);lua.lua_getglobal(L,S('__defModule'));lua.lua_pushstring(L,S(n));lua.lua_pushstring(L,S(luau(src)));lua.lua_pushstring(L,S(where));
+      if(lua.lua_pcall(L,3,0,0)!==lua.LUA_OK){push('e',0,str(-1));lua.lua_settop(L,0)}
     }
     lua.lua_settop(L,0);lua.lua_getglobal(L,S('__start'));
     const b=S(luau(sp.main));

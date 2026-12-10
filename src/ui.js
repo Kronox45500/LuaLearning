@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L_=id=>LESSONS.find(l=>l.id===id);
 const ids=m=>LESSONS.filter(l=>l.mod===m).map(l=>l.id);
-const BASES=ids('Les bases du Lua'),ROBLOX=ids('Scripter dans Roblox'),INTER=ids('Lua intermédiaire'),AVANCE=ids('Lua avancé'),PROJETS=ids('Projets de jeu');
+const BASES=ids('Les bases du Lua'),ROBLOX=ids('Scripter dans Roblox'),INTER=ids('Lua intermédiaire'),AVANCE=ids('Lua avancé'),PROJETS=ids('Projets guidés');
 const LEVELS=[
  {id:'deb-',g:'deb',s:'−',v:'-',t:'Débutant −',d:"Je n'ai jamais programmé de ma vie."},
  {id:'deb=',g:'deb',s:'=',v:'=',t:'Débutant =',d:"Je connais quelques notions de programmation ou j'ai déjà un peu codé, mais je ne connais rien au Lua."},
@@ -13,7 +13,7 @@ const LEVELS=[
  {id:'int+',g:'int',s:'+',v:'+',t:'Intermédiaire +',d:"Je connais un peu le Lua et au moins un autre langage de programmation."},
  {id:'avance',g:'adv',s:'A',v:'=',t:'Avancé',d:"Je connais déjà bien le Lua."},
  {id:'expert',g:'adv',s:'E',v:'+',t:'Expert',d:"Je connais bien le Lua et au moins un autre langage de programmation."}];
-const GROUPS={deb:['Débutant',"Toutes les bases du Lua pas à pas, puis Roblox, le Lua intermédiaire et avancé, et les projets de jeu."],int:['Intermédiaire',"Un rappel rapide des bases, puis Roblox, le Lua intermédiaire et avancé, et les projets de jeu."],adv:['Avancé et expert',"Un rappel rapide de tout le reste, puis les concepts avancés du Lua et les projets de jeu."]};
+const GROUPS={deb:['Débutant',"Toutes les bases du Lua pas à pas, puis Roblox, le Lua intermédiaire et avancé, et les projets guidés."],int:['Intermédiaire',"Un rappel rapide des bases, puis Roblox, le Lua intermédiaire et avancé, et les projets guidés."],adv:['Avancé et expert',"Un rappel rapide de tout le reste, puis les concepts avancés du Lua et les projets guidés."]};
 const ETITLE={'-':'En clair','=':"L'essentiel",'+':'En bref'};
 const VTITLE={'-':'Vocabulaire et rappels','=':'Vocabulaire du programmeur','+':'Pour les développeurs'};
 const VDESC={'-':'Vocabulaire de base de la programmation, avec des rappels à chaque leçon.','=':'Vocabulaire de programmation plus poussé, et quelques rappels.','+':'Vocabulaire avancé et comparaisons avec les autres langages.'};
@@ -82,7 +82,7 @@ function renderTop(){
   p.forEach((id,i)=>{const l=L_(id);if(l.mod!==mod)h+=`<h3>${esc(mod=l.mod)}</h3>`;h+=item(l,i+1,'')});
   const rest=LESSONS.filter(l=>!p.includes(l.id)&&l.x);
   if(lv&&rest.length)h+=`<details${rest.includes(cur)?' open':''}><summary>Autres leçons (facultatives)</summary>${rest.map(l=>item(l,'•','opt')).join('')}</details>`;
-  h+=`<h3>Outils</h3>`+item(L_('bac-a-sable'),'∞','')+`<button data-id="lexique" ${cur==='lexique'?'aria-current="page"':''}><span class="n">Az</span>Lexique</button><button data-id="niveau" ${cur==='niveau'?'aria-current="page"':''}><span class="n">⚙</span>Changer de niveau</button>`;
+  h+=`<h3>Outils</h3><button data-id="projets" ${cur==='projets'||(cur&&cur.proj)?'aria-current="page"':''}><span class="n">★</span>Bibliothèque de projets</button>`+item(L_('bac-a-sable'),'∞','')+`<button data-id="lexique" ${cur==='lexique'?'aria-current="page"':''}><span class="n">Az</span>Lexique</button><button data-id="niveau" ${cur==='niveau'?'aria-current="page"':''}><span class="n">⚙</span>Changer de niveau</button>`;
   $('#toc').innerHTML=h;
 }
 const item=(l,n,cls)=>`<button data-id="${l.id}" class="${st.done[l.id]?'done ':''}${cls}" ${l===cur?'aria-current="page"':''}><span class="n">${n}</span>${esc(l.t)}</button>`;
@@ -96,7 +96,7 @@ function showLevels(){
   $('#lesson').innerHTML=`<p class="mod">Ton parcours</p><h2>Quel est ton niveau ?</h2>
   <p>Choisis la description qui te ressemble le plus. Ton niveau décide des leçons de ton parcours et du vocabulaire qui les accompagne. Tu peux en changer à tout moment, et tes exercices réussis sont conservés.</p>
   <div class="groups">${Object.entries(GROUPS).map(([g,[t,d]])=>`<section class="group"><h3>${t}</h3><p>${d}</p><div class="cards">${LEVELS.filter(l=>l.g===g).map(l=>{const p=pathOf(l);return`<button class="card" data-level="${l.id}" aria-pressed="${lv&&lv.id===l.id}"><b><span class="sig">${l.s}</span>${esc(l.t)}</b><span class="sub">${esc(l.d)}</span><span class="plan">${p.length} leçons · ${esc(VTITLE[l.v].toLowerCase())}</span></button>`}).join('')}</div></section>`).join('')}</div>
-  <div class="voc" style="margin-top:28px"><h3>Comment lire les niveaux</h3><dl><dt>− , = , +</dt><dd>Ton expérience de la programmation en général. ${esc(VDESC['-'])} ${esc(VDESC['='])} ${esc(VDESC['+'])}</dd><dt>Débutant, Intermédiaire, Avancé</dt><dd>Ta connaissance du Lua : toutes les bases en détail, les bases en rappel express, ou tout le reste en rappel express. Tous les parcours mènent aux mêmes notions avancées et aux mêmes projets de jeu.</dd><dt>Même contenu, expliqué autrement</dt><dd>Chaque leçon commence par une explication adaptée à ton niveau (« En clair », « L'essentiel » ou « En bref ») et se termine par son vocabulaire. Les leçons hors de ton parcours restent ouvertes dans « Autres leçons ».</dd></dl></div>`;
+  <div class="voc" style="margin-top:28px"><h3>Comment lire les niveaux</h3><dl><dt>− , = , +</dt><dd>Ton expérience de la programmation en général. ${esc(VDESC['-'])} ${esc(VDESC['='])} ${esc(VDESC['+'])}</dd><dt>Débutant, Intermédiaire, Avancé</dt><dd>Ta connaissance du Lua : toutes les bases en détail, les bases en rappel express, ou tout le reste en rappel express. Tous les parcours mènent aux mêmes notions avancées et aux mêmes projets guidés. La bibliothèque de projets est ouverte à tous.</dd><dt>Même contenu, expliqué autrement</dt><dd>Chaque leçon commence par une explication adaptée à ton niveau (« En clair », « L'essentiel » ou « En bref ») et se termine par son vocabulaire. Les leçons hors de ton parcours restent ouvertes dans « Autres leçons ».</dd></dl></div>`;
   renderTop();setHash('niveau');window.scrollTo({top:0});
 }
 function showLexique(){
@@ -109,9 +109,49 @@ function showLexique(){
   <dl class="lex">${rows.map(r=>`<div><dt>${esc(r.t)}${r.inPath?'':' ◦'}</dt><dd>${esc(r.d)} <small>— <a href="#${r.l.id}">${esc(r.l.t)}</a></small></dd></div>`).join('')}</dl>`;
   renderTop();setHash('lexique');window.scrollTo({top:0});
 }
+const NIVCLS={Facile:'f',Moyen:'m',Difficile:'d',Expert:'x'};
+function showBiblio(){
+  cur='projets';app.classList.add('solo');
+  const liste=BIBLIO.filter(p=>filtre==='Tous'||p.niv===filtre);
+  $('#lesson').innerHTML=`<p class="mod">Outils</p><h2>Bibliothèque de projets</h2>
+  <p>Des projets complets, du plus simple au plus complexe, à reprendre tels quels dans tes jeux ou à utiliser comme base pour t'entraîner. Chaque projet donne ses scripts avec leur emplacement exact dans Roblox Studio, se teste directement dans l'atelier, et propose des défis pour aller plus loin.</p>
+  <div class="filtres" role="group" aria-label="Filtrer par difficulté">${['Tous'].concat(NIVEAUX_PROJET).map(n=>`<button class="btn sm" data-filtre="${n}" aria-pressed="${filtre===n}">${n}${n==='Tous'?'':' ('+BIBLIO.filter(p=>p.niv===n).length+')'}</button>`).join('')}</div>
+  ${NIVEAUX_PROJET.filter(n=>liste.some(p=>p.niv===n)).map(n=>`<section class="group"><h3><span class="badge ${NIVCLS[n]}">${n}</span></h3><div class="cards">${liste.filter(p=>p.niv===n).map(p=>{const nb=p.files.length;return`<button class="card" data-id="proj-${p.id}"><b>${esc(p.t)}</b><span class="sub">${esc(p.d)}</span><span class="plan">${esc(p.cat)} · ${nb} fichier${nb>1?'s':''} · ${p.defis.length} défis</span></button>`}).join('')}</div></section>`).join('')}`;
+  renderTop();setHash('projets');
+}
+function showProjet(pid,scroll){
+  const p=BIBLIO.find(x=>x.id===pid),i=BIBLIO.indexOf(p),prev=BIBLIO[i-1],next=BIBLIO[i+1];
+  app.classList.remove('solo');
+  cur={id:'proj-'+p.id,proj:p,ex:assemblerProjet(p)};
+  const icone={Script:'Serveur',LocalScript:'Client',ModuleScript:'Module'};
+  $('#lesson').innerHTML=`<p class="mod"><a href="#projets">Bibliothèque de projets</a> · ${esc(p.cat)}</p><h2>${esc(p.t)}</h2>
+  <p class="chips"><span class="badge ${NIVCLS[p.niv]}">${p.niv}</span>${p.apprend.map(id=>L_(id)).filter(Boolean).map(l=>`<a class="chip" href="#${l.id}">${esc(l.t)}</a>`).join('')}</p>
+  <p class="lead">${esc(p.d)}</p>${p.h}
+  <h3 class="sec">Dans Roblox Studio</h3>
+  <p>Crée ${p.files.length>1?'ces '+p.files.length+' fichiers':'ce fichier'} à l'endroit indiqué, avec exactement le même nom, puis colle le code.</p>
+  ${p.files.map((f,k)=>`<div class="ex file"><div class="hd"><span><span class="kind ${f.type}">${icone[f.type]}</span> <b>${esc(f.nom)}</b> <small>${esc(f.type)} · ${esc(f.ou)}</small></span><button class="btn sm" data-copy="${k}">Copier</button></div><pre>${esc(f.code)}</pre></div>`).join('')}
+  <h3 class="sec">Essayer dans l'atelier</h3>
+  <p>L'éditeur contient la version complète du projet, prête à exécuter${p.setup?', avec en tête la mise en place des pièces que tu construirais à la main dans Studio':''}. Clique sur <b>Exécuter</b>, puis : ${p.essai}</p>
+  <p><button class="btn" id="reset">Recharger le projet dans l'éditeur</button></p>
+  <h3 class="sec">Pour t'entraîner</h3>
+  <ol class="defis">${p.defis.map(d=>`<li>${d}</li>`).join('')}</ol>
+  <div class="pager">${prev?`<button class="btn" data-id="proj-${prev.id}">← ${esc(prev.t)}</button>`:'<span></span>'}${next?`<button class="btn go" data-id="proj-${next.id}">${esc(next.t)} →</button>`:''}</div>`;
+  ed.value=st.drafts[cur.id]??cur.ex;syncGut();
+  resetBench();renderTop();setHash(cur.id);
+  if(scroll)window.scrollTo({top:0});
+}
+function copier(b){
+  const f=cur&&cur.proj&&cur.proj.files[+b.dataset.copy];if(!f)return;
+  const pre=b.closest('.ex').querySelector('pre');
+  const ok=()=>{b.textContent='Copié !';setTimeout(()=>b.textContent='Copier',1600)};
+  const repli=()=>{try{getSelection().selectAllChildren(pre)}catch(e){}b.textContent='Sélectionné : Ctrl + C'};
+  try{navigator.clipboard.writeText(f.code).then(ok,repli)}catch(e){repli()}
+}
 function show(id,scroll){
   if(id==='niveau')return showLevels();
   if(id==='lexique')return showLexique();
+  if(id==='projets')return showBiblio();
+  if(id&&id.startsWith('proj-')&&BIBLIO.some(p=>'proj-'+p.id===id))return showProjet(id.slice(5),scroll);
   app.classList.remove('solo');
   cur=L_(id)||L_(pathOf(level())[0])||LESSONS[0];
   st.last=cur.id;save();
@@ -138,6 +178,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.level){st.level=b.dataset.level;save();const p=pathOf(level());show(p.find(id=>!st.done[id])||p[0],true);return}
   if(b.dataset.id){show(b.dataset.id,true);return}
+  if(b.dataset.filtre){filtre=b.dataset.filtre;showBiblio();return}
+  if(b.dataset.copy!=null){copier(b);return}
   switch(b.id){
     case 'loadEx':setCode(cur.ex);ed.focus();break;
     case 'loadSol':setCode(cur.x.sol);break;
@@ -151,6 +193,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.sim&&E&&ran){E.exec(b.dataset.sim,'=Partie');refreshWorld()}
 });
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&id!==(cur&&cur.id||cur))show(id,true)});
+let filtre='Tous';
 function simOn(v){document.querySelectorAll('.sim').forEach(b=>b.disabled=!v)}
 
 function run(check){
@@ -223,6 +266,6 @@ const ro=new ResizeObserver(draw);ro.observe(sv);
 
 if(!E){clearOut();line2('e','',"L'interpréteur Lua n'a pas pu se charger. Vérifie ta connexion puis recharge la page.")}
 const h0=location.hash.slice(1);
-if(!level()&&!L_(h0)&&h0!=='lexique')showLevels();
+if(!level()&&!L_(h0)&&h0!=='lexique'&&h0!=='projets'&&!h0.startsWith('proj-'))showLevels();
 else show(h0||st.last||pathOf(level())[0]);
 }

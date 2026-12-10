@@ -47,7 +47,8 @@ button{font:inherit;cursor:pointer}
     <svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><rect x="1" y="10" width="44" height="23" rx="3" fill="#fff"/><rect x="1" y="27" width="44" height="6" rx="2" fill="#000" opacity=".12"/><g fill="#fff" stroke="#000" stroke-opacity=".14"><ellipse cx="12" cy="9" rx="6" ry="3.2"/><ellipse cx="34" cy="9" rx="6" ry="3.2"/></g><rect x="6" y="5" width="12" height="4" fill="#fff"/><rect x="28" y="5" width="12" height="4" fill="#fff"/><g fill="#fff" stroke="#000" stroke-opacity=".14"><ellipse cx="12" cy="5" rx="6" ry="3.2"/><ellipse cx="34" cy="5" rx="6" ry="3.2"/></g><text x="23" y="26" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="12" fill="#e0352b">LUA</text></svg>
     <div><h1>Atelier Luau</h1><p>Apprends à scripter tes propres jeux Roblox</p></div>
   </div>
-  <a class="lvl" href="#niveau" id="lvl">Choisir mon niveau</a>
+  <a class="lvl" href="#projets" style="margin-left:auto">Projets</a>
+  <a class="lvl" href="#niveau" id="lvl" style="margin-left:0">Choisir mon niveau</a>
   <div class="studs"><span id="prog"></span><ol id="studs"></ol></div>
 </header>
 
@@ -110,6 +111,17 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
 .card .plan{margin-top:auto;font-size:13px;color:var(--mut)}
 .sig{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--yel);color:#3a2a00;font-weight:800;margin-right:6px;font-size:16px;vertical-align:2px}
 .lesson a{color:var(--blue)}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.filtres .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.badge{display:inline-block;font-family:Nunito,sans-serif;font-size:14px;font-weight:800;padding:4px 12px;border-radius:999px;color:#1b1300}
+.badge.f{background:#7fe3a0}.badge.m{background:var(--yel)}.badge.d{background:#ff9f5a}.badge.x{background:#ff6b8b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);text-decoration:none}
+.lead{font-size:18px;font-weight:600}
+.sec{font-size:24px;margin:30px 0 8px}
+.file .hd small{font-weight:600;color:var(--mut)}
+.kind{font-size:12px;padding:2px 8px;border-radius:6px;color:#fff;background:#2fa65a}.kind.LocalScript{background:#1b67c9}.kind.ModuleScript{background:#8a4fd8}
+.defis li{margin-bottom:8px}
 .lex{columns:2 320px;column-gap:32px}.lex div{break-inside:avoid;margin-bottom:12px}.lex dt{font-weight:800}.lex dd{margin:0}.lex small{color:var(--mut)}
 .pager{display:flex;justify-content:space-between;gap:10px;margin-top:34px;flex-wrap:wrap}
 </style>
@@ -185,6 +197,7 @@ nav.toc{border-right:1px solid var(--line);padding:18px 12px;position:sticky;top
 {{MORE}}
 {{PROJETS}}
 {{EXPL}}
+{{BIBLIO}}
 {{VOC}}
 {{UI}}
 </script>

@@ -23,6 +23,7 @@ for key, value in [
     ("{{MORE}}", read("more.js")),
     ("{{PROJETS}}", read("projets.js")),
     ("{{EXPL}}", read("expl.js")),
+    ("{{BIBLIO}}", read("bibliotheque.js").replace("if(typeof module!=='undefined')module.exports={BIBLIO,assemblerProjet};", "")),
     ("{{VOC}}", read("voc.js")),
     ("{{UI}}", read("ui.js")),
 ]:
